@@ -50,6 +50,7 @@ def main():
                                  "visibility": "Public"}, tok)
     topic = create(f"/courses/{course}/topics", {"title": "Probe topic"}, tok)
     card = create(f"/topics/{topic}/cards", {"question": "Q", "answer": "A"}, tok)
+    private = create("/courses", {"code": f"PRV-{uuid.uuid4().hex[:8]}", "title": "Probe private course"}, tok)
 
     # Payload edited to role=Administrator, original signature kept: must be rejected.
     h, payload, sig = tok.split(".")
@@ -100,6 +101,9 @@ def main():
         ("foreign PATCH", "PATCH", f"/courses/{course}", {"body": {"title": "hijack"}, "token": other}, 403),
         ("foreign DELETE", "DELETE", f"/courses/{course}", {"token": other}, 403),
         ("foreign card review", "POST", f"/cards/{card}/review", {"body": {"rating": "good"}, "token": other}, 403),
+        # Someone else's private course: writes answer 404 like reads, so its existence stays hidden
+        ("foreign PATCH, private course", "PATCH", f"/courses/{private}", {"body": {"title": "hijack"}, "token": other}, 404),
+        ("foreign DELETE, private course", "DELETE", f"/courses/{private}", {"token": other}, 404),
         # Hierarchy
         ("topic under unknown course", "POST", "/courses/999999/topics", {"body": {"title": "t"}, "token": tok}, 404),
         ("cards under unknown topic", "GET", "/topics/999999/cards", {}, 404),
@@ -115,7 +119,7 @@ def main():
             print(f"{'OK ' if s == expected else 'BAD'} {s} {m} {p[:60]}  ({name}; expected {expected})")
     finally:
         # Children first: the API refuses to delete a parent that still has children (409).
-        for path in (f"/cards/{card}", f"/topics/{topic}", f"/courses/{course}"):
+        for path in (f"/cards/{card}", f"/topics/{topic}", f"/courses/{course}", f"/courses/{private}"):
             send("DELETE", path, token=tok)
     print(f"\n{len(cases) - bad}/{len(cases)} as expected, {bad} unexpected")
     sys.exit(1 if bad else 0)

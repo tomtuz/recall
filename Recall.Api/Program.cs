@@ -314,7 +314,7 @@ api.MapPatch("/courses/{id:int}", async (RecallDbContext db, ClaimsPrincipal use
 
     var course = await db.Courses.Include(c => c.Owner).FirstOrDefaultAsync(c => c.Id == id);
     if (course is null) return ApiHelpers.NotFound("Course", id);
-    if (course.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (course.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(course, "Course", id);
 
     var patchError = Validation.CheckOptionalTitle(req.Title, 200, "Title")
         ?? Validation.CheckOptionalTitle(req.Code, 30, "Code")
@@ -345,7 +345,7 @@ api.MapDelete("/courses/{id:int}", async (RecallDbContext db, ClaimsPrincipal us
 
     var course = await db.Courses.AsNoTracking().Include(c => c.Topics).FirstOrDefaultAsync(c => c.Id == id);
     if (course is null) return ApiHelpers.NotFound("Course", id);
-    if (course.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (course.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(course, "Course", id);
     if (course.Topics.Count > 0) return ApiHelpers.Conflict("Course has topics and cannot be deleted. Delete the topics first.");
 
     db.Courses.Remove(course);
@@ -390,7 +390,7 @@ api.MapPost("/courses/{courseId:int}/topics", async (RecallDbContext db, ClaimsP
 
     var course = await db.Courses.Include(c => c.Owner).FirstOrDefaultAsync(c => c.Id == courseId);
     if (course is null) return ApiHelpers.NotFound("Course", courseId);
-    if (course.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (course.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(course, "Course", courseId);
 
     var error = Validation.CheckTitle(req.Title, 200, "Title")
         ?? Validation.CheckOptionalText(req.Summary, 2000, "Summary");
@@ -445,7 +445,7 @@ api.MapPatch("/topics/{id:int}", async (RecallDbContext db, ClaimsPrincipal user
 
     var topic = await db.Topics.Include(t => t.Course).ThenInclude(c => c!.Owner).FirstOrDefaultAsync(t => t.Id == id);
     if (topic is null) return ApiHelpers.NotFound("Topic", id);
-    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(topic.Course, "Topic", id);
 
     var patchError = Validation.CheckOptionalTitle(req.Title, 200, "Title")
         ?? Validation.CheckOptionalText(req.Summary, 2000, "Summary")
@@ -473,7 +473,7 @@ api.MapDelete("/topics/{id:int}", async (RecallDbContext db, ClaimsPrincipal use
 
     var topic = await db.Topics.Include(t => t.Course).ThenInclude(c => c!.Owner).Include(t => t.Cards).FirstOrDefaultAsync(t => t.Id == id);
     if (topic is null) return ApiHelpers.NotFound("Topic", id);
-    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(topic.Course, "Topic", id);
     if (topic.Cards.Count > 0) return ApiHelpers.Conflict("Topic has cards and cannot be deleted. Delete the cards first.");
 
     db.Topics.Remove(topic);
@@ -543,7 +543,7 @@ api.MapPost("/topics/{topicId:int}/cards", async (RecallDbContext db, ClaimsPrin
 
     var topic = await db.Topics.Include(t => t.Course).ThenInclude(c => c!.Owner).FirstOrDefaultAsync(t => t.Id == topicId);
     if (topic is null) return ApiHelpers.NotFound("Topic", topicId);
-    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(topic.Course, "Topic", topicId);
 
     var error = Validation.CheckTitle(req.Question, 500, "Question")
         ?? Validation.CheckTitle(req.Answer, 1000, "Answer")
@@ -598,7 +598,7 @@ api.MapPatch("/cards/{id:int}", async (RecallDbContext db, ClaimsPrincipal user,
 
     var card = await db.Cards.Include(c => c.Topic).ThenInclude(t => t!.Course).ThenInclude(c => c!.Owner).FirstOrDefaultAsync(c => c.Id == id);
     if (card is null) return ApiHelpers.NotFound("Card", id);
-    if (card.Topic!.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (card.Topic!.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(card.Topic.Course, "Card", id);
 
     var diffError = Validation.CheckDifficulty(req.Difficulty);
     if (diffError != null) return ApiHelpers.ValidationError("Difficulty", diffError);
@@ -632,7 +632,7 @@ api.MapDelete("/cards/{id:int}", async (RecallDbContext db, ClaimsPrincipal user
 
     var card = await db.Cards.Include(c => c.Topic).ThenInclude(t => t!.Course).ThenInclude(c => c!.Owner).FirstOrDefaultAsync(c => c.Id == id);
     if (card is null) return ApiHelpers.NotFound("Card", id);
-    if (card.Topic!.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (card.Topic!.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(card.Topic.Course, "Card", id);
 
     db.Cards.Remove(card);
     await db.SaveChangesAsync();
@@ -799,7 +799,7 @@ api.MapPost("/cards/{id:int}/review", async (RecallDbContext db, ClaimsPrincipal
 
     var card = await db.Cards.Include(c => c.Topic).ThenInclude(t => t!.Course).ThenInclude(c => c!.Owner).FirstOrDefaultAsync(c => c.Id == id);
     if (card is null) return ApiHelpers.NotFound("Card", id);
-    if (card.Topic!.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (card.Topic!.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(card.Topic.Course, "Card", id);
 
     var validRatings = new[] { "again", "hard", "good", "easy" };
     if (!validRatings.Contains(req.Rating))
@@ -839,7 +839,7 @@ api.MapPost("/topics/{id:int}/cards/import", async (RecallDbContext db, ClaimsPr
 
     var topic = await db.Topics.Include(t => t.Course).ThenInclude(c => c!.Owner).FirstOrDefaultAsync(t => t.Id == id);
     if (topic is null) return ApiHelpers.NotFound("Topic", id);
-    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Forbidden();
+    if (topic.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(topic.Course, "Topic", id);
 
     if (req.Cards is null || req.Cards.Count == 0)
         return ApiHelpers.ValidationError("Cards", "At least one card is required.");

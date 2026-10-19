@@ -102,9 +102,9 @@ is immune to CSRF; a cookie is hidden from JavaScript but sent automatically
 
 The role alone cannot stop a contributor from editing someone else's data, so
 every mutation also checks the owner: `course.OwnerId != userId && !user.IsAdmin()`
-→ 403 (`Program.cs:317`, `321`, `366`, and the topic/card equivalents).
-Reads go through `ScopeCourses` (`ApiCommon.cs:104`): private courses of other
-users are returned as 404, not 403, so their existence is not revealed.
+→ `ApiHelpers.Deny` (`Program.cs:317`, `348`, `393`, and the topic/card equivalents):
+403 on a public course, 404 on a private one. Reads go through `ScopeCourses` (`ApiCommon.cs:104`),
+so another user's private course is 404 for every method and its existence is not revealed.
 Helpers: `UserId()` / `IsAdmin()` read the claims (`ApiCommon.cs:114-118`).
 
 ## Status codes to demonstrate
@@ -113,8 +113,8 @@ Helpers: `UserId()` / `IsAdmin()` read the claims (`ApiCommon.cs:114-118`).
 |---|---|
 | No token / bad signature / expired token on a protected endpoint | 401 |
 | Wrong password, reused or invalid refresh token | 401 |
-| Editing another user's course | 403 |
-| Another user's private course | 404 |
+| Editing another user's public course | 403 |
+| Another user's private course (read or write) | 404 |
 | Duplicate email on register | 409 |
 | Successful logout | 204 |
 

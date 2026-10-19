@@ -63,7 +63,7 @@ public static class Mappers
 }
 
 /// <summary>Shared helpers: paging, validation errors, access control.</summary>
-public static class ApiHelpers
+public static partial class ApiHelpers
 {
     public const int MaxPageSize = 100;
 
@@ -180,4 +180,12 @@ public static class Validation
         var at = value.IndexOf('@');
         return at > 0 && value.LastIndexOf('@') == at && value.Length - at > 3 && value[(at + 1)..].Contains('.');
     }
+}
+
+public static partial class ApiHelpers
+{
+    /// <summary>Refusal for a caller who does not own the course: 403 when the course is public
+    /// (visible anyway), 404 when it is private, so writes never reveal that it exists.</summary>
+    public static IResult Deny(Course course, string resource, object id) =>
+        course.Visibility == CourseVisibility.Public ? Forbidden() : NotFound(resource, id);
 }

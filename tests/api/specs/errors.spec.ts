@@ -1,13 +1,47 @@
 import { test, expect, courseData, registerAndLogin } from '../fixtures';
 
-test('ownership: another user cannot read or modify a private course', async ({ request, resources, playwright, baseURL }) => {
+test('ownership: a private course is 404 to another user for reads and writes alike', async ({ request, resources, playwright, baseURL }) => {
   const course = await resources.create('/api/v1/courses', courseData(), 'courses');
+  const topic = await resources.create(`/api/v1/courses/${course.id}/topics`, { title: 'Private topic' }, 'topics');
+  const card = await resources.create(`/api/v1/topics/${topic.id}/cards`, { question: 'Q', answer: 'A' }, 'cards');
   const outsider = await playwright.request.newContext({ baseURL });
   try {
     const { headers } = await registerAndLogin(outsider);
     const path = `/api/v1/courses/${course.id}`;
-    expect((await outsider.get(path, { headers })).status()).toBe(404);
-    expect((await outsider.patch(path, { headers, data: { title: 'Not allowed' } })).status()).toBe(403);
+    const attempts: [string, Promise<any>][] = [
+      ['GET course', outsider.get(path, { headers })],
+      ['PATCH course', outsider.patch(path, { headers, data: { title: 'Not allowed' } })],
+      ['DELETE course', outsider.delete(path, { headers })],
+      ['POST topic', outsider.post(`${path}/topics`, { headers, data: { title: 'Not allowed' } })],
+      ['PATCH topic', outsider.patch(`/api/v1/topics/${topic.id}`, { headers, data: { title: 'Not allowed' } })],
+      ['DELETE topic', outsider.delete(`/api/v1/topics/${topic.id}`, { headers })],
+      ['POST card', outsider.post(`/api/v1/topics/${topic.id}/cards`, { headers, data: { question: 'Q', answer: 'A' } })],
+      ['import cards', outsider.post(`/api/v1/topics/${topic.id}/cards/import`, { headers, data: { cards: [{ question: 'Q', answer: 'A' }] } })],
+      ['PATCH card', outsider.patch(`/api/v1/cards/${card.id}`, { headers, data: { answer: 'Not allowed' } })],
+      ['DELETE card', outsider.delete(`/api/v1/cards/${card.id}`, { headers })],
+      ['review card', outsider.post(`/api/v1/cards/${card.id}/review`, { headers, data: { rating: 'good' } })],
+    ];
+    for (const [name, pending] of attempts) {
+      const response = await pending;
+      expect(response.status(), name).toBe(404);
+      expect((await response.json()).errors[0].code, name).toBe('NOT_FOUND');
+    }
+    expect((await request.get(path, { headers: resources.headers })).status()).toBe(200);
+  } finally {
+    await outsider.dispose();
+  }
+});
+
+test('ownership: a public course is readable but writes by another user are 403', async ({ request, resources, playwright, baseURL }) => {
+  const course = await resources.create('/api/v1/courses', { ...courseData(), visibility: 'Public' }, 'courses');
+  const outsider = await playwright.request.newContext({ baseURL });
+  try {
+    const { headers } = await registerAndLogin(outsider);
+    const path = `/api/v1/courses/${course.id}`;
+    expect((await outsider.get(path, { headers })).status()).toBe(200);
+    const patch = await outsider.patch(path, { headers, data: { title: 'Not allowed' } });
+    expect(patch.status()).toBe(403);
+    expect((await patch.json()).errors[0].code).toBe('FORBIDDEN');
     expect((await outsider.delete(path, { headers })).status()).toBe(403);
     expect((await request.get(path, { headers: resources.headers })).status()).toBe(200);
   } finally {

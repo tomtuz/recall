@@ -164,9 +164,11 @@ def main():
     s, b = call("PATCH", f"/courses/{course_id}", {"title": "Smoke Course v2"}, token=author_token)
     check("patch own course 200", s == 200 and b["title"] == "Smoke Course v2", f"s={s}")
 
-    # Foreign contributor: 403 (learner does not own it)
+    # Foreign contributor: 404 on a private course (existence not revealed), 403 on a public one
     s, _ = call("PATCH", f"/courses/{course_id}", {"title": "Hijack"}, token=learner_token)
-    check("403 foreign contributor patch", s == 403, f"s={s}")
+    check("404 foreign contributor patch (private course)", s == 404, f"s={s}")
+    s, _ = call("PATCH", "/courses/1", {"title": "Hijack"}, token=learner_token)
+    check("403 foreign contributor patch (public seed course)", s == 403, f"s={s}")
 
     # Admin can edit any course
     s, _ = call("PATCH", f"/courses/{course_id}", {"description": "admin edited"}, token=admin_token)
@@ -224,9 +226,9 @@ def main():
     s, _ = call("POST", f"/cards/{card_id}/review", {"rating": "superb"}, token=author_token)
     check("400 invalid rating", s == 400, f"s={s}")
 
-    # Foreign learner cannot review author's card
+    # Foreign learner cannot review author's card (private course: 404)
     s, _ = call("POST", f"/cards/{card_id}/review", {"rating": "good"}, token=learner_token)
-    check("403 foreign review", s == 403, f"s={s}")
+    check("404 foreign review (private course)", s == 404, f"s={s}")
 
     # ---------- Bulk import ----------
     s, b = call("POST", f"/topics/{topic_id}/cards/import", {"cards": [
