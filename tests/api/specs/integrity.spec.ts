@@ -93,3 +93,13 @@ test('401 responses carry a Bearer challenge', async ({ request }) => {
   expect(badToken.headers()['www-authenticate']).toBe('Bearer error="invalid_token"');
   expect((await badToken.json()).errors[0].code).toBe('UNAUTHORIZED');
 });
+
+test('every response, errors included, sends X-Content-Type-Options: nosniff', async ({ request }) => {
+  for (const response of [
+    await request.get('/api/v1/courses?pageSize=1'),
+    await request.get('/api/v1/no-such-route'),
+    await request.post('/api/v1/courses', { data: {} }),
+  ]) {
+    expect(response.headers()['x-content-type-options'], response.url()).toBe('nosniff');
+  }
+});

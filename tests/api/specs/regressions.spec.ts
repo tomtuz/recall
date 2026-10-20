@@ -1,7 +1,7 @@
 import { test, expect, courseData, registerAndLogin } from '../fixtures';
 
 // Regression cases: they pin failure modes that previously slipped through
-// (stale-token logout, NUL text, route variants).
+// (stale-token logout, NUL text, route variants, charsets, bodiless errors).
 
 test('logout revokes successors of the presented token', async ({ request }) => {
   const session = await registerAndLogin(request);
@@ -83,4 +83,40 @@ test('auth route variants retain the origin gate', async ({ request }) => {
     expect(response.status()).toBe(403);
     expect((await response.json()).errors[0].code).toBe('FORBIDDEN_ORIGIN');
   }
+});
+
+test('bodiless routing errors carry the standard envelope', async ({ request }) => {
+  for (const [method, path, status, code] of [
+    ['PUT', '/api/v1/courses/1', 405, 'METHOD_NOT_ALLOWED'],
+    ['GET', '/api/v1/no-such-route', 404, 'NOT_FOUND'],
+  ] as const) {
+    const response = await request.fetch(path, { method });
+    expect(response.status()).toBe(status);
+    expect((await response.json()).errors[0].code).toBe(code);
+  }
+});
+
+test('JSON bodies must declare UTF-8 or no charset', async ({ request, resources }) => {
+  for (const charset of ['bogus', '"utf-8"', 'utf8', 'utf-16', 'iso-8859-1']) {
+    const response = await request.fetch('/api/v1/courses', {
+      method: 'POST',
+      headers: { ...resources.headers, 'Content-Type': `application/json; charset=${charset}` },
+      data: JSON.stringify(courseData()),
+    });
+    expect(response.status(), charset).toBe(415);
+    expect((await response.json()).errors[0].code).toBe('UNSUPPORTED_MEDIA_TYPE');
+  }
+});
+
+test('card state filter rejects flag-list aliases', async ({ request, resources }) => {
+  const course = await resources.create('/api/v1/courses', courseData(), 'courses');
+  const topic = await resources.create(
+    `/api/v1/courses/${course.id}/topics`, { title: 'State filter topic' }, 'topics');
+  for (const state of ['New,Review', '3', ' New']) {
+    const response = await request.get(
+      `/api/v1/topics/${topic.id}/cards?state=${encodeURIComponent(state)}`, { headers: resources.headers });
+    expect(response.status(), state).toBe(400);
+  }
+  const valid = await request.get(`/api/v1/topics/${topic.id}/cards?state=review`, { headers: resources.headers });
+  expect(valid.status()).toBe(200);
 });

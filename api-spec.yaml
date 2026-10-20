@@ -968,6 +968,12 @@ paths:
                   displayName: Example Learner
         required: true
       responses:
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '201':
           description: Created
           content:
@@ -1003,6 +1009,12 @@ paths:
                   password: Example-only-123!
         required: true
       responses:
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '200':
           description: OK
           content:
@@ -1036,6 +1048,12 @@ paths:
                 value:
                   refreshToken: REPLACE_WITH_REFRESH_TOKEN_FROM_LOGIN
       responses:
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '200':
           description: OK
           content:
@@ -1066,6 +1084,12 @@ paths:
                 value:
                   refreshToken: REPLACE_WITH_REFRESH_TOKEN_FROM_LOGIN
       responses:
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '204':
           description: No Content
         '401':

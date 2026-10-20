@@ -52,12 +52,11 @@ builder.Services.AddRateLimiter(options =>
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.OnRejected = async (context, token) =>
     {
-        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
-        context.HttpContext.Response.ContentType = "application/json";
+        // Round up: a 0.4 s remainder must not tell the client to retry immediately.
         if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-            context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString();
+            context.HttpContext.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
         await context.HttpContext.Response.WriteAsJsonAsync(
-            new ErrorResponse([new ErrorDetail("RATE_LIMITED", "Too many requests. Try again later.")]));
+            new ErrorResponse([new ErrorDetail("RATE_LIMITED", "Too many requests. Try again later.")]), token);
     };
     options.AddPolicy("auth", httpContext =>
         rateLimitEnabled
@@ -129,6 +128,13 @@ if (exportOpenApi)
 
 var app = builder.Build();
 
+// Every response, errors included: browsers must never sniff JSON as HTML (OWASP REST).
+app.Use((context, next) =>
+{
+    context.Response.OnStarting(() => { context.Response.Headers.XContentTypeOptions = "nosniff"; return Task.CompletedTask; });
+    return next(context);
+});
+
 // Sanitized error for unexpected failures: mapped exceptions become 4xx,
 // everything else 500 with no stack trace.
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
@@ -155,8 +161,6 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             (StatusCodes.Status400BadRequest, "VALIDATION_ERROR", "Text contains a character the database cannot accept."),
         PostgresException { SqlState: "22021" } =>
             (StatusCodes.Status400BadRequest, "VALIDATION_ERROR", "Text contains a character the database cannot accept."),
-        InvalidOperationException { InnerException: NotSupportedException } or NotSupportedException =>
-            (StatusCodes.Status415UnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "The request charset is not supported."),
         _ => (StatusCodes.Status500InternalServerError, "SERVER_ERROR", "An unexpected error occurred."),
     };
     context.Response.StatusCode = status;
@@ -164,12 +168,10 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     await context.Response.WriteAsJsonAsync(new ErrorResponse([new ErrorDetail(code, message)]));
 }));
 
-// Routing and content negotiation answer with an empty body (405, 415, an
-// unknown route). The REST contract promises the same error envelope for every
-// failure, so fill any bodiless 4xx/5xx that no endpoint handled.
+// Same error envelope for bodiless 405/415/404 answers; UTF-8-only JSON bodies.
 app.UseBodilessErrorEnvelope();
-
 app.UseCors("spa");
+app.UseUtf8JsonBodies();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -988,6 +990,7 @@ api.MapPost("/auth/register", async (RecallDbContext db, PasswordHasher hasher, 
 })
 .AllowAnonymous()
 .RequireRateLimiting("auth")
+.Produces<ErrorResponse>(StatusCodes.Status429TooManyRequests)
 .Produces<AuthResponse>(StatusCodes.Status201Created)
 .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
 .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
@@ -1019,6 +1022,7 @@ api.MapPost("/auth/login", async (RecallDbContext db, PasswordHasher hasher, Jwt
 })
 .AllowAnonymous()
 .RequireRateLimiting("auth")
+.Produces<ErrorResponse>(StatusCodes.Status429TooManyRequests)
 .Produces<AuthResponse>(StatusCodes.Status200OK)
 .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
 .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
@@ -1118,6 +1122,7 @@ api.MapPost("/auth/refresh", async (RecallDbContext db, JwtTokenService jwt, Htt
 })
 .AllowAnonymous()
 .RequireRateLimiting("auth")
+.Produces<ErrorResponse>(StatusCodes.Status429TooManyRequests)
 .Produces<AuthResponse>(StatusCodes.Status200OK)
 .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
 
@@ -1163,6 +1168,7 @@ api.MapPost("/auth/logout", async (RecallDbContext db, HttpContext http, Refresh
     return Results.NoContent();
 })
 .RequireRateLimiting("auth")
+.Produces<ErrorResponse>(StatusCodes.Status429TooManyRequests)
 .Produces(StatusCodes.Status204NoContent)
 .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
 

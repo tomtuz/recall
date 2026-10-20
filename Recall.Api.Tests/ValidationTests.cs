@@ -46,6 +46,27 @@ public class ValidationTests
         Assert.Null(state);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("application/json")]
+    [InlineData("application/json; charset=utf-8")]
+    [InlineData("application/json; charset=UTF-8")]
+    [InlineData("not a media type")]
+    public void Utf8_or_absent_charset_passes(string? contentType) =>
+        Assert.False(Utf8JsonMiddleware.DeclaresNonUtf8Charset(contentType));
+
+    [Theory]
+    [InlineData("application/json; charset=bogus")]
+    [InlineData("application/json; charset=utf-16")]
+    [InlineData("application/json; charset=utf-7")]
+    [InlineData("application/json; charset=iso-8859-1")]
+    [InlineData("application/json; charset=\"\"")]
+    [InlineData("application/json; charset=\"utf-8\"")]
+    [InlineData("application/json; charset=utf8")]
+    [InlineData("application/json; charset=utf-16; charset=utf-8")]
+    public void Other_charsets_are_unsupported(string contentType) =>
+        Assert.True(Utf8JsonMiddleware.DeclaresNonUtf8Charset(contentType));
+
     [Fact]
     public void Admin_role_requires_a_numeric_subject()
     {
