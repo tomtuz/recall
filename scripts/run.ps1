@@ -35,7 +35,7 @@ elseif (Get-Command docker -ErrorAction SilentlyContinue) {
                 Write-Host "[run] PostgreSQL container missing - run ./index.ps1 setup first (creating basic one now)..." -ForegroundColor Yellow
                 docker run -d --name recall-pg `
                     -e POSTGRES_USER=recall -e POSTGRES_PASSWORD=recall -e POSTGRES_DB=recall `
-                    -p 15432:5432 postgres:16-alpine *> $null
+                    -p 127.0.0.1:15432:5432 postgres:16-alpine *> $null
             }
         }
         for ($i = 0; $i -lt 30; $i++) {

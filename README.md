@@ -16,6 +16,11 @@ dotnet watch run
 
 Open <http://localhost:15080/swagger>. The first start creates the tables and the demo data.
 
+If the .NET 10 watcher crashes on a `Program.cs` edit with
+`An item with the same key has already been added`, run
+`dotnet watch run --no-hot-reload` (restart-on-change without the Roslyn delta)
+or `dotnet run --project Recall.Api`. The API itself is unaffected.
+
 HTTPS with `Secure` refresh cookies (development certificate):
 `dotnet run --project Recall.Api --launch-profile https` → <https://localhost:15443/swagger>.
 
@@ -31,8 +36,12 @@ HTTPS with `Secure` refresh cookies (development certificate):
 ## Database
 
 ```bash
-docker run -d --name recall-pg -p 15432:5432 -e POSTGRES_USER=recall -e POSTGRES_PASSWORD=recall -e POSTGRES_DB=recall postgres:16-alpine
+docker run -d --name recall-pg -p 127.0.0.1:15432:5432 -e POSTGRES_USER=recall -e POSTGRES_PASSWORD=recall -e POSTGRES_DB=recall postgres:16-alpine
 ```
+
+A container created before this change with `-p 15432:5432` publishes the port on
+every interface; recreate it when convenient (the Development database is
+disposable).
 
 ## Demo users
 

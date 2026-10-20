@@ -52,7 +52,7 @@ elseif (Get-Command docker -ErrorAction SilentlyContinue) {
         if (-not $status) {
             docker run -d --name recall-pg `
                 -e POSTGRES_USER=recall -e POSTGRES_PASSWORD=recall -e POSTGRES_DB=recall `
-                -p 15432:5432 postgres:16-alpine *> $null
+                -p 127.0.0.1:15432:5432 postgres:16-alpine *> $null
             Write-Host "[init] PostgreSQL container 'recall-pg' created (port 15432)." -ForegroundColor Green
         } elseif ($status -ne 'running') {
             docker start recall-pg *> $null

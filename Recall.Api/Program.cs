@@ -54,7 +54,7 @@ builder.Services
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
+            ValidateIssuerSigningKey = true, ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
             ValidIssuer = jwtIssuer,
             ValidAudience = jwtIssuer,
             IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(jwtSecret)),
@@ -125,12 +125,19 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             (StatusCodes.Status400BadRequest, "VALIDATION_ERROR", "Text contains a character the database cannot accept."),
         PostgresException { SqlState: "22021" } =>
             (StatusCodes.Status400BadRequest, "VALIDATION_ERROR", "Text contains a character the database cannot accept."),
+        InvalidOperationException { InnerException: NotSupportedException } or NotSupportedException =>
+            (StatusCodes.Status415UnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "The request charset is not supported."),
         _ => (StatusCodes.Status500InternalServerError, "SERVER_ERROR", "An unexpected error occurred."),
     };
     context.Response.StatusCode = status;
     context.Response.ContentType = "application/json";
     await context.Response.WriteAsJsonAsync(new ErrorResponse([new ErrorDetail(code, message)]));
 }));
+
+// Routing and content negotiation answer with an empty body (405, 415, an
+// unknown route). The REST contract promises the same error envelope for every
+// failure, so fill any bodiless 4xx/5xx that no endpoint handled.
+app.UseBodilessErrorEnvelope();
 
 app.UseCors("spa");
 app.UseAuthentication();
@@ -171,6 +178,7 @@ app.Use(async (context, next) =>
     if (HttpMethods.IsPost(context.Request.Method) &&
         path.StartsWithSegments("/api/v1/auth", StringComparison.OrdinalIgnoreCase))
     {
+        context.Response.Headers.CacheControl = "no-store";
         var origin = context.Request.Headers.Origin.ToString();
         var forwardedProto = context.Request.Headers["X-Forwarded-Proto"].ToString();
         var publicScheme = forwardedProto.Length > 0
@@ -962,7 +970,9 @@ api.MapPost("/auth/login", async (RecallDbContext db, PasswordHasher hasher, Jwt
 
     var normalizedEmail = req.Email.Trim().ToLowerInvariant();
     var user = await db.Users.FirstOrDefaultAsync(u => u.Email == normalizedEmail);
-    if (user is null || !hasher.Verify(req.Password ?? "", user.PasswordHash))
+    // Unknown emails verify a dummy hash so response time does not reveal existence.
+    var passwordValid = hasher.Verify(req.Password ?? "", user?.PasswordHash ?? PasswordHasher.DummyHash);
+    if (user is null || !passwordValid)
         return Results.Json(
             new ErrorResponse([new ErrorDetail("INVALID_CREDENTIALS", "Email or password is incorrect.")]),
             statusCode: StatusCodes.Status401Unauthorized);

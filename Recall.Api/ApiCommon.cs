@@ -115,7 +115,7 @@ public static partial class ApiHelpers
         int.TryParse(user.FindFirstValue("sub"), out var id) ? id : null;
 
     public static bool IsAdmin(this ClaimsPrincipal user) =>
-        user.FindFirstValue("role") == "Administrator";
+        user.UserId() is not null && user.FindFirstValue("role") == "Administrator";
 }
 
 public static class Validation
@@ -162,15 +162,18 @@ public static class Validation
     public const int MaxImportCards = 200;
     public static readonly string[] CourseSorts = ["title", "-title", "code"];
 
-    /// <summary>Query filter: a defined card state name (case-insensitive); numbers are rejected.</summary>
+    /// <summary>Query filter: a defined card state name (case-insensitive); numbers and flag lists are rejected.</summary>
     public static string? CheckCardState(string? value, out CardState? state)
     {
         state = null;
         if (value is null) return null;
-        if (value.Length == 0 || char.IsDigit(value[0]) || value[0] is '-' or '+'
-            || !Enum.TryParse<CardState>(value, ignoreCase: true, out var parsed) || !Enum.IsDefined(parsed))
+        // Enum.TryParse also accepts numbers and comma-separated flag lists
+        // ("New,Review" = 3 = Relearning); only the four names are valid here.
+        var name = Enum.GetNames<CardState>()
+            .FirstOrDefault(n => string.Equals(n, value, StringComparison.OrdinalIgnoreCase));
+        if (name is null)
             return $"State must be one of: {string.Join(", ", Enum.GetNames<CardState>())}.";
-        state = parsed;
+        state = Enum.Parse<CardState>(name);
         return null;
     }
 

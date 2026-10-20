@@ -13,6 +13,10 @@ public class PasswordHasher
     private const int SaltSize = 16;
     private const int KeySize = 32;
 
+    // Verifying this for an unknown email keeps login timing close to a real
+    // account instead of returning immediately after the user lookup.
+    public static readonly string DummyHash = new PasswordHasher().Hash("not-a-real-password");
+
     public string Hash(string password)
     {
         var salt = RandomNumberGenerator.GetBytes(SaltSize);
