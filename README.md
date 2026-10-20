@@ -39,8 +39,9 @@ HTTPS with `Secure` refresh cookies (development certificate):
 docker run -d --name recall-pg -p 127.0.0.1:15432:5432 -e POSTGRES_USER=recall -e POSTGRES_PASSWORD=recall -e POSTGRES_DB=recall postgres:16-alpine
 ```
 
-A container created before this change with `-p 15432:5432` publishes the port on
-every interface; recreate it when convenient (the Development database is
+The port is published on loopback only. If `docker port recall-pg` shows
+`0.0.0.0:15432`, the container is reachable from the network: recreate it with
+`docker rm -f recall-pg` and the command above (the Development database is
 disposable).
 
 ## Demo users
@@ -81,13 +82,12 @@ limited per client IP with a fixed 60-second window. The defaults are 30
 requests/minute outside Development and 300 requests/minute in Development so
 the test suites can run normally.
 
-```powershell
+```bash
 # disable for a local test run
-$env:RateLimiting__Enabled='false'; dotnet run --project Recall.Api
+RateLimiting__Enabled=false dotnet run --project Recall.Api
 
-# or change the window/limit
-$env:RateLimiting__AuthPermitLimit='10'
-$env:RateLimiting__AuthWindowSeconds='60'
+# or change the limit/window (PowerShell: $env:RateLimiting__AuthPermitLimit='3')
+RateLimiting__AuthPermitLimit=3 RateLimiting__AuthWindowSeconds=60 dotnet run --project Recall.Api
 ```
 
 Rejected requests get `429` with the standard error envelope and `Retry-After`.
@@ -99,9 +99,13 @@ process; a multi-instance deployment would need a distributed store.
 
 OpenAPI: [`api-spec.json`](api-spec.json) / [`api-spec.yaml`](api-spec.yaml)
 
-Regenerate: 
+Every error, including routing failures (404, 405, 415), uses the envelope
+`{"errors":[{"code","message"}]}`. Request bodies are JSON in UTF-8: a
+`Content-Type` that names any other charset gets `415 UNSUPPORTED_MEDIA_TYPE`.
+
+Regenerate (the path is relative to `Recall.Api/`, the working directory of `dotnet run`):
 ```sh
-dotnet run --project Recall.Api --no-launch-profile -- --export-openapi .
+dotnet run --project Recall.Api --no-launch-profile -- --export-openapi ..
 ```
 
 Postman tests: [`postman/`](postman/Recall.postman_collection.json).
