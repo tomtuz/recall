@@ -74,6 +74,27 @@ python3 labs/lab1/smoke_test.py
 python3 labs/lab1/defense_probe.py
 ```
 
+## Rate limiting
+
+`POST /auth/register`, `/auth/login`, `/auth/refresh` and `/auth/logout` are
+limited per client IP with a fixed 60-second window. The defaults are 30
+requests/minute outside Development and 300 requests/minute in Development so
+the test suites can run normally.
+
+```powershell
+# disable for a local test run
+$env:RateLimiting__Enabled='false'; dotnet run --project Recall.Api
+
+# or change the window/limit
+$env:RateLimiting__AuthPermitLimit='10'
+$env:RateLimiting__AuthWindowSeconds='60'
+```
+
+Rejected requests get `429` with the standard error envelope and `Retry-After`.
+Behind a reverse proxy, configure forwarded headers so the limiter partitions by
+the real client IP rather than by the proxy. The limiter is in-memory per
+process; a multi-instance deployment would need a distributed store.
+
 ## API
 
 OpenAPI: [`api-spec.json`](api-spec.json) / [`api-spec.yaml`](api-spec.yaml)

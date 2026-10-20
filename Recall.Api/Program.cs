@@ -1,7 +1,9 @@
 using System.Security.Claims;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -32,6 +34,9 @@ var cookieSecure = builder.Configuration.GetValue<bool>("Auth:CookieSecure");
 if (!exportOpenApi && !builder.Environment.IsDevelopment() && !cookieSecure)
     throw new InvalidOperationException("Auth:CookieSecure must be enabled outside Development.");
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+var rateLimitEnabled = builder.Configuration.GetValue("RateLimiting:Enabled", true);
+var authPermitLimit = Math.Max(1, builder.Configuration.GetValue("RateLimiting:AuthPermitLimit", 30));
+var authWindowSeconds = Math.Max(1, builder.Configuration.GetValue("RateLimiting:AuthWindowSeconds", 60));
 builder.Services.AddCors(options => options.AddPolicy("spa", policy =>
 {
     if (allowedOrigins.Length > 0)
@@ -42,6 +47,31 @@ builder.Services.AddCors(options => options.AddPolicy("spa", policy =>
               .AllowCredentials();
     }
 }));
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        context.HttpContext.Response.ContentType = "application/json";
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString();
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new ErrorResponse([new ErrorDetail("RATE_LIMITED", "Too many requests. Try again later.")]));
+    };
+    options.AddPolicy("auth", httpContext =>
+        rateLimitEnabled
+            ? RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = authPermitLimit,
+                    Window = TimeSpan.FromSeconds(authWindowSeconds),
+                    QueueLimit = 0,
+                    AutoReplenishment = true,
+                })
+            : RateLimitPartition.GetNoLimiter("disabled"));
+});
 builder.Services.AddSingleton(new JwtTokenService(jwtSecret, jwtIssuer));
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -140,6 +170,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 app.UseBodilessErrorEnvelope();
 
 app.UseCors("spa");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -956,6 +987,7 @@ api.MapPost("/auth/register", async (RecallDbContext db, PasswordHasher hasher, 
     return response;
 })
 .AllowAnonymous()
+.RequireRateLimiting("auth")
 .Produces<AuthResponse>(StatusCodes.Status201Created)
 .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
 .Produces<ErrorResponse>(StatusCodes.Status409Conflict);
@@ -986,6 +1018,7 @@ api.MapPost("/auth/login", async (RecallDbContext db, PasswordHasher hasher, Jwt
         new UserDto(user.Id, user.Email, user.DisplayName, user.Role)));
 })
 .AllowAnonymous()
+.RequireRateLimiting("auth")
 .Produces<AuthResponse>(StatusCodes.Status200OK)
 .Produces<ErrorResponse>(StatusCodes.Status400BadRequest)
 .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
@@ -1084,6 +1117,7 @@ api.MapPost("/auth/refresh", async (RecallDbContext db, JwtTokenService jwt, Htt
         new UserDto(stored.User.Id, stored.User.Email, stored.User.DisplayName, stored.User.Role)));
 })
 .AllowAnonymous()
+.RequireRateLimiting("auth")
 .Produces<AuthResponse>(StatusCodes.Status200OK)
 .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
 
@@ -1128,6 +1162,7 @@ api.MapPost("/auth/logout", async (RecallDbContext db, HttpContext http, Refresh
     http.Response.Cookies.Delete("recall_refresh", new CookieOptions { Path = "/api/v1/auth" });
     return Results.NoContent();
 })
+.RequireRateLimiting("auth")
 .Produces(StatusCodes.Status204NoContent)
 .Produces<ErrorResponse>(StatusCodes.Status401Unauthorized);
 
