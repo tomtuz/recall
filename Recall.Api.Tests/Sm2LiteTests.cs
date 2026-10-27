@@ -1,5 +1,4 @@
 using Recall.Api;
-using Recall.Api.Services;
 using Xunit;
 
 namespace Recall.Api.Tests;

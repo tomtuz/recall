@@ -14,7 +14,7 @@ indent_size = 4
 
 [*.cs]
 dotnet_sort_system_directives_first = true
-# The API keeps its types in the global namespace (flat minimal-API layout).
+# Program (top-level statements) stays in the global namespace.
 dotnet_diagnostic.CA1050.severity = none
 # EF Core cannot translate Contains(string, StringComparison) to SQL (it throws), so the
 # ToLower() comparisons in LINQ queries stay; Microsoft's CA1862 page advises suppressing.

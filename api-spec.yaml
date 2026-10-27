@@ -752,6 +752,72 @@ paths:
       security:
         - { }
         - Bearer: [ ]
+  '/api/v1/topics/{id}/cards/import':
+    post:
+      tags:
+        - Recall.Api
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardImportRequest'
+            examples:
+              request:
+                summary: A populated request
+                value:
+                  cards:
+                    - question: What does HTTP stand for?
+                      answer: Hypertext Transfer Protocol
+                      hint: A web protocol
+                      difficulty: 1
+                      tags: http
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardImportDto'
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - Bearer: [ ]
   '/api/v1/courses/{id}/overview':
     get:
       tags:
@@ -852,72 +918,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardReviewDto'
-        '400':
-          description: Bad Request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '403':
-          description: Forbidden
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '404':
-          description: Not Found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-      security:
-        - Bearer: [ ]
-  '/api/v1/topics/{id}/cards/import':
-    post:
-      tags:
-        - Recall.Api
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
-            format: int32
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CardImportRequest'
-            examples:
-              request:
-                summary: A populated request
-                value:
-                  cards:
-                    - question: What does HTTP stand for?
-                      answer: Hypertext Transfer Protocol
-                      hint: A web protocol
-                      difficulty: 1
-                      tags: http
-        required: true
-      responses:
-        '201':
-          description: Created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CardImportDto'
         '400':
           description: Bad Request
           content:
