@@ -1,0 +1,7 @@
+target-version = "py313"
+line-length = 100
+
+[lint]
+# pyflakes, pycodestyle, bugbear, pyupgrade, isort: real bugs and dead code, not style debates.
+select = ["F", "E", "W", "B", "UP", "I"]
+ignore = ["E501"]

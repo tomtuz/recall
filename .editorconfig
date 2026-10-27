@@ -12,6 +12,15 @@ trim_trailing_whitespace = true
 [*.{cs,ps1,psm1,psd1,py}]
 indent_size = 4
 
+[*.cs]
+dotnet_sort_system_directives_first = true
+# The API keeps its types in the global namespace (flat minimal-API layout).
+dotnet_diagnostic.CA1050.severity = none
+
+[Recall.Api.Tests/**.cs]
+# xUnit test names use Method_Condition_Result underscores.
+dotnet_diagnostic.CA1707.severity = none
+
 [*.{json,yml,yaml}]
 indent_size = 2
 

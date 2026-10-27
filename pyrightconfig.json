@@ -1,0 +1,6 @@
+{
+  "pythonVersion": "3.13",
+  "typeCheckingMode": "standard",
+  "include": ["labs", "docs/tests"],
+  "exclude": ["**/__pycache__", "**/node_modules", ".artifacts"]
+}

@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Same analyzer set in `dotnet build` and the editor (Roslyn); severities live in .editorconfig. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>
