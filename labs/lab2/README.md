@@ -117,6 +117,7 @@ Helpers: `UserId()` / `IsAdmin()` read the claims (`ApiCommon.cs:114-118`).
 | Another user's private course (read or write) | 404 |
 | Duplicate email on register | 409 |
 | Successful logout | 204 |
+| Too many register/login/refresh/logout requests from one IP | 429 + `Retry-After` |
 
 `python labs/lab1/smoke_test.py` runs all of them; the Postman collection's
 Auth folder shows them one by one.
@@ -133,7 +134,7 @@ Auth folder shows them one by one.
 | CSRF | access token in a header; refresh cookie `SameSite=Lax`, path `/api/v1/auth` | `Program.cs:1184` |
 | Password database leak | salted PBKDF2, 100 000 iterations | `Services.cs:12-35` |
 | Information leakage | generic JSON errors, no stack traces; malformed input → 400 | `Program.cs:141-171` |
-| Brute-force login | not mitigated (no rate limiting) — future work | — |
+| Brute-force login | register, login, refresh and logout share a fixed 60 s window per client IP: 30 requests (300 in Development) → 429 with `Retry-After`; counters are in memory, per API instance | `Program.cs:50-72`, `993` |
 
 ## Rubric mapping
 
