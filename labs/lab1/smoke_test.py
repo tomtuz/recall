@@ -11,11 +11,12 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from typing import Any
 
 BASE = "http://localhost:15080/api/v1"
 
 
-def call(method, path, body=None, token=None):
+def call(method, path, body=None, token=None) -> tuple[int, Any]:
     url = f"{BASE}{path}"
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method)
@@ -89,7 +90,7 @@ def main():
         {"email": smoke_email, "password": "Smoke12345!", "displayName": "Smoke Tester"},
     )
     check("register 201", s == 201, f"s={s}")
-    smoke_token = b["accessToken"] if s == 201 else ""
+    _smoke_token = b["accessToken"] if s == 201 else ""
     smoke_refresh = b["refreshToken"] if s == 201 else ""
 
     s, _ = call(
@@ -108,7 +109,7 @@ def main():
     s, b = call("POST", "/auth/login", {"email": "author@recall.local", "password": "Author123!"})
     check("login author 200", s == 200, f"s={s}")
     author_token = b["accessToken"] if s == 200 else ""
-    author_refresh = b["refreshToken"] if s == 200 else ""
+    _author_refresh = b["refreshToken"] if s == 200 else ""
 
     s, b = call("POST", "/auth/login", {"email": "learner@recall.local", "password": "Learner123!"})
     check("login learner 200", s == 200, f"s={s}")
@@ -464,9 +465,9 @@ def main():
     req.add_header("Origin", "http://localhost:15173")
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
-            ostatus, obody = resp.status, json.loads(resp.read().decode())
+            ostatus, _obody = resp.status, json.loads(resp.read().decode())
     except urllib.error.HTTPError as e:
-        ostatus, obody = e.code, json.loads(e.read().decode())
+        ostatus, _obody = e.code, json.loads(e.read().decode())
     # The VPS path is same-origin. Its hostname is intentionally not part of
     # Cors:AllowedOrigins, so matching Origin + Host must pass independently.
     same_req = urllib.request.Request(
