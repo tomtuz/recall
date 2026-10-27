@@ -1,3 +1,4 @@
+import type { APIResponse } from '@playwright/test';
 import { courseData, expect, registerAndLogin, test } from '../fixtures';
 
 test('ownership: a private course is 404 to another user for reads and writes alike', async ({
@@ -21,7 +22,7 @@ test('ownership: a private course is 404 to another user for reads and writes al
   try {
     const { headers } = await registerAndLogin(outsider);
     const path = `/api/v1/courses/${course.id}`;
-    const attempts: [string, Promise<any>][] = [
+    const attempts: [string, Promise<APIResponse>][] = [
       ['GET course', outsider.get(path, { headers })],
       ['PATCH course', outsider.patch(path, { headers, data: { title: 'Not allowed' } })],
       ['DELETE course', outsider.delete(path, { headers })],

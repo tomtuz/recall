@@ -50,7 +50,7 @@ public static class TopicsApi
 
                     return Results.Ok(
                         new ListResponse<TopicDto>(
-                            items.Select(Mappers.ToDto).ToList(),
+                            [.. items.Select(Mappers.ToDto)],
                             links,
                             ApiHelpers.BuildMeta(p, size, total)
                         )

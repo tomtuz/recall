@@ -11,5 +11,5 @@ public class Topic
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 
-    public List<Card> Cards { get; set; } = new();
+    public List<Card> Cards { get; set; } = [];
 }

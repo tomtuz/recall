@@ -18,5 +18,5 @@ public class Course
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 
-    public List<Topic> Topics { get; set; } = new();
+    public List<Topic> Topics { get; set; } = [];
 }

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { courseData, expect, test } from '../fixtures';
+import { courseData, type Entity, expect, test } from '../fixtures';
 
 test('courses: create, read, update and delete', async ({ request, resources }) => {
   const data = courseData();
@@ -42,13 +42,13 @@ test('courses: search, sort and follow filtered pagination links', async ({
   expect(response.status()).toBe(200);
   const page = await response.json();
   expect(page.meta).toEqual({ page: 1, pageSize: 1, totalItems: 2, totalPages: 2 });
-  expect(page.data.map((c) => c.id)).toEqual([first.id]);
+  expect(page.data.map((c: Entity) => c.id)).toEqual([first.id]);
   expect(page.links.next.method).toBe('GET');
   const next = await request.get(page.links.next.href, { headers: resources.headers });
   expect(next.status()).toBe(200);
   const last = await next.json();
   expect(last.meta).toEqual({ page: 2, pageSize: 1, totalItems: 2, totalPages: 2 });
-  expect(last.data.map((c) => c.id)).toEqual([second.id]);
+  expect(last.data.map((c: Entity) => c.id)).toEqual([second.id]);
   expect(last.links.next).toBeUndefined();
   expect(last.links.prev).toBeDefined();
 });

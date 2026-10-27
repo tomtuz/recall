@@ -1,4 +1,4 @@
-import { courseData, expect, test } from '../fixtures';
+import { courseData, type Entity, expect, test } from '../fixtures';
 
 // Data-integrity and contract cases: each one failed before its fix
 // (lost concurrent reviews, position overflow, untrimmed storage, silent filter fallback).
@@ -40,7 +40,7 @@ test('concurrent reviews of one card end in the same state as sequential reviews
   );
   expect(results.map((r) => r.status())).toEqual([200, 200, 200, 200, 200]);
 
-  const pick = ({ state, ease, intervalDays, reps, lapses }) => ({
+  const pick = ({ state, ease, intervalDays, reps, lapses }: Entity) => ({
     state,
     ease,
     intervalDays,

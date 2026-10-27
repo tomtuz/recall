@@ -1,4 +1,4 @@
-import { courseData, expect, test } from '../fixtures';
+import { courseData, type Entity, expect, test } from '../fixtures';
 
 test('hierarchy: nested topics/cards, filtering, updates and child-first deletion', async ({
   request,
@@ -11,7 +11,7 @@ test('hierarchy: nested topics/cards, filtering, updates and child-first deletio
   expect(topic.courseId).toBe(course.id);
   const topics = await request.get(topicsPath, { headers });
   expect(topics.status()).toBe(200);
-  expect((await topics.json()).data.map((t) => t.id)).toEqual([topic.id]);
+  expect((await topics.json()).data.map((t: Entity) => t.id)).toEqual([topic.id]);
   const cardsPath = `/api/v1/topics/${topic.id}/cards`;
   const card = await resources.create(
     cardsPath,
@@ -26,14 +26,14 @@ test('hierarchy: nested topics/cards, filtering, updates and child-first deletio
   );
   const cards = await request.get(cardsPath, { headers, params: { tag: 'http', state: 'new' } });
   expect(cards.status()).toBe(200);
-  expect((await cards.json()).data.map((c) => c.id)).toEqual([card.id]);
+  expect((await cards.json()).data.map((c: Entity) => c.id)).toEqual([card.id]);
 
   // Full-path hierarchical endpoint: the topic must belong to the course in the URL.
   const nested = await request.get(`/api/v1/courses/${course.id}/topics/${topic.id}/cards`, {
     headers,
   });
   expect(nested.status()).toBe(200);
-  expect((await nested.json()).data.map((c) => c.id)).toEqual([card.id, dbCard.id]);
+  expect((await nested.json()).data.map((c: Entity) => c.id)).toEqual([card.id, dbCard.id]);
   const otherCourse = await resources.create(
     '/api/v1/courses',
     courseData('Other course'),

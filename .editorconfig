@@ -14,8 +14,9 @@ indent_size = 4
 
 [*.cs]
 dotnet_sort_system_directives_first = true
-# Program (top-level statements) stays in the global namespace.
-dotnet_diagnostic.CA1050.severity = none
+# Resource folders share one Recall.Api namespace (RefreshToken keeps Recall.Api.Auth: the EF
+# model snapshot names entities by full type name), so folders and namespaces differ by design.
+dotnet_style_namespace_match_folder = false
 # EF Core cannot translate Contains(string, StringComparison) to SQL (it throws), so the
 # ToLower() comparisons in LINQ queries stay; Microsoft's CA1862 page advises suppressing.
 dotnet_diagnostic.CA1862.severity = none

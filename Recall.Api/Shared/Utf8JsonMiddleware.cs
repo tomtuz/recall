@@ -9,12 +9,13 @@ namespace Recall.Api;
 /// declares another charset gets 415 before model binding, which would otherwise
 /// throw on unknown names (500) or silently transcode utf-16 / latin-1.
 /// </summary>
-public static class Utf8JsonMiddleware
+public static partial class Utf8JsonMiddleware
 {
-    private static readonly Regex CharsetParameter = new(
+    [GeneratedRegex(
         @"(?:^|;)\s*charset\s*=\s*(?<value>""[^""]*""|[^;]*)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
-    );
+    )]
+    private static partial Regex CharsetParameter();
 
     public static IApplicationBuilder UseUtf8JsonBodies(this IApplicationBuilder app) =>
         app.Use(
@@ -53,7 +54,7 @@ public static class Utf8JsonMiddleware
     {
         if (string.IsNullOrWhiteSpace(contentType))
             return false;
-        var matches = CharsetParameter.Matches(contentType);
+        var matches = CharsetParameter().Matches(contentType);
         if (matches.Count == 0)
             return false;
         return matches.Any(match =>

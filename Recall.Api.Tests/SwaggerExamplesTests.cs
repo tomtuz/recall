@@ -229,10 +229,12 @@ public class SwaggerExamplesTests
                 var operation = root.GetProperty("paths").GetProperty(path).GetProperty(method);
                 if (!operation.TryGetProperty("security", out var security))
                     return [];
-                return security
-                    .EnumerateArray()
-                    .Select(r => string.Join("+", r.EnumerateObject().Select(p => p.Name)))
-                    .ToArray();
+                return
+                [
+                    .. security
+                        .EnumerateArray()
+                        .Select(r => string.Join("+", r.EnumerateObject().Select(p => p.Name))),
+                ];
             }
 
             Assert.Empty(Schemes("/api/v1/auth/login", "post"));

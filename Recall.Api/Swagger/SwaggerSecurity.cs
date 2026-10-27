@@ -25,7 +25,7 @@ public sealed class SwaggerSecurityOperationFilter : IOperationFilter
                 )
                 ?.Type;
             if (bodyType == typeof(RefreshRequest))
-                operation.Security = [Requirement(RefreshCookie), new OpenApiSecurityRequirement()];
+                operation.Security = [Requirement(RefreshCookie), []];
             return;
         }
 

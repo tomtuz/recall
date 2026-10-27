@@ -23,9 +23,12 @@ export async function registerAndLogin(request: APIRequestContext) {
   return { ...session, headers: { Authorization: `Bearer ${session.accessToken}` } };
 }
 
+/** A created API resource: every one has an id; other fields are checked with expect(). */
+export type Entity = { id: number; [field: string]: unknown };
+
 type Resources = {
   headers: Record<string, string>;
-  create: (path: string, data: object, kind: 'courses' | 'topics' | 'cards') => Promise<any>;
+  create: (path: string, data: object, kind: 'courses' | 'topics' | 'cards') => Promise<Entity>;
 };
 
 export const test = base.extend<{ resources: Resources }>({

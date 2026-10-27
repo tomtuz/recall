@@ -63,8 +63,8 @@ public static class StudyApi
                             cardsAgg is null ? 0 : Math.Round(cardsAgg.Average, 2),
                             cardsAgg?.Hardest ?? 0
                         ),
-                        topics
-                            .Select(t =>
+                        [
+                            .. topics.Select(t =>
                             {
                                 perTopic.TryGetValue(t.Id, out var agg);
                                 return new TopicOverviewDto(
@@ -74,8 +74,8 @@ public static class StudyApi
                                     agg?.Count ?? 0,
                                     agg?.Due ?? 0
                                 );
-                            })
-                            .ToList()
+                            }),
+                        ]
                     );
 
                     return Results.Ok(overview);

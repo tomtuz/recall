@@ -46,7 +46,7 @@ public class Sm2LiteTests
         card.Ease = 2.2;
         var now = DateTime.UtcNow;
 
-        var (state, ease, interval, due, reps, lapses) = Sm2Lite.Schedule(card, "again", now);
+        var (state, ease, interval, due, _, lapses) = Sm2Lite.Schedule(card, "again", now);
 
         Assert.Equal(CardState.Relearning, state);
         Assert.Equal(0, interval);

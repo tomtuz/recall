@@ -82,7 +82,7 @@ public static class CardsApi
 
                     return Results.Ok(
                         new ListResponse<CardDto>(
-                            items.Select(Mappers.ToDto).ToList(),
+                            [.. items.Select(Mappers.ToDto)],
                             links,
                             ApiHelpers.BuildMeta(p, size, total)
                         )
@@ -309,7 +309,7 @@ public static class CardsApi
 
                     return Results.Ok(
                         new ListResponse<CardDto>(
-                            items.Select(Mappers.ToDto).ToList(),
+                            [.. items.Select(Mappers.ToDto)],
                             links,
                             ApiHelpers.BuildMeta(p, size, total)
                         )
@@ -407,7 +407,7 @@ public static class CardsApi
 
                     return Results.Created(
                         $"/api/v1/topics/{id}/cards",
-                        new CardImportDto(valid.Count, valid.Select(Mappers.ToDto).ToList())
+                        new CardImportDto(valid.Count, [.. valid.Select(Mappers.ToDto)])
                     );
                 }
             )

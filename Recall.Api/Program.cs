@@ -384,5 +384,3 @@ if (exportOpenApi)
     await SwaggerExport.WriteAsync(app, args[1]);
 else
     app.Run();
-
-public partial class Program { }
