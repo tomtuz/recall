@@ -71,8 +71,11 @@ public class ValidationTests
     public void Admin_role_requires_a_numeric_subject()
     {
         var malformed = new System.Security.Claims.ClaimsPrincipal(
-            new System.Security.Claims.ClaimsIdentity(
-                [new("sub", "not-an-int"), new("role", "Administrator")]));
+            new System.Security.Claims.ClaimsIdentity([
+                new("sub", "not-an-int"),
+                new("role", "Administrator"),
+            ])
+        );
 
         Assert.False(malformed.IsAdmin());
     }
@@ -81,8 +84,11 @@ public class ValidationTests
     public void Admin_role_with_a_numeric_subject_is_admin()
     {
         var admin = new System.Security.Claims.ClaimsPrincipal(
-            new System.Security.Claims.ClaimsIdentity(
-                [new("sub", "1"), new("role", "Administrator")]));
+            new System.Security.Claims.ClaimsIdentity([
+                new("sub", "1"),
+                new("role", "Administrator"),
+            ])
+        );
 
         Assert.True(admin.IsAdmin());
     }

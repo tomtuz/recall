@@ -6,8 +6,11 @@ public record Link(string Href, string Method);
 public static class Links
 {
     public static Link Self(string href) => new(href, "GET");
+
     public static Link Post(string href) => new(href, "POST");
+
     public static Link Patch(string href) => new(href, "PATCH");
+
     public static Link Delete(string href) => new(href, "DELETE");
 }
 

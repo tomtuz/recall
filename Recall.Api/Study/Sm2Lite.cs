@@ -12,8 +12,14 @@ public static class Sm2Lite
     public const double MaxEase = 2.5;
 
     /// <summary>Applies a rating to a card and returns the updated SRS values.</summary>
-    public static (CardState State, double Ease, int IntervalDays, DateTime DueAt, int Reps, int Lapses) Schedule(
-        Card card, string rating, DateTime nowUtc)
+    public static (
+        CardState State,
+        double Ease,
+        int IntervalDays,
+        DateTime DueAt,
+        int Reps,
+        int Lapses
+    ) Schedule(Card card, string rating, DateTime nowUtc)
     {
         // Clamp stored ease at entry so out-of-range persisted values cannot propagate.
         var ease = Math.Clamp(card.Ease, MinEase, MaxEase);
@@ -32,7 +38,10 @@ public static class Sm2Lite
                 ease = Math.Clamp(ease - 0.2, MinEase, MaxEase);
                 break;
             case "hard":
-                state = card.State == CardState.Learning || card.State == CardState.Relearning ? CardState.Learning : CardState.Review;
+                state =
+                    card.State == CardState.Learning || card.State == CardState.Relearning
+                        ? CardState.Learning
+                        : CardState.Review;
                 interval = Math.Max(1, (int)Math.Round(card.IntervalDays * 1.2));
                 ease = Math.Clamp(ease - 0.15, MinEase, MaxEase);
                 break;
@@ -42,7 +51,8 @@ public static class Sm2Lite
                 break;
             case "easy":
                 state = CardState.Review;
-                interval = reps == 0 ? 3 : Math.Max(1, (int)Math.Round(card.IntervalDays * ease * 1.3));
+                interval =
+                    reps == 0 ? 3 : Math.Max(1, (int)Math.Round(card.IntervalDays * ease * 1.3));
                 ease = Math.Clamp(ease + 0.15, MinEase, MaxEase);
                 break;
             default:

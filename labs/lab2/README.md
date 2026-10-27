@@ -20,7 +20,7 @@ The access token is a JWT (`header.payload.signature`, Base64URL parts):
 | `sub` | user id (ownership checks) | `Auth/JwtTokenService.cs:17` |
 | `role` | `Contributor` or `Administrator` (admin override) | `Auth/JwtTokenService.cs:18` |
 | `email` | display only | `Auth/JwtTokenService.cs:19` |
-| `iss`, `aud`, `exp` | issuer, audience, 15-minute expiry | `Auth/JwtTokenService.cs:23-28`, lifetime `Auth/JwtTokenService.cs:10` |
+| `iss`, `aud`, `exp` | issuer, audience, 15-minute expiry | `Auth/JwtTokenService.cs:23-29`, lifetime `Auth/JwtTokenService.cs:10` |
 
 Putting the role in the token lets every request be authorized without a
 database lookup; the server can trust it because the token is signed.
@@ -29,16 +29,16 @@ no secrets. Changing `role` in the payload breaks the signature → 401.
 
 ## Signing and validation
 
-- **Signing:** HMAC-SHA256 with a symmetric key, `Auth/JwtTokenService.cs:21-29`
+- **Signing:** HMAC-SHA256 with a symmetric key, `Auth/JwtTokenService.cs:21-30`
   (`SecurityAlgorithms.HmacSha256`).
 - **Key:** 512-bit random secret, Base64, read from configuration `Jwt:Secret`
-  (`Program.cs:23`). It comes from user secrets locally
+  (`Program.cs:24`). It comes from user secrets locally
   (`scripts/init.ps1` generates it) and from the `Jwt__Secret` environment
   variable in production; it is never committed.
-- **Validation:** `Program.cs:76-90` — signature, issuer, audience and
+- **Validation:** `Program.cs:110-124` — signature, issuer, audience and
   lifetime are all checked (`ValidateIssuerSigningKey`, `ValidateLifetime`);
   `MapInboundClaims = false` keeps the raw `sub`/`role` names.
-  `app.UseAuthentication()` runs it for every request (`Program.cs:176`).
+  `app.UseAuthentication()` runs it for every request (`Program.cs:261`).
 - **How it could be broken:** a leaked secret lets an attacker forge tokens
   (keep it out of git, rotate it by changing the variable — all tokens become
   invalid); a weak secret could be brute-forced offline (512 random bits
@@ -50,11 +50,11 @@ no secrets. Changing `role` in the payload breaks the signature → 401.
 | Token | Sent as | Why |
 |---|---|---|
 | Access (15 min) | `Authorization: Bearer <jwt>` header | not sent automatically by the browser → no CSRF; the SPA keeps it in memory only |
-| Refresh (7 days) | cookie `recall_refresh`, `HttpOnly`, `Secure` (HTTPS), `SameSite=Lax`, `Path=/api/v1/auth` (`Auth/AuthApi.cs:242-252`) | JavaScript cannot read it (XSS cannot steal it); sent only to the auth endpoints |
+| Refresh (7 days) | cookie `recall_refresh`, `HttpOnly`, `Secure` (HTTPS), `SameSite=Lax`, `Path=/api/v1/auth` (`Auth/AuthApi.cs:375-389`) | JavaScript cannot read it (XSS cannot steal it); sent only to the auth endpoints |
 
 Browser requests (with an `Origin` header) never receive the refresh token in
-JSON (`Auth/AuthApi.cs:54`, `87`); Postman gets it in the body for testing.
-`Secure` is required outside Development (`Program.cs:34`).
+JSON (`Auth/AuthApi.cs:75`, `133`); Postman gets it in the body for testing.
+`Secure` is required outside Development (`Program.cs:44`).
 
 **Show the flags live:** `dotnet run --project Recall.Api --launch-profile https`
 (https://localhost:15443, dev certificate, `Auth__CookieSecure=true`), log in,
@@ -70,16 +70,16 @@ is immune to CSRF; a cookie is hidden from JavaScript but sent automatically
 
 ## Refresh strategy
 
-- Refresh token: 64 random bytes (`Auth/JwtTokenService.cs:34`); the database stores only its
-  SHA-256 hash (`Auth/JwtTokenService.cs:40`), so a database leak does not leak sessions.
-- `POST /auth/refresh` (`Auth/AuthApi.cs:97`): every refresh **rotates** — the old
-  token is revoked and a new one issued in one transaction (`Auth/AuthApi.cs:152`).
+- Refresh token: 64 random bytes (`Auth/JwtTokenService.cs:35`); the database stores only its
+  SHA-256 hash (`Auth/JwtTokenService.cs:41`), so a database leak does not leak sessions.
+- `POST /auth/refresh` (`Auth/AuthApi.cs:146`): every refresh **rotates** — the old
+  token is revoked and a new one issued in one transaction (`Auth/AuthApi.cs:240`).
 - **Replay detection:** presenting an already-rotated token revokes the whole
   token family (one family per login) → 401 `REFRESH_TOKEN_REUSED`
-  (`Auth/AuthApi.cs:124-134`). A stolen token is useless after the victim's next
+  (`Auth/AuthApi.cs:196-216`). A stolen token is useless after the victim's next
   refresh, and its use logs everyone out of that login.
 - Concurrent refresh/logout calls for a user are serialized with a row lock
-  (`SELECT ... FOR UPDATE`, `Auth/AuthApi.cs:120`).
+  (`SELECT ... FOR UPDATE`, `Auth/AuthApi.cs:190`).
 - Result: the user stays signed in for up to 7 days without logging in again,
   while a leaked access token is valid for at most 15 minutes.
 
@@ -87,10 +87,10 @@ is immune to CSRF; a cookie is hidden from JavaScript but sent automatically
 
 | Endpoint | Line | Notes |
 |---|---|---|
-| `POST /api/v1/auth/register` | `Auth/AuthApi.cs:11` | new users are always `Contributor` (`:33`) — the role cannot be chosen; duplicate email → 409 |
-| `POST /api/v1/auth/login` | `Auth/AuthApi.cs:65` | PBKDF2-SHA256 password hash, 100 000 iterations, constant-time compare (`Auth/PasswordHasher.cs:11-34`); wrong password → 401 |
-| `POST /api/v1/auth/refresh` | `Auth/AuthApi.cs:97` | see above |
-| `POST /api/v1/auth/logout` | `Auth/AuthApi.cs:196` | revokes the refresh token's whole family and deletes the cookie; works with a valid refresh cookie even after the access token expired |
+| `POST /api/v1/auth/register` | `Auth/AuthApi.cs:15` | new users are always `Contributor` (`:49`) — the role cannot be chosen; duplicate email → 409 |
+| `POST /api/v1/auth/login` | `Auth/AuthApi.cs:89` | PBKDF2-SHA256 password hash, 100 000 iterations, constant-time compare (`Auth/PasswordHasher.cs:11-48`); wrong password → 401 |
+| `POST /api/v1/auth/refresh` | `Auth/AuthApi.cs:146` | see above |
+| `POST /api/v1/auth/logout` | `Auth/AuthApi.cs:306` | revokes the refresh token's whole family and deletes the cookie; works with a valid refresh cookie even after the access token expired |
 
 ## Roles and ownership
 
@@ -102,10 +102,10 @@ is immune to CSRF; a cookie is hidden from JavaScript but sent automatically
 
 The role alone cannot stop a contributor from editing someone else's data, so
 every mutation also checks the owner: `course.OwnerId != userId && !user.IsAdmin()`
-→ `ApiHelpers.Deny` (`Courses/CoursesApi.cs:113`, `144`, and the topic/card equivalents):
-403 on a public course, 404 on a private one. Reads go through `ScopeCourses` (`Shared/ApiHelpers.cs:45`),
+→ `ApiHelpers.Deny` (`Courses/CoursesApi.cs:171`, `220`, and the topic/card equivalents):
+403 on a public course, 404 on a private one. Reads go through `ScopeCourses` (`Shared/ApiHelpers.cs:56`),
 so another user's private course is 404 for every method and its existence is not revealed.
-Helpers: `UserId()` / `IsAdmin()` read the claims (`Shared/ApiHelpers.cs:55-59`).
+Helpers: `UserId()` / `IsAdmin()` read the claims (`Shared/ApiHelpers.cs:68-72`).
 
 ## Status codes to demonstrate
 
@@ -126,15 +126,15 @@ Auth folder shows them one by one.
 
 | Threat | Mitigation | Where |
 |---|---|---|
-| SQL injection | EF Core LINQ queries are parameterized; the one raw query uses `FromSqlInterpolated` (parameters, not string concatenation) | `Auth/AuthApi.cs:120` |
-| Privilege escalation | role comes only from the signed token; registration cannot set it; ownership checks on every mutation | `Auth/AuthApi.cs:33`, `Courses/CoursesApi.cs:113` |
-| Token forgery | HS256 signature + issuer/audience/lifetime validation | `Program.cs:76-90` |
-| Token theft (XSS) | refresh token only in an `HttpOnly` cookie; short access lifetime | `Auth/AuthApi.cs:242-252` |
-| Refresh token replay | rotation + family revocation | `Auth/AuthApi.cs:124-134` |
-| CSRF | access token in a header; refresh cookie `SameSite=Lax`, path `/api/v1/auth` | `Auth/AuthApi.cs:250` |
-| Password database leak | salted PBKDF2, 100 000 iterations | `Auth/PasswordHasher.cs:11-34` |
-| Information leakage | generic JSON errors, no stack traces; malformed input → 400 | `Program.cs:140-170` |
-| Brute-force login | register, login, refresh and logout share a fixed 60 s window per client IP: 30 requests (300 in Development) → 429 with `Retry-After`; counters are in memory, per API instance | `Program.cs:49-71`, `993` |
+| SQL injection | EF Core LINQ queries are parameterized; the one raw query uses `FromSqlInterpolated` (parameters, not string concatenation) | `Auth/AuthApi.cs:190` |
+| Privilege escalation | role comes only from the signed token; registration cannot set it; ownership checks on every mutation | `Auth/AuthApi.cs:49`, `Courses/CoursesApi.cs:171` |
+| Token forgery | HS256 signature + issuer/audience/lifetime validation | `Program.cs:110-124` |
+| Token theft (XSS) | refresh token only in an `HttpOnly` cookie; short access lifetime | `Auth/AuthApi.cs:375-389` |
+| Refresh token replay | rotation + family revocation | `Auth/AuthApi.cs:196-216` |
+| CSRF | access token in a header; refresh cookie `SameSite=Lax`, path `/api/v1/auth` | `Auth/AuthApi.cs:386` |
+| Password database leak | salted PBKDF2, 100 000 iterations | `Auth/PasswordHasher.cs:11-48` |
+| Information leakage | generic JSON errors, no stack traces; malformed input → 400 | `Program.cs:192-254` |
+| Brute-force login | register, login, refresh and logout share a fixed 60 s window per client IP: 30 requests (300 in Development) → 429 with `Retry-After`; counters are in memory, per API instance | `Program.cs:71-105`, `Auth/AuthApi.cs:83` |
 
 ## Rubric mapping
 

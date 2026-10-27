@@ -16,8 +16,14 @@ public static class SwaggerExport
         {
             var document = app.Services.GetRequiredService<ISwaggerProvider>().GetSwagger("v1");
             Directory.CreateDirectory(directory);
-            await File.WriteAllTextAsync(Path.Combine(directory, "api-spec.json"), document.Serialize(OpenApiSpecVersion.OpenApi3_0, OpenApiFormat.Json));
-            await File.WriteAllTextAsync(Path.Combine(directory, "api-spec.yaml"), document.Serialize(OpenApiSpecVersion.OpenApi3_0, OpenApiFormat.Yaml));
+            await File.WriteAllTextAsync(
+                Path.Combine(directory, "api-spec.json"),
+                document.Serialize(OpenApiSpecVersion.OpenApi3_0, OpenApiFormat.Json)
+            );
+            await File.WriteAllTextAsync(
+                Path.Combine(directory, "api-spec.yaml"),
+                document.Serialize(OpenApiSpecVersion.OpenApi3_0, OpenApiFormat.Yaml)
+            );
         }
         finally
         {

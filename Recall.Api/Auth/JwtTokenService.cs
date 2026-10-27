@@ -25,7 +25,8 @@ public class JwtTokenService(string secret, string issuer)
             audience: issuer,
             claims: claims,
             expires: DateTime.UtcNow.Add(AccessTokenLifetime),
-            signingCredentials: creds);
+            signingCredentials: creds
+        );
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
@@ -45,11 +46,13 @@ public class JwtTokenService(string secret, string issuer)
     public static bool TryHashRefreshToken(string? token, out string hash)
     {
         hash = "";
-        if (string.IsNullOrWhiteSpace(token)) return false;
+        if (string.IsNullOrWhiteSpace(token))
+            return false;
         try
         {
             var bytes = Convert.FromBase64String(token);
-            if (bytes.Length != 64) return false;
+            if (bytes.Length != 64)
+                return false;
             hash = Convert.ToBase64String(SHA256.HashData(bytes));
             return true;
         }

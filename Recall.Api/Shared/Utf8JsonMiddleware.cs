@@ -13,22 +13,36 @@ public static class Utf8JsonMiddleware
 {
     private static readonly Regex CharsetParameter = new(
         @"(?:^|;)\s*charset\s*=\s*(?<value>""[^""]*""|[^;]*)",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
+    );
 
     public static IApplicationBuilder UseUtf8JsonBodies(this IApplicationBuilder app) =>
-        app.Use(async (context, next) =>
-        {
-            var method = context.Request.Method;
-            if ((HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsPatch(method)) &&
-                DeclaresNonUtf8Charset(context.Request.ContentType))
+        app.Use(
+            async (context, next) =>
             {
-                context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
-                await context.Response.WriteAsJsonAsync(new ErrorResponse(
-                    [new ErrorDetail("UNSUPPORTED_MEDIA_TYPE", "Request bodies must be UTF-8 encoded JSON.")]));
-                return;
+                var method = context.Request.Method;
+                if (
+                    (
+                        HttpMethods.IsPost(method)
+                        || HttpMethods.IsPut(method)
+                        || HttpMethods.IsPatch(method)
+                    ) && DeclaresNonUtf8Charset(context.Request.ContentType)
+                )
+                {
+                    context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
+                    await context.Response.WriteAsJsonAsync(
+                        new ErrorResponse([
+                            new ErrorDetail(
+                                "UNSUPPORTED_MEDIA_TYPE",
+                                "Request bodies must be UTF-8 encoded JSON."
+                            ),
+                        ])
+                    );
+                    return;
+                }
+                await next();
             }
-            await next();
-        });
+        );
 
     /// <summary>
     /// True when the Content-Type names a charset other than plain <c>utf-8</c>.
@@ -37,10 +51,13 @@ public static class Utf8JsonMiddleware
     /// </summary>
     public static bool DeclaresNonUtf8Charset(string? contentType)
     {
-        if (string.IsNullOrWhiteSpace(contentType)) return false;
+        if (string.IsNullOrWhiteSpace(contentType))
+            return false;
         var matches = CharsetParameter.Matches(contentType);
-        if (matches.Count == 0) return false;
+        if (matches.Count == 0)
+            return false;
         return matches.Any(match =>
-            !match.Groups["value"].Value.Trim().Equals("utf-8", StringComparison.OrdinalIgnoreCase));
+            !match.Groups["value"].Value.Trim().Equals("utf-8", StringComparison.OrdinalIgnoreCase)
+        );
     }
 }

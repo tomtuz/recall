@@ -5,19 +5,20 @@ namespace Recall.Api.Tests;
 
 public class Sm2LiteTests
 {
-    private static Card NewCard() => new()
-    {
-        Id = 1,
-        TopicId = 1,
-        Question = "q",
-        Answer = "a",
-        Difficulty = 3,
-        State = CardState.New,
-        Ease = 2.5,
-        IntervalDays = 0,
-        Reps = 0,
-        Lapses = 0,
-    };
+    private static Card NewCard() =>
+        new()
+        {
+            Id = 1,
+            TopicId = 1,
+            Question = "q",
+            Answer = "a",
+            Difficulty = 3,
+            State = CardState.New,
+            Ease = 2.5,
+            IntervalDays = 0,
+            Reps = 0,
+            Lapses = 0,
+        };
 
     [Fact]
     public void First_good_rating_gives_one_day_interval()
@@ -83,7 +84,7 @@ public class Sm2LiteTests
         var (_, ease, interval, _, _, _) = Sm2Lite.Schedule(card, "easy", now);
 
         Assert.Equal(2.15, ease, 5); // 2.0 + 0.15
-        Assert.Equal(26, interval);  // 10 * 2.0 * 1.3
+        Assert.Equal(26, interval); // 10 * 2.0 * 1.3
     }
 
     [Fact]
@@ -99,7 +100,7 @@ public class Sm2LiteTests
         var (_, ease, interval, _, _, _) = Sm2Lite.Schedule(card, "hard", now);
 
         Assert.Equal(1.85, ease, 5); // 2.0 - 0.15
-        Assert.Equal(12, interval);  // 10 * 1.2
+        Assert.Equal(12, interval); // 10 * 1.2
     }
 
     [Fact]

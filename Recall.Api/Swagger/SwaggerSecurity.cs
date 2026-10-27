@@ -19,8 +19,11 @@ public sealed class SwaggerSecurityOperationFilter : IOperationFilter
         var metadata = context.ApiDescription.ActionDescriptor.EndpointMetadata;
         if (metadata.OfType<IAllowAnonymous>().Any())
         {
-            var bodyType = context.ApiDescription.ParameterDescriptions
-                .FirstOrDefault(p => p.Source == Microsoft.AspNetCore.Mvc.ModelBinding.BindingSource.Body)?.Type;
+            var bodyType = context
+                .ApiDescription.ParameterDescriptions.FirstOrDefault(p =>
+                    p.Source == Microsoft.AspNetCore.Mvc.ModelBinding.BindingSource.Body
+                )
+                ?.Type;
             if (bodyType == typeof(RefreshRequest))
                 operation.Security = [Requirement(RefreshCookie), new OpenApiSecurityRequirement()];
             return;
@@ -31,8 +34,18 @@ public sealed class SwaggerSecurityOperationFilter : IOperationFilter
             : [new OpenApiSecurityRequirement(), Requirement(Bearer)];
     }
 
-    private static OpenApiSecurityRequirement Requirement(string scheme) => new()
-    {
-        [new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = scheme } }] = [],
-    };
+    private static OpenApiSecurityRequirement Requirement(string scheme) =>
+        new()
+        {
+            [
+                new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = scheme,
+                    },
+                }
+            ] = [],
+        };
 }

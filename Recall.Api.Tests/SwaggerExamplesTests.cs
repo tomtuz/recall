@@ -14,7 +14,10 @@ public class SwaggerExamplesTests
     {
         var filter = new SwaggerExampleSchemaFilter();
         var schema = new OpenApiSchema();
-        filter.Apply(schema, new SchemaFilterContext(typeof(CardCreateRequest), null!, new SchemaRepository()));
+        filter.Apply(
+            schema,
+            new SchemaFilterContext(typeof(CardCreateRequest), null!, new SchemaRepository())
+        );
         var example = Assert.IsType<OpenApiObject>(schema.Example);
         Assert.Equal(2, Assert.IsType<OpenApiInteger>(example["difficulty"]).Value);
         Assert.Equal("201 Created", Assert.IsType<OpenApiString>(example["answer"]).Value);
@@ -45,35 +48,92 @@ public class SwaggerExamplesTests
         {
             var entry = typeof(Program).Assembly.EntryPoint!;
             var result = entry.Invoke(null, [new[] { "--export-openapi", directory }]);
-            if (result is Task task) await task;
-            using var json = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "api-spec.json")));
+            if (result is Task task)
+                await task;
+            using var json = JsonDocument.Parse(
+                await File.ReadAllTextAsync(Path.Combine(directory, "api-spec.json"))
+            );
             var root = json.RootElement;
             var schemas = root.GetProperty("components").GetProperty("schemas");
-            var expected = new[] { "CourseCreateRequest", "CourseUpdateRequest", "TopicCreateRequest", "TopicUpdateRequest", "CardCreateRequest", "CardUpdateRequest", "CardImportRequest", "CardImportItem", "ReviewRequest", "RegisterRequest", "LoginRequest", "RefreshRequest" };
+            var expected = new[]
+            {
+                "CourseCreateRequest",
+                "CourseUpdateRequest",
+                "TopicCreateRequest",
+                "TopicUpdateRequest",
+                "CardCreateRequest",
+                "CardUpdateRequest",
+                "CardImportRequest",
+                "CardImportItem",
+                "ReviewRequest",
+                "RegisterRequest",
+                "LoginRequest",
+                "RefreshRequest",
+            };
             foreach (var name in expected)
-                Assert.Equal(JsonValueKind.Object, schemas.GetProperty(name).GetProperty("example").ValueKind);
+                Assert.Equal(
+                    JsonValueKind.Object,
+                    schemas.GetProperty(name).GetProperty("example").ValueKind
+                );
 
             var paths = root.GetProperty("paths");
             Assert.Equal(16, paths.EnumerateObject().Count());
             var requests = 0;
             foreach (var path in paths.EnumerateObject())
-                foreach (var operation in path.Value.EnumerateObject())
-                {
-                    if (!operation.Value.TryGetProperty("requestBody", out var body)) continue;
-                    var media = body.GetProperty("content").GetProperty("application/json");
-                    var schemaName = media.GetProperty("schema").GetProperty("$ref").GetString()!.Split('/')[^1];
-                    var example = media.GetProperty("examples").GetProperty("request").GetProperty("value");
-                    Assert.True(JsonElement.DeepEquals(schemas.GetProperty(schemaName).GetProperty("example"), example));
-                    Assert.False(media.TryGetProperty("example", out _));
-                    requests++;
-                }
+            foreach (var operation in path.Value.EnumerateObject())
+            {
+                if (!operation.Value.TryGetProperty("requestBody", out var body))
+                    continue;
+                var media = body.GetProperty("content").GetProperty("application/json");
+                var schemaName = media
+                    .GetProperty("schema")
+                    .GetProperty("$ref")
+                    .GetString()!
+                    .Split('/')[^1];
+                var example = media
+                    .GetProperty("examples")
+                    .GetProperty("request")
+                    .GetProperty("value");
+                Assert.True(
+                    JsonElement.DeepEquals(
+                        schemas.GetProperty(schemaName).GetProperty("example"),
+                        example
+                    )
+                );
+                Assert.False(media.TryGetProperty("example", out _));
+                requests++;
+            }
             Assert.Equal(12, requests);
-            var responses = paths.GetProperty("/api/v1/courses").GetProperty("post").GetProperty("responses");
-            var created = responses.GetProperty("201").GetProperty("content").GetProperty("application/json").GetProperty("examples").GetProperty("created").GetProperty("value");
+            var responses = paths
+                .GetProperty("/api/v1/courses")
+                .GetProperty("post")
+                .GetProperty("responses");
+            var created = responses
+                .GetProperty("201")
+                .GetProperty("content")
+                .GetProperty("application/json")
+                .GetProperty("examples")
+                .GetProperty("created")
+                .GetProperty("value");
             Assert.Equal("WEB101", created.GetProperty("code").GetString());
-            var error = responses.GetProperty("400").GetProperty("content").GetProperty("application/json").GetProperty("examples").GetProperty("missingTitle").GetProperty("value");
-            Assert.Equal("VALIDATION_ERROR", error.GetProperty("errors")[0].GetProperty("code").GetString());
-            Assert.False(responses.GetProperty("401").GetProperty("content").GetProperty("application/json").TryGetProperty("examples", out _));
+            var error = responses
+                .GetProperty("400")
+                .GetProperty("content")
+                .GetProperty("application/json")
+                .GetProperty("examples")
+                .GetProperty("missingTitle")
+                .GetProperty("value");
+            Assert.Equal(
+                "VALIDATION_ERROR",
+                error.GetProperty("errors")[0].GetProperty("code").GetString()
+            );
+            Assert.False(
+                responses
+                    .GetProperty("401")
+                    .GetProperty("content")
+                    .GetProperty("application/json")
+                    .TryGetProperty("examples", out _)
+            );
             Assert.False(schemas.GetProperty("ErrorResponse").TryGetProperty("example", out _));
             var yaml = await File.ReadAllTextAsync(Path.Combine(directory, "api-spec.yaml"));
             Assert.Contains("examples:", yaml);
@@ -82,7 +142,8 @@ public class SwaggerExamplesTests
         }
         finally
         {
-            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
         }
     }
 
@@ -94,8 +155,11 @@ public class SwaggerExamplesTests
         {
             var entry = typeof(Program).Assembly.EntryPoint!;
             var invocation = entry.Invoke(null, [new[] { "--export-openapi", directory }]);
-            if (invocation is Task pendingExport) await pendingExport;
-            using var json = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "api-spec.json")));
+            if (invocation is Task pendingExport)
+                await pendingExport;
+            using var json = JsonDocument.Parse(
+                await File.ReadAllTextAsync(Path.Combine(directory, "api-spec.json"))
+            );
             var paths = json.RootElement.GetProperty("paths");
 
             // The five formerly-anonymous ops must reference the runtime
@@ -110,11 +174,17 @@ public class SwaggerExamplesTests
             };
             foreach (var (path, method, status, schemaName) in contracts)
             {
-                var response = paths.GetProperty(path).GetProperty(method)
-                    .GetProperty("responses").GetProperty(status)
-                    .GetProperty("content").GetProperty("application/json");
-                Assert.Equal($"#/components/schemas/{schemaName}",
-                    response.GetProperty("schema").GetProperty("$ref").GetString());
+                var response = paths
+                    .GetProperty(path)
+                    .GetProperty(method)
+                    .GetProperty("responses")
+                    .GetProperty(status)
+                    .GetProperty("content")
+                    .GetProperty("application/json");
+                Assert.Equal(
+                    $"#/components/schemas/{schemaName}",
+                    response.GetProperty("schema").GetProperty("$ref").GetString()
+                );
             }
 
             // Representative nested properties prove the schemas are real shapes.
@@ -132,7 +202,8 @@ public class SwaggerExamplesTests
         }
         finally
         {
-            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
         }
     }
 
@@ -144,8 +215,11 @@ public class SwaggerExamplesTests
         {
             var entry = typeof(Program).Assembly.EntryPoint!;
             var invocation = entry.Invoke(null, [new[] { "--export-openapi", directory }]);
-            if (invocation is Task pendingExport) await pendingExport;
-            using var json = JsonDocument.Parse(await File.ReadAllTextAsync(Path.Combine(directory, "api-spec.json")));
+            if (invocation is Task pendingExport)
+                await pendingExport;
+            using var json = JsonDocument.Parse(
+                await File.ReadAllTextAsync(Path.Combine(directory, "api-spec.json"))
+            );
             var root = json.RootElement;
             Assert.False(root.TryGetProperty("security", out _)); // no global requirement
 
@@ -153,8 +227,10 @@ public class SwaggerExamplesTests
             string[] Schemes(string path, string method)
             {
                 var operation = root.GetProperty("paths").GetProperty(path).GetProperty(method);
-                if (!operation.TryGetProperty("security", out var security)) return [];
-                return security.EnumerateArray()
+                if (!operation.TryGetProperty("security", out var security))
+                    return [];
+                return security
+                    .EnumerateArray()
                     .Select(r => string.Join("+", r.EnumerateObject().Select(p => p.Name)))
                     .ToArray();
             }
@@ -167,13 +243,16 @@ public class SwaggerExamplesTests
             Assert.Equal(["Bearer"], Schemes("/api/v1/me/dashboard", "get"));
             Assert.Equal(["", "Bearer"], Schemes("/api/v1/courses", "get"));
             Assert.Equal(["", "Bearer"], Schemes("/api/v1/courses/{id}", "get"));
-            var cookie = root.GetProperty("components").GetProperty("securitySchemes").GetProperty("RefreshCookie");
+            var cookie = root.GetProperty("components")
+                .GetProperty("securitySchemes")
+                .GetProperty("RefreshCookie");
             Assert.Equal("cookie", cookie.GetProperty("in").GetString());
             Assert.Equal("recall_refresh", cookie.GetProperty("name").GetString());
         }
         finally
         {
-            if (Directory.Exists(directory)) Directory.Delete(directory, true);
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, true);
         }
     }
 }
