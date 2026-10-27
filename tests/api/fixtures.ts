@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { test as base, expect, type APIRequestContext } from '@playwright/test';
+import { type APIRequestContext, test as base, expect } from '@playwright/test';
 
 export { expect };
 
@@ -51,7 +51,8 @@ export const test = base.extend<{ resources: Resources }>({
       for (const path of cleanup.reverse()) {
         try {
           const response = await request.delete(path, { headers });
-          if (![204, 404].includes(response.status())) failures.push(`${path}: ${response.status()}`);
+          if (![204, 404].includes(response.status()))
+            failures.push(`${path}: ${response.status()}`);
         } catch {
           failures.push(`${path}: request failed`);
         }

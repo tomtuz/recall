@@ -5,6 +5,7 @@ CRUD for all 3 objects as owner, 403 foreign-resource, admin override,
 review feature (SM-2-lite), bulk import, and all negative codes.
 Run: python labs/lab1/smoke_test.py
 """
+
 import json
 import sys
 import time
@@ -82,12 +83,20 @@ def main():
     # Unique per run: the API keeps users across test runs (no DB reset required).
     run_id = str(int(time.time()))
     smoke_email = f"smoke-{run_id}@recall.local"
-    s, b = call("POST", "/auth/register", {"email": smoke_email, "password": "Smoke12345!", "displayName": "Smoke Tester"})
+    s, b = call(
+        "POST",
+        "/auth/register",
+        {"email": smoke_email, "password": "Smoke12345!", "displayName": "Smoke Tester"},
+    )
     check("register 201", s == 201, f"s={s}")
     smoke_token = b["accessToken"] if s == 201 else ""
     smoke_refresh = b["refreshToken"] if s == 201 else ""
 
-    s, _ = call("POST", "/auth/register", {"email": smoke_email, "password": "Smoke12345!", "displayName": "Dup"})
+    s, _ = call(
+        "POST",
+        "/auth/register",
+        {"email": smoke_email, "password": "Smoke12345!", "displayName": "Dup"},
+    )
     check("register duplicate 409", s == 409, f"s={s}")
 
     s, _ = call("POST", "/auth/register", {"email": "bad", "password": "x", "displayName": ""})
@@ -111,7 +120,9 @@ def main():
 
     # Refresh rotation
     s, b = call("POST", "/auth/refresh", {"refreshToken": smoke_refresh})
-    check("refresh rotation 200 + new pair", s == 200 and b["refreshToken"] != smoke_refresh, f"s={s}")
+    check(
+        "refresh rotation 200 + new pair", s == 200 and b["refreshToken"] != smoke_refresh, f"s={s}"
+    )
     rotated_away = smoke_refresh
     new_refresh = b["refreshToken"] if s == 200 else ""
 
@@ -132,7 +143,17 @@ def main():
     check("refresh after logout 401", s == 401, f"s={s}")
 
     # ---------- Course CRUD as owner ----------
-    s, b = call("POST", "/courses", {"code": "SMOKE-1", "title": "Smoke Course", "description": "temp", "visibility": "Private"}, token=author_token)
+    s, b = call(
+        "POST",
+        "/courses",
+        {
+            "code": "SMOKE-1",
+            "title": "Smoke Course",
+            "description": "temp",
+            "visibility": "Private",
+        },
+        token=author_token,
+    )
     check("create course 201", s == 201, f"s={s}")
     course_id = b["id"] if s == 201 else 0
 
@@ -140,7 +161,11 @@ def main():
     check("read own private course 200", s == 200, f"s={s}")
 
     s, b = call("GET", f"/courses/{course_id}/overview", token=author_token)
-    check("overview of empty course 200 (no crash)", s == 200 and b["cardCount"] == 0 and b["difficultyMix"]["hardest"] == 0, f"s={s}")
+    check(
+        "overview of empty course 200 (no crash)",
+        s == 200 and b["cardCount"] == 0 and b["difficultyMix"]["hardest"] == 0,
+        f"s={s}",
+    )
 
     # Pagination overflow no longer 500s
     s, b = call("GET", "/courses?page=2147483647&pageSize=100")
@@ -171,11 +196,18 @@ def main():
     check("403 foreign contributor patch (public seed course)", s == 403, f"s={s}")
 
     # Admin can edit any course
-    s, _ = call("PATCH", f"/courses/{course_id}", {"description": "admin edited"}, token=admin_token)
+    s, _ = call(
+        "PATCH", f"/courses/{course_id}", {"description": "admin edited"}, token=admin_token
+    )
     check("admin can edit any course 200", s == 200, f"s={s}")
 
     # ---------- Topic CRUD ----------
-    s, b = call("POST", f"/courses/{course_id}/topics", {"title": "Smoke Topic", "summary": "temp"}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/courses/{course_id}/topics",
+        {"title": "Smoke Topic", "summary": "temp"},
+        token=author_token,
+    )
     check("create topic 201", s == 201, f"s={s}")
     topic_id = b["id"] if s == 201 else 0
 
@@ -192,20 +224,34 @@ def main():
     check("409 delete course with topics", s == 409, f"s={s}")
 
     # ---------- Card CRUD ----------
-    s, b = call("POST", f"/topics/{topic_id}/cards", {"question": "Smoke Q?", "answer": "Smoke A.", "difficulty": 3}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/topics/{topic_id}/cards",
+        {"question": "Smoke Q?", "answer": "Smoke A.", "difficulty": 3},
+        token=author_token,
+    )
     check("create card 201", s == 201, f"s={s}")
     card_id = b["id"] if s == 201 else 0
 
     s, b = call("GET", f"/cards/{card_id}", token=author_token)
     check("read card 200", s == 200, f"s={s}")
 
-    s, b = call("PATCH", f"/cards/{card_id}", {"difficulty": 4, "tags": "smoke"}, token=author_token)
+    s, b = call(
+        "PATCH", f"/cards/{card_id}", {"difficulty": 4, "tags": "smoke"}, token=author_token
+    )
     check("patch card 200", s == 200 and b["difficulty"] == 4, f"s={s}")
 
-    s, _ = call("POST", f"/topics/{topic_id}/cards", {"question": "Q", "answer": "A", "difficulty": 9}, token=author_token)
+    s, _ = call(
+        "POST",
+        f"/topics/{topic_id}/cards",
+        {"question": "Q", "answer": "A", "difficulty": 9},
+        token=author_token,
+    )
     check("400 invalid difficulty", s == 400, f"s={s}")
 
-    s, _ = call("POST", f"/topics/{topic_id}/cards", {"question": "", "answer": "A"}, token=author_token)
+    s, _ = call(
+        "POST", f"/topics/{topic_id}/cards", {"question": "", "answer": "A"}, token=author_token
+    )
     check("400 empty question", s == 400, f"s={s}")
 
     # Null import row rejected with row number (on a real topic)
@@ -214,14 +260,22 @@ def main():
 
     # ---------- Review feature ----------
     s, b = call("GET", "/review/queue", token=author_token)
-    check("review queue 200", s == 200 and b["count"] >= 1, f"s={s}, due={b.get('count') if s == 200 else 0}")
+    check(
+        "review queue 200",
+        s == 200 and b["count"] >= 1,
+        f"s={s}, due={b.get('count') if s == 200 else 0}",
+    )
 
     if s == 200 and b["data"]:
         due_card = b["data"][0]["card"]
         due_id = due_card["id"]
         old_due = due_card.get("dueAt")
         s2, b2 = call("POST", f"/cards/{due_id}/review", {"rating": "good"}, token=author_token)
-        check("review rating 200 + rescheduled", s2 == 200 and b2["nextDueAt"] not in (None, old_due), f"s={s2}")
+        check(
+            "review rating 200 + rescheduled",
+            s2 == 200 and b2["nextDueAt"] not in (None, old_due),
+            f"s={s2}",
+        )
 
     s, _ = call("POST", f"/cards/{card_id}/review", {"rating": "superb"}, token=author_token)
     check("400 invalid rating", s == 400, f"s={s}")
@@ -231,13 +285,25 @@ def main():
     check("404 foreign review (private course)", s == 404, f"s={s}")
 
     # ---------- Bulk import ----------
-    s, b = call("POST", f"/topics/{topic_id}/cards/import", {"cards": [
-        {"question": "IQ1?", "answer": "IA1"},
-        {"question": "IQ2?", "answer": "IA2"},
-    ]}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/topics/{topic_id}/cards/import",
+        {
+            "cards": [
+                {"question": "IQ1?", "answer": "IA1"},
+                {"question": "IQ2?", "answer": "IA2"},
+            ]
+        },
+        token=author_token,
+    )
     check("import 201", s == 201 and b["imported"] == 2, f"s={s}")
 
-    s, b = call("POST", f"/topics/{topic_id}/cards/import", {"cards": [{"question": "", "answer": "x"}]}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/topics/{topic_id}/cards/import",
+        {"cards": [{"question": "", "answer": "x"}]},
+        token=author_token,
+    )
     check("import invalid row 400", s == 400, f"s={s}")
 
     # ---------- Dashboard ----------
@@ -248,16 +314,36 @@ def main():
     # Verify computed VALUES of the grouped/ordered/nullable queries the EF10
     # migration could have silently changed — not just response shape.
     # Fixture: a private course + topic with 3 known-state cards.
-    s, b = call("POST", "/courses", {"code": "FIXQ-1", "title": "Query Fixture", "visibility": "Private"}, token=author_token)
+    s, b = call(
+        "POST",
+        "/courses",
+        {"code": "FIXQ-1", "title": "Query Fixture", "visibility": "Private"},
+        token=author_token,
+    )
     qcourse = b["id"] if s == 201 else 0
     s, b = call("POST", f"/courses/{qcourse}/topics", {"title": "Q Topic"}, token=author_token)
     qtopic = b["id"] if s == 201 else 0
 
-    s, b = call("POST", f"/topics/{qtopic}/cards", {"question": "Q-new?", "answer": "A", "difficulty": 2}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/topics/{qtopic}/cards",
+        {"question": "Q-new?", "answer": "A", "difficulty": 2},
+        token=author_token,
+    )
     card_new = b["id"] if s == 201 else 0
-    s, b = call("POST", f"/topics/{qtopic}/cards", {"question": "Q-overdue?", "answer": "A", "difficulty": 3}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/topics/{qtopic}/cards",
+        {"question": "Q-overdue?", "answer": "A", "difficulty": 3},
+        token=author_token,
+    )
     card_overdue = b["id"] if s == 201 else 0
-    s, b = call("POST", f"/topics/{qtopic}/cards", {"question": "Q-future?", "answer": "A", "difficulty": 5}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/topics/{qtopic}/cards",
+        {"question": "Q-future?", "answer": "A", "difficulty": 5},
+        token=author_token,
+    )
     card_future = b["id"] if s == 201 else 0
     # Set SRS states via controlled reviews: overdue card due now ("again"),
     # future card due in 3 days ("easy"); the new card stays never-reviewed.
@@ -273,17 +359,25 @@ def main():
     check("queue includes overdue card", card_overdue in qids)
     check("queue excludes future card", card_future not in qids)
     if card_new in qids and card_overdue in qids:
-        check("queue orders null-due before overdue", qids.index(card_new) < qids.index(card_overdue))
+        check(
+            "queue orders null-due before overdue", qids.index(card_new) < qids.index(card_overdue)
+        )
     # foreign exclusion: learner's queue must not contain author's cards
     s, b = call("GET", "/review/queue?limit=100", token=learner_token)
     lqids = [item["card"]["id"] for item in b.get("data", [])]
-    check("queue excludes another owner's cards", card_new not in lqids and card_overdue not in lqids)
+    check(
+        "queue excludes another owner's cards", card_new not in lqids and card_overdue not in lqids
+    )
 
     # 2) Course overview aggregates: exact known counts for the fixture course
     s, b = call("GET", f"/courses/{qcourse}/overview", token=author_token)
     check("overview cardCount == 3", s == 200 and b["cardCount"] == 3, f"got {b.get('cardCount')}")
     check("overview topicCount == 1", s == 200 and b["topicCount"] == 1)
-    check("overview difficulty mix: hardest == 5", s == 200 and b["difficultyMix"]["hardest"] == 5, f"got {b.get('difficultyMix', {}).get('hardest')}")
+    check(
+        "overview difficulty mix: hardest == 5",
+        s == 200 and b["difficultyMix"]["hardest"] == 5,
+        f"got {b.get('difficultyMix', {}).get('hardest')}",
+    )
     check("overview per-topic count == 3", s == 200 and b["topics"][0]["cardCount"] == 3)
 
     # 3) Dashboard value check: the overdue fixture card must be counted.
@@ -291,32 +385,63 @@ def main():
     # included), so assert membership via the queue instead of an absolute number:
     s, b = call("GET", "/me/dashboard", token=author_token)
     s2, b2 = call("GET", "/review/queue?limit=100", token=author_token)
-    fixture_due_ids = [item["card"]["id"] for item in b2.get("data", []) if item["card"]["id"] in (card_new, card_overdue)]
-    check("dashboard counts fixture cards as due (dueToday >= 1, seed-inclusive)",
-          s == 200 and b["dueToday"] >= 1 and len(fixture_due_ids) >= 1,
-          f"dueToday={b.get('dueToday')} fixtureInQueue={len(fixture_due_ids)}")
+    fixture_due_ids = [
+        item["card"]["id"]
+        for item in b2.get("data", [])
+        if item["card"]["id"] in (card_new, card_overdue)
+    ]
+    check(
+        "dashboard counts fixture cards as due (dueToday >= 1, seed-inclusive)",
+        s == 200 and b["dueToday"] >= 1 and len(fixture_due_ids) >= 1,
+        f"dueToday={b.get('dueToday')} fixtureInQueue={len(fixture_due_ids)}",
+    )
 
     # ---------- Session/patch regressions (Astra medium round) ----------
     # 1) Optional-field PATCH with "" must clear, not 400 (CheckOptionalText fix)
-    s, b = call("POST", "/courses", {"code": "REG-1", "title": "Regression", "description": "x"}, token=author_token)
+    s, b = call(
+        "POST",
+        "/courses",
+        {"code": "REG-1", "title": "Regression", "description": "x"},
+        token=author_token,
+    )
     rcourse = b["id"] if s == 201 else 0
     s, b = call("PATCH", f"/courses/{rcourse}", {"description": ""}, token=author_token)
-    check("PATCH clears optional description with empty string", s == 200 and b["description"] == "", f"s={s}")
+    check(
+        "PATCH clears optional description with empty string",
+        s == 200 and b["description"] == "",
+        f"s={s}",
+    )
     s, b = call("POST", f"/courses/{rcourse}/topics", {"title": "RT"}, token=author_token)
     rtopic = b["id"] if s == 201 else 0
     s, b = call("PATCH", f"/topics/{rtopic}", {"summary": ""}, token=author_token)
     check("PATCH clears topic summary with empty string", s == 200 and b["summary"] == "", f"s={s}")
-    s, b = call("POST", f"/topics/{rtopic}/cards", {"question": "RQ?", "answer": "RA", "hint": "h", "tags": "t"}, token=author_token)
+    s, b = call(
+        "POST",
+        f"/topics/{rtopic}/cards",
+        {"question": "RQ?", "answer": "RA", "hint": "h", "tags": "t"},
+        token=author_token,
+    )
     rcard = b["id"] if s == 201 else 0
     s, b = call("PATCH", f"/cards/{rcard}", {"hint": "", "tags": ""}, token=author_token)
-    check("PATCH clears card hint/tags with empty string", s == 200 and b["hint"] is None and b["tags"] == "", f"s={s}")
+    check(
+        "PATCH clears card hint/tags with empty string",
+        s == 200 and b["hint"] is None and b["tags"] == "",
+        f"s={s}",
+    )
 
     # 2) Invalid visibility on create now 400 (was silently coerced to Private)
-    s, _ = call("POST", "/courses", {"code": "REG-2", "title": "BadVis", "visibility": "Bogus"}, token=author_token)
+    s, _ = call(
+        "POST",
+        "/courses",
+        {"code": "REG-2", "title": "BadVis", "visibility": "Bogus"},
+        token=author_token,
+    )
     check("create with invalid visibility 400", s == 400, f"s={s}")
 
     # 3) Nonpositive position on topic create now 400 (was silently accepted)
-    s, _ = call("POST", f"/courses/{rcourse}/topics", {"title": "BadPos", "position": 0}, token=author_token)
+    s, _ = call(
+        "POST", f"/courses/{rcourse}/topics", {"title": "BadPos", "position": 0}, token=author_token
+    )
     check("create topic with position 0 -> 400", s == 400, f"s={s}")
 
     # 4) Cross-site origin gate: spoofed disallowed Origin on refresh -> 403
@@ -330,7 +455,11 @@ def main():
         rstatus = e.code
     check("auth origin gate: evil Origin on refresh -> 403", rstatus == 403, f"s={rstatus}")
     # ...but an allowed origin still works (login + refresh with allowed origin)
-    req = urllib.request.Request(f"{BASE}/auth/login", data=json.dumps({"email": "author@recall.local", "password": "Author123!"}).encode(), method="POST")
+    req = urllib.request.Request(
+        f"{BASE}/auth/login",
+        data=json.dumps({"email": "author@recall.local", "password": "Author123!"}).encode(),
+        method="POST",
+    )
     req.add_header("Content-Type", "application/json")
     req.add_header("Origin", "http://localhost:15173")
     try:
@@ -340,7 +469,11 @@ def main():
         ostatus, obody = e.code, json.loads(e.read().decode())
     # The VPS path is same-origin. Its hostname is intentionally not part of
     # Cors:AllowedOrigins, so matching Origin + Host must pass independently.
-    same_req = urllib.request.Request(f"{BASE}/auth/login", data=json.dumps({"email": "author@recall.local", "password": "Author123!"}).encode(), method="POST")
+    same_req = urllib.request.Request(
+        f"{BASE}/auth/login",
+        data=json.dumps({"email": "author@recall.local", "password": "Author123!"}).encode(),
+        method="POST",
+    )
     same_req.add_header("Content-Type", "application/json")
     same_req.add_header("Origin", "http://localhost:15080")
     try:
@@ -348,13 +481,19 @@ def main():
             same_status = resp.status
     except urllib.error.HTTPError as e:
         same_status = e.code
-    check("auth origin gate: configured fallback and matching same-origin hosts pass", ostatus == 200 and same_status == 200, f"configured={ostatus}, same={same_status}")
+    check(
+        "auth origin gate: configured fallback and matching same-origin hosts pass",
+        ostatus == 200 and same_status == 200,
+        f"configured={ostatus}, same={same_status}",
+    )
 
     # 5) Refresh rotation still works after the transactional rewrite
     s, b = call("POST", "/auth/login", {"email": "author@recall.local", "password": "Author123!"})
     rot_refresh = b["refreshToken"]
     s, b = call("POST", "/auth/refresh", {"refreshToken": rot_refresh})
-    check("rotation post-fix: 200 + new pair", s == 200 and b["refreshToken"] != rot_refresh, f"s={s}")
+    check(
+        "rotation post-fix: 200 + new pair", s == 200 and b["refreshToken"] != rot_refresh, f"s={s}"
+    )
     s, _ = call("POST", "/auth/refresh", {"refreshToken": rot_refresh})
     check("rotation post-fix: reuse of old -> 401", s == 401, f"s={s}")
 

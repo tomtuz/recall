@@ -57,16 +57,16 @@ public class SwaggerExamplesTests
             Assert.Equal(16, paths.EnumerateObject().Count());
             var requests = 0;
             foreach (var path in paths.EnumerateObject())
-            foreach (var operation in path.Value.EnumerateObject())
-            {
-                if (!operation.Value.TryGetProperty("requestBody", out var body)) continue;
-                var media = body.GetProperty("content").GetProperty("application/json");
-                var schemaName = media.GetProperty("schema").GetProperty("$ref").GetString()!.Split('/')[^1];
-                var example = media.GetProperty("examples").GetProperty("request").GetProperty("value");
-                Assert.True(JsonElement.DeepEquals(schemas.GetProperty(schemaName).GetProperty("example"), example));
-                Assert.False(media.TryGetProperty("example", out _));
-                requests++;
-            }
+                foreach (var operation in path.Value.EnumerateObject())
+                {
+                    if (!operation.Value.TryGetProperty("requestBody", out var body)) continue;
+                    var media = body.GetProperty("content").GetProperty("application/json");
+                    var schemaName = media.GetProperty("schema").GetProperty("$ref").GetString()!.Split('/')[^1];
+                    var example = media.GetProperty("examples").GetProperty("request").GetProperty("value");
+                    Assert.True(JsonElement.DeepEquals(schemas.GetProperty(schemaName).GetProperty("example"), example));
+                    Assert.False(media.TryGetProperty("example", out _));
+                    requests++;
+                }
             Assert.Equal(12, requests);
             var responses = paths.GetProperty("/api/v1/courses").GetProperty("post").GetProperty("responses");
             var created = responses.GetProperty("201").GetProperty("content").GetProperty("application/json").GetProperty("examples").GetProperty("created").GetProperty("value");

@@ -1,4 +1,4 @@
-import { test, expect, courseData, registerAndLogin } from '../fixtures';
+import { courseData, expect, registerAndLogin, test } from '../fixtures';
 
 // Regression cases: they pin failure modes that previously slipped through
 // (stale-token logout, NUL text, route variants, charsets, bodiless errors).
@@ -45,10 +45,16 @@ test('course description over 2000 characters returns 400', async ({ request, re
   expect((await response.json()).errors[0].code).toBe('VALIDATION_ERROR');
 });
 
-test('import row with a hint over 500 characters returns 400 ROW_INVALID', async ({ request, resources }) => {
+test('import row with a hint over 500 characters returns 400 ROW_INVALID', async ({
+  request,
+  resources,
+}) => {
   const course = await resources.create('/api/v1/courses', courseData(), 'courses');
   const topic = await resources.create(
-    `/api/v1/courses/${course.id}/topics`, { title: 'Import parity topic' }, 'topics');
+    `/api/v1/courses/${course.id}/topics`,
+    { title: 'Import parity topic' },
+    'topics',
+  );
   const response = await request.post(`/api/v1/topics/${topic.id}/cards/import`, {
     headers: resources.headers,
     data: { cards: [{ question: 'Q', answer: 'A', hint: 'h'.repeat(501) }] },
@@ -59,7 +65,10 @@ test('import row with a hint over 500 characters returns 400 ROW_INVALID', async
   expect(body.errors[0].message).toContain('Row 1');
 });
 
-test('malformed JSON body returns the sanitized BAD_REQUEST envelope', async ({ request, resources }) => {
+test('malformed JSON body returns the sanitized BAD_REQUEST envelope', async ({
+  request,
+  resources,
+}) => {
   const response = await request.fetch('/api/v1/courses', {
     method: 'POST',
     headers: { ...resources.headers, 'Content-Type': 'application/json' },
@@ -111,12 +120,19 @@ test('JSON bodies must declare UTF-8 or no charset', async ({ request, resources
 test('card state filter rejects flag-list aliases', async ({ request, resources }) => {
   const course = await resources.create('/api/v1/courses', courseData(), 'courses');
   const topic = await resources.create(
-    `/api/v1/courses/${course.id}/topics`, { title: 'State filter topic' }, 'topics');
+    `/api/v1/courses/${course.id}/topics`,
+    { title: 'State filter topic' },
+    'topics',
+  );
   for (const state of ['New,Review', '3', ' New']) {
     const response = await request.get(
-      `/api/v1/topics/${topic.id}/cards?state=${encodeURIComponent(state)}`, { headers: resources.headers });
+      `/api/v1/topics/${topic.id}/cards?state=${encodeURIComponent(state)}`,
+      { headers: resources.headers },
+    );
     expect(response.status(), state).toBe(400);
   }
-  const valid = await request.get(`/api/v1/topics/${topic.id}/cards?state=review`, { headers: resources.headers });
+  const valid = await request.get(`/api/v1/topics/${topic.id}/cards?state=review`, {
+    headers: resources.headers,
+  });
   expect(valid.status()).toBe(200);
 });

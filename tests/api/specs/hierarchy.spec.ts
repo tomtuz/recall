@@ -1,6 +1,9 @@
-import { test, expect, courseData } from '../fixtures';
+import { courseData, expect, test } from '../fixtures';
 
-test('hierarchy: nested topics/cards, filtering, updates and child-first deletion', async ({ request, resources }) => {
+test('hierarchy: nested topics/cards, filtering, updates and child-first deletion', async ({
+  request,
+  resources,
+}) => {
   const headers = resources.headers;
   const course = await resources.create('/api/v1/courses', courseData(), 'courses');
   const topicsPath = `/api/v1/courses/${course.id}/topics`;
@@ -8,21 +11,38 @@ test('hierarchy: nested topics/cards, filtering, updates and child-first deletio
   expect(topic.courseId).toBe(course.id);
   const topics = await request.get(topicsPath, { headers });
   expect(topics.status()).toBe(200);
-  expect((await topics.json()).data.map(t => t.id)).toEqual([topic.id]);
+  expect((await topics.json()).data.map((t) => t.id)).toEqual([topic.id]);
   const cardsPath = `/api/v1/topics/${topic.id}/cards`;
-  const card = await resources.create(cardsPath, { question: 'Created?', answer: '201', tags: 'http' }, 'cards');
+  const card = await resources.create(
+    cardsPath,
+    { question: 'Created?', answer: '201', tags: 'http' },
+    'cards',
+  );
   expect(card.topicId).toBe(topic.id);
-  const dbCard = await resources.create(cardsPath, { question: 'Database?', answer: 'PostgreSQL', tags: 'db' }, 'cards');
+  const dbCard = await resources.create(
+    cardsPath,
+    { question: 'Database?', answer: 'PostgreSQL', tags: 'db' },
+    'cards',
+  );
   const cards = await request.get(cardsPath, { headers, params: { tag: 'http', state: 'new' } });
   expect(cards.status()).toBe(200);
-  expect((await cards.json()).data.map(c => c.id)).toEqual([card.id]);
+  expect((await cards.json()).data.map((c) => c.id)).toEqual([card.id]);
 
   // Full-path hierarchical endpoint: the topic must belong to the course in the URL.
-  const nested = await request.get(`/api/v1/courses/${course.id}/topics/${topic.id}/cards`, { headers });
+  const nested = await request.get(`/api/v1/courses/${course.id}/topics/${topic.id}/cards`, {
+    headers,
+  });
   expect(nested.status()).toBe(200);
-  expect((await nested.json()).data.map(c => c.id)).toEqual([card.id, dbCard.id]);
-  const otherCourse = await resources.create('/api/v1/courses', courseData('Other course'), 'courses');
-  const mismatched = await request.get(`/api/v1/courses/${otherCourse.id}/topics/${topic.id}/cards`, { headers });
+  expect((await nested.json()).data.map((c) => c.id)).toEqual([card.id, dbCard.id]);
+  const otherCourse = await resources.create(
+    '/api/v1/courses',
+    courseData('Other course'),
+    'courses',
+  );
+  const mismatched = await request.get(
+    `/api/v1/courses/${otherCourse.id}/topics/${topic.id}/cards`,
+    { headers },
+  );
   expect(mismatched.status()).toBe(404);
 
   // Composite read: course, topics and card aggregates in one response.
@@ -38,14 +58,24 @@ test('hierarchy: nested topics/cards, filtering, updates and child-first deletio
     topics: [{ id: topic.id, cardCount: 2, dueCount: 0 }],
   });
 
-  const topicUpdate = await request.patch(`/api/v1/topics/${topic.id}`, { headers, data: { title: 'REST' } });
+  const topicUpdate = await request.patch(`/api/v1/topics/${topic.id}`, {
+    headers,
+    data: { title: 'REST' },
+  });
   expect(topicUpdate.status()).toBe(200);
   expect((await topicUpdate.json()).title).toBe('REST');
-  const cardUpdate = await request.patch(`/api/v1/cards/${card.id}`, { headers, data: { answer: '201 Created', difficulty: 2 } });
+  const cardUpdate = await request.patch(`/api/v1/cards/${card.id}`, {
+    headers,
+    data: { answer: '201 Created', difficulty: 2 },
+  });
   expect(cardUpdate.status()).toBe(200);
   const read = await request.get(`/api/v1/cards/${card.id}`, { headers });
   expect(read.status()).toBe(200);
-  expect(await read.json()).toMatchObject({ answer: '201 Created', difficulty: 2, topicId: topic.id });
+  expect(await read.json()).toMatchObject({
+    answer: '201 Created',
+    difficulty: 2,
+    topicId: topic.id,
+  });
 
   expect((await request.delete(`/api/v1/courses/${course.id}`, { headers })).status()).toBe(409);
   expect((await request.delete(`/api/v1/topics/${topic.id}`, { headers })).status()).toBe(409);
