@@ -843,8 +843,8 @@ api.MapPost("/cards/{id:int}/review", async (RecallDbContext db, ClaimsPrincipal
     if (card is null) return ApiHelpers.NotFound("Card", id);
     if (card.Topic!.Course!.OwnerId != userId && !user.IsAdmin()) return ApiHelpers.Deny(card.Topic.Course, "Card", id);
 
-    var validRatings = new[] { "again", "hard", "good", "easy" };
-    if (!validRatings.Contains(req.Rating))
+    // Pattern match instead of a per-request array (CA1861); null fails it too.
+    if (req.Rating is not ("again" or "hard" or "good" or "easy"))
         return ApiHelpers.ValidationError("Rating", "Rating must be one of: again, hard, good, easy.");
 
     var now = DateTime.UtcNow;

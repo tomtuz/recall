@@ -73,9 +73,9 @@ public class Card
     // SRS state (SM-2-lite) — updated only by the server on review
     public CardState State { get; set; } = CardState.New;
     public double Ease { get; set; } = 2.5;
-    public int IntervalDays { get; set; } = 0;
-    public int Reps { get; set; } = 0;
-    public int Lapses { get; set; } = 0;
+    public int IntervalDays { get; set; }
+    public int Reps { get; set; }
+    public int Lapses { get; set; }
     public DateTime? DueAt { get; set; }
     public DateTime? LastReviewedAt { get; set; }
 }
