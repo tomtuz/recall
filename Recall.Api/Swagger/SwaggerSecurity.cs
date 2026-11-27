@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi.Models;
+using Recall.Api.Auth;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Recall.Api;
+namespace Recall.Api.Swagger;
 
 /// <summary>
 /// Per-operation OpenAPI security, derived from endpoint metadata:

@@ -1,4 +1,6 @@
-namespace Recall.Api;
+using Recall.Api.Cards;
+
+namespace Recall.Api.Common;
 
 public static class Validation
 {

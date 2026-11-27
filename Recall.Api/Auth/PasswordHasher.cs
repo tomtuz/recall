@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Recall.Api;
+namespace Recall.Api.Auth;
 
 /// <summary>
 /// PBKDF2 password hashing with a per-password salt. Good enough for a coursework

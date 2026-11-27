@@ -1,4 +1,7 @@
-namespace Recall.Api;
+using Recall.Api.Auth;
+using Recall.Api.Topics;
+
+namespace Recall.Api.Courses;
 
 public enum CourseVisibility
 {

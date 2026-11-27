@@ -1,7 +1,11 @@
 using System.Text.Json;
 using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
-using Recall.Api;
+using Recall.Api.Cards;
+using Recall.Api.Common;
+using Recall.Api.Courses;
+using Recall.Api.Study;
+using Recall.Api.Swagger;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using Xunit;
 
@@ -16,7 +20,7 @@ public class SwaggerExamplesTests
         var schema = new OpenApiSchema();
         filter.Apply(
             schema,
-            new SchemaFilterContext(typeof(CardCreateRequest), null!, new SchemaRepository())
+            new SchemaFilterContext(typeof(CardCreateRequest), null, new SchemaRepository())
         );
         var example = Assert.IsType<OpenApiObject>(schema.Example);
         Assert.Equal(2, Assert.IsType<OpenApiInteger>(example["difficulty"]).Value);
@@ -26,7 +30,7 @@ public class SwaggerExamplesTests
         foreach (var type in new[] { typeof(string), typeof(CourseDto), typeof(ErrorResponse) })
         {
             schema.Example = original;
-            filter.Apply(schema, new SchemaFilterContext(type, null!, new SchemaRepository()));
+            filter.Apply(schema, new SchemaFilterContext(type, null, new SchemaRepository()));
             Assert.Same(original, schema.Example);
         }
     }

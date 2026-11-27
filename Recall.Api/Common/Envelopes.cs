@@ -1,4 +1,4 @@
-namespace Recall.Api;
+namespace Recall.Api.Common;
 
 /// <summary>Route values used in the _links objects so lists are self-describing.</summary>
 public record Link(string Href, string Method);

@@ -1,4 +1,6 @@
-namespace Recall.Api;
+using Recall.Api.Topics;
+
+namespace Recall.Api.Cards;
 
 public enum CardState
 {

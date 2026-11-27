@@ -1,4 +1,7 @@
-namespace Recall.Api;
+using Recall.Api.Cards;
+using Recall.Api.Courses;
+
+namespace Recall.Api.Topics;
 
 public class Topic
 {

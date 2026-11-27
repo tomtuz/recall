@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
-using Recall.Api;
+using Recall.Api.Data;
 
 #nullable disable
 
@@ -25,7 +25,7 @@ namespace Recall.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Recall.Api.AppUser", b =>
+            modelBuilder.Entity("Recall.Api.Auth.AppUser", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -100,7 +100,7 @@ namespace Recall.Api.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
-            modelBuilder.Entity("Recall.Api.Card", b =>
+            modelBuilder.Entity("Recall.Api.Cards.Card", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -165,7 +165,7 @@ namespace Recall.Api.Migrations
                     b.ToTable("Cards");
                 });
 
-            modelBuilder.Entity("Recall.Api.Course", b =>
+            modelBuilder.Entity("Recall.Api.Courses.Course", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -206,7 +206,7 @@ namespace Recall.Api.Migrations
                     b.ToTable("Courses");
                 });
 
-            modelBuilder.Entity("Recall.Api.Topic", b =>
+            modelBuilder.Entity("Recall.Api.Topics.Topic", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -243,7 +243,7 @@ namespace Recall.Api.Migrations
 
             modelBuilder.Entity("Recall.Api.Auth.RefreshToken", b =>
                 {
-                    b.HasOne("Recall.Api.AppUser", "User")
+                    b.HasOne("Recall.Api.Auth.AppUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -252,9 +252,9 @@ namespace Recall.Api.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Recall.Api.Card", b =>
+            modelBuilder.Entity("Recall.Api.Cards.Card", b =>
                 {
-                    b.HasOne("Recall.Api.Topic", "Topic")
+                    b.HasOne("Recall.Api.Topics.Topic", "Topic")
                         .WithMany("Cards")
                         .HasForeignKey("TopicId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -263,9 +263,9 @@ namespace Recall.Api.Migrations
                     b.Navigation("Topic");
                 });
 
-            modelBuilder.Entity("Recall.Api.Course", b =>
+            modelBuilder.Entity("Recall.Api.Courses.Course", b =>
                 {
-                    b.HasOne("Recall.Api.AppUser", "Owner")
+                    b.HasOne("Recall.Api.Auth.AppUser", "Owner")
                         .WithMany()
                         .HasForeignKey("OwnerId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -274,9 +274,9 @@ namespace Recall.Api.Migrations
                     b.Navigation("Owner");
                 });
 
-            modelBuilder.Entity("Recall.Api.Topic", b =>
+            modelBuilder.Entity("Recall.Api.Topics.Topic", b =>
                 {
-                    b.HasOne("Recall.Api.Course", "Course")
+                    b.HasOne("Recall.Api.Courses.Course", "Course")
                         .WithMany("Topics")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -285,12 +285,12 @@ namespace Recall.Api.Migrations
                     b.Navigation("Course");
                 });
 
-            modelBuilder.Entity("Recall.Api.Course", b =>
+            modelBuilder.Entity("Recall.Api.Courses.Course", b =>
                 {
                     b.Navigation("Topics");
                 });
 
-            modelBuilder.Entity("Recall.Api.Topic", b =>
+            modelBuilder.Entity("Recall.Api.Topics.Topic", b =>
                 {
                     b.Navigation("Cards");
                 });

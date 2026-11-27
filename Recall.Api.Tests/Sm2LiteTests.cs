@@ -1,4 +1,5 @@
-using Recall.Api;
+using Recall.Api.Cards;
+using Recall.Api.Study;
 using Xunit;
 
 namespace Recall.Api.Tests;

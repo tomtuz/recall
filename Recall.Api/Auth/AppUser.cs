@@ -1,4 +1,4 @@
-namespace Recall.Api;
+namespace Recall.Api.Auth;
 
 public class AppUser
 {

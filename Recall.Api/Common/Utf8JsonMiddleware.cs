@@ -1,8 +1,6 @@
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 
-namespace Recall.Api;
+namespace Recall.Api.Common;
 
 /// <summary>
 /// RFC 8259 section 8.1: JSON exchanged between systems must be UTF-8. A body that

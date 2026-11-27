@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Recall.Api.Auth;
+using Recall.Api.Cards;
+using Recall.Api.Courses;
+using Recall.Api.Topics;
 
-namespace Recall.Api;
+namespace Recall.Api.Data;
 
 public class RecallDbContext(DbContextOptions<RecallDbContext> options) : DbContext(options)
 {

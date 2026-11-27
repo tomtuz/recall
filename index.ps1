@@ -30,8 +30,18 @@ function Wait-Port([int]$Port, [bool]$Up, [int]$Seconds) {
 }
 
 function Stop-Api {
+    # A watcher whose app is down (crashed, or waiting for a fix) holds no port but would start the
+    # app again on the next edit; it carries this checkout's Recall.Api path in its command line.
+    $idle = @(Get-CimInstance Win32_Process -Filter "Name='dotnet.exe'" -ErrorAction SilentlyContinue | Where-Object {
+            $_.CommandLine -match '\bwatch\b' -and
+            $_.CommandLine.Replace('/', '\') -match ([regex]::Escape($ApiDir) + '(?=[\\" ]|$)')
+        })
+    foreach ($w in $idle) {
+        Stop-Process -Id $w.ProcessId -Force -ErrorAction SilentlyContinue
+        Write-Host "Stopped a dotnet watch of this API (PID $($w.ProcessId))." -ForegroundColor Yellow
+    }
     $owners = @(Get-PortOwner $ApiPort)
-    if (-not $owners) { Write-Host "API not running (port $ApiPort free)." -ForegroundColor DarkGray; return }
+    if (-not $owners) { if (-not $idle) { Write-Host "API not running (port $ApiPort free)." -ForegroundColor DarkGray }; return }
     foreach ($p in $owners) {
         if (-not (Test-OwnApiProcess $p)) {
             throw "Port $ApiPort is held by unrelated process '$($p.ProcessName)' (PID $($p.Id)) - not touching it."

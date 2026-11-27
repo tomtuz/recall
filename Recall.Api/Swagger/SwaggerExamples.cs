@@ -1,9 +1,15 @@
 using System.Text.Json;
 using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
+using Recall.Api.Auth;
+using Recall.Api.Cards;
+using Recall.Api.Common;
+using Recall.Api.Courses;
+using Recall.Api.Study;
+using Recall.Api.Topics;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace Recall.Api;
+namespace Recall.Api.Swagger;
 
 public static class SwaggerExamples
 {

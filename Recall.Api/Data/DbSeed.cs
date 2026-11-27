@@ -1,4 +1,9 @@
-namespace Recall.Api;
+using Recall.Api.Auth;
+using Recall.Api.Cards;
+using Recall.Api.Courses;
+using Recall.Api.Topics;
+
+namespace Recall.Api.Data;
 
 public static class DbSeed
 {

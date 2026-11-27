@@ -1,4 +1,6 @@
-namespace Recall.Api;
+using Recall.Api.Cards;
+
+namespace Recall.Api.Study;
 
 /// <summary>
 /// SM-2-lite: my own simplified variant of SM-2.
