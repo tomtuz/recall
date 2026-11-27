@@ -658,6 +658,7 @@ public static class DbSeed
         }
 
         db.Cards.AddRange(cards);
+        DbSeedDemo.Add(db, admin, webCourse);
         db.SaveChanges();
     }
 }

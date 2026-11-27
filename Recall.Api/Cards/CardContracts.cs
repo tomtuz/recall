@@ -1,3 +1,5 @@
+using Recall.Api.Common;
+
 namespace Recall.Api.Cards;
 
 public record CardCreateRequest(
@@ -43,7 +45,8 @@ public record CardDto(
     DateTime? DueAt,
     DateTime? LastReviewedAt,
     DateTime CreatedAt,
-    DateTime UpdatedAt
+    DateTime UpdatedAt,
+    Dictionary<string, Link> Links
 );
 
 public record CardImportDto(int Imported, List<CardDto> Cards);
@@ -68,6 +71,14 @@ public static class CardMappings
             c.DueAt,
             c.LastReviewedAt,
             c.CreatedAt,
-            c.UpdatedAt
+            c.UpdatedAt,
+            new()
+            {
+                ["self"] = Links.Self($"/api/v1/cards/{c.Id}"),
+                ["update"] = Links.Patch($"/api/v1/cards/{c.Id}"),
+                ["delete"] = Links.Delete($"/api/v1/cards/{c.Id}"),
+                ["topic"] = Links.Self($"/api/v1/topics/{c.TopicId}"),
+                ["review"] = Links.Post($"/api/v1/cards/{c.Id}/review"),
+            }
         );
 }

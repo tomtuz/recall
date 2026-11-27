@@ -73,10 +73,10 @@ def main():
         ("non-numeric id", "GET", "/courses/abc", {}, 404),
         ("unknown route", "GET", "/nope", {}, 404),
         ("wrong method PUT", "PUT", f"/courses/{course}", {"body": {}}, 405),
-        # Query parameters: out-of-range paging is clamped; unknown filter/sort values are rejected
-        ("page=0 clamped", "GET", "/courses?page=0", {}, 200),
-        ("page=-5 clamped", "GET", "/courses?page=-5", {}, 200),
-        ("pageSize=100000 clamped", "GET", "/courses?pageSize=100000", {}, 200),
+        # Query parameters: out-of-range paging and unknown filter/sort values are rejected
+        ("page=0 rejected", "GET", "/courses?page=0", {}, 400),
+        ("page=-5 rejected", "GET", "/courses?page=-5", {}, 400),
+        ("pageSize=100000 rejected", "GET", "/courses?pageSize=100000", {}, 400),
         ("pageSize not a number", "GET", "/courses?pageSize=abc", {}, 400),
         ("unknown sort field", "GET", "/courses?sort=hacker", {}, 400),
         ("unknown visibility filter", "GET", "/courses?visibility=secret", {}, 400),
@@ -223,6 +223,9 @@ def main():
         ),
         ("cards under unknown topic", "GET", "/topics/999999/cards", {}, 404),
         ("topic not in this course", "GET", f"/courses/{course}/topics/999999/cards", {}, 404),
+        ("nested topic read", "GET", f"/courses/{course}/topics/{topic}", {}, 200),
+        ("nested card read", "GET", f"/courses/{course}/topics/{topic}/cards/{card}", {}, 200),
+        ("nested card, wrong topic", "GET", f"/courses/{course}/topics/999999/cards/{card}", {}, 404),
         ("delete course that has topics", "DELETE", f"/courses/{course}", {"token": tok}, 409),
     ]
     bad = 0

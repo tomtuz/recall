@@ -1,3 +1,5 @@
+using Recall.Api.Common;
+
 namespace Recall.Api.Courses;
 
 public record CourseCreateRequest(
@@ -24,7 +26,8 @@ public record CourseDto(
     int OwnerId,
     string OwnerName,
     DateTime CreatedAt,
-    DateTime UpdatedAt
+    DateTime UpdatedAt,
+    Dictionary<string, Link> Links
 );
 
 public static class CourseMappings
@@ -39,6 +42,19 @@ public static class CourseMappings
             c.OwnerId,
             c.Owner?.DisplayName ?? "",
             c.CreatedAt,
-            c.UpdatedAt
+            c.UpdatedAt,
+            CourseLinks(c.Id)
         );
+
+    /// <summary>Hypermedia: what a client can do next with this course.</summary>
+    public static Dictionary<string, Link> CourseLinks(int id) =>
+        new()
+        {
+            ["self"] = Links.Self($"/api/v1/courses/{id}"),
+            ["update"] = Links.Patch($"/api/v1/courses/{id}"),
+            ["delete"] = Links.Delete($"/api/v1/courses/{id}"),
+            ["topics"] = Links.Self($"/api/v1/courses/{id}/topics"),
+            ["createTopic"] = Links.Post($"/api/v1/courses/{id}/topics"),
+            ["overview"] = Links.Self($"/api/v1/courses/{id}/overview"),
+        };
 }

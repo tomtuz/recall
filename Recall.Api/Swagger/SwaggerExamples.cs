@@ -80,7 +80,8 @@ public static class SwaggerExamples
                 1,
                 "Example Learner",
                 new DateTime(2026, 9, 22, 12, 0, 0, DateTimeKind.Utc),
-                new DateTime(2026, 9, 22, 12, 0, 0, DateTimeKind.Utc)
+                new DateTime(2026, 9, 22, 12, 0, 0, DateTimeKind.Utc),
+                CourseMappings.CourseLinks(1)
             ),
             _ when type == typeof(ErrorResponse) => new ErrorResponse([
                 new ErrorDetail("VALIDATION_ERROR", "Body: Title is required."),

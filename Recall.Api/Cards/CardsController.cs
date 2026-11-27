@@ -40,6 +40,9 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
         else if (due == false)
             query = query.Where(c => c.DueAt == null || c.DueAt > DateTime.UtcNow);
 
+        if (PageRequest.Validate(page, pageSize) is { } badPage)
+            return ValidationError(badPage.Field, badPage.Message);
+
         var paging = PageRequest.From(page, pageSize);
         query = query.OrderBy(c => c.Id);
         var total = await query.CountAsync();
@@ -189,6 +192,9 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
         if (!await db.Topics.AnyAsync(t => t.Id == topicId && t.CourseId == courseId))
             return NotFoundError("Topic", topicId);
 
+        if (PageRequest.Validate(page, pageSize) is { } badPage)
+            return ValidationError(badPage.Field, badPage.Message);
+
         var paging = PageRequest.From(page, pageSize);
         var query = db
             .Cards.Include(c => c.Topic)
@@ -205,6 +211,22 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
                 withFirst: true
             )
         );
+    }
+
+    /// <summary>One card addressed through its course and topic: GET /courses/1/topics/18/cards/7.</summary>
+    [HttpGet("courses/{courseId:int}/topics/{topicId:int}/cards/{id:int}")]
+    [ProducesResponseType<CardDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetInCourse(int courseId, int topicId, int id)
+    {
+        if (!await db.Courses.VisibleTo(User).AnyAsync(c => c.Id == courseId))
+            return NotFoundError("Course", courseId);
+        if (!await db.Topics.AnyAsync(t => t.Id == topicId && t.CourseId == courseId))
+            return NotFoundError("Topic", topicId);
+        var card = await FindCardAsync(id);
+        if (card is null || card.TopicId != topicId)
+            return NotFoundError("Card", id);
+        return Ok(card.ToDto());
     }
 
     [HttpPost("topics/{id:int}/cards/import")]

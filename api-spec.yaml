@@ -83,6 +83,25 @@ paths:
                     ownerName: Example Learner
                     createdAt: '2026-09-22T12:00:00Z'
                     updatedAt: '2026-09-22T12:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/courses/1
+                        method: GET
+                      update:
+                        href: /api/v1/courses/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/courses/1
+                        method: DELETE
+                      topics:
+                        href: /api/v1/courses/1/topics
+                        method: GET
+                      createTopic:
+                        href: /api/v1/courses/1/topics
+                        method: POST
+                      overview:
+                        href: /api/v1/courses/1/overview
+                        method: GET
         '400':
           description: Bad Request
           content:
@@ -460,6 +479,39 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
       security:
         - Bearer: [ ]
+  '/api/v1/courses/{courseId}/topics/{id}':
+    get:
+      tags:
+        - Topics
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopicDto'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - { }
+        - Bearer: [ ]
   '/api/v1/topics/{topicId}/cards':
     get:
       tags:
@@ -743,6 +795,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDtoListResponse'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - { }
+        - Bearer: [ ]
+  '/api/v1/courses/{courseId}/topics/{topicId}/cards/{id}':
+    get:
+      tags:
+        - Cards
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: topicId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDto'
         '404':
           description: Not Found
           content:
@@ -1196,6 +1287,11 @@ components:
         updatedAt:
           type: string
           format: date-time
+        links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Link'
+          nullable: true
       additionalProperties: false
     CardDtoListResponse:
       type: object
@@ -1359,6 +1455,11 @@ components:
         updatedAt:
           type: string
           format: date-time
+        links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Link'
+          nullable: true
       additionalProperties: false
     CourseDtoListResponse:
       type: object
@@ -1621,6 +1722,11 @@ components:
         updatedAt:
           type: string
           format: date-time
+        links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Link'
+          nullable: true
       additionalProperties: false
     TopicDtoListResponse:
       type: object

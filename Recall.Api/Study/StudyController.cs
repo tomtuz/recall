@@ -106,6 +106,8 @@ public class StudyController(RecallDbContext db) : ApiControllerBase
     {
         if (CurrentUserId is not { } userId)
             return UnauthorizedError();
+        if (limit is < 1 or > 100)
+            return ValidationError("limit", "Limit must be between 1 and 100.");
 
         var now = DateTime.UtcNow;
         var dueCards = await OwnCards(userId)

@@ -1,0 +1,10 @@
+<div>
+  <h2>2 LAB - OAuth/JWT autorizacija + talpinimas debesyje</h2>
+  <div>
+    <h5><strong>Reikalavimai 2 laboratorinam darbui</strong></h5>
+    <ul>
+      <li>Turi būti realizuota autentifikacja ir autorizacija naudojant OAuth2 arba JWT technologinius sprendimus. Naudotojo rolė turi būti saugoma žetono (token) viduje. &nbsp;</li>
+      <li>Projekto kodas turi būti laikomas Git saugykloje (github, bitbucket, gitlab ar kt.). Dokumentacija - projektui sukurtame wiki arba projekto kodo Git saugykloje (.readme).</li>
+    </ul>
+  </div>
+</div>

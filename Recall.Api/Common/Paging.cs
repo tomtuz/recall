@@ -3,13 +3,24 @@ namespace Recall.Api.Common;
 /// <summary>One requested page of a list: <c>?page=</c> (from 1) and <c>?pageSize=</c> (1-100, default 10).</summary>
 public sealed record PageRequest(int Page, int Size)
 {
+    public const int DefaultPageSize = 10;
     public const int MaxPageSize = 100;
 
     public int Offset => (Page - 1) * Size;
 
+    /// <summary>Out-of-range values are client errors (400), not silently corrected.</summary>
+    public static (string Field, string Message)? Validate(int? page, int? pageSize)
+    {
+        if (page < 1)
+            return ("page", "Page must be 1 or greater.");
+        if (pageSize is < 1 or > MaxPageSize)
+            return ("pageSize", $"Page size must be between 1 and {MaxPageSize}.");
+        return null;
+    }
+
     public static PageRequest From(int? page, int? pageSize)
     {
-        var size = Math.Clamp(pageSize ?? 10, 1, MaxPageSize);
+        var size = Math.Clamp(pageSize ?? DefaultPageSize, 1, MaxPageSize);
         // Cap the page so the offset cannot overflow int (page near int.MaxValue).
         var number = Math.Min(Math.Max(1, page ?? 1), int.MaxValue / size);
         return new(number, size);

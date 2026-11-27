@@ -52,6 +52,9 @@ public class CoursesController(RecallDbContext db) : ApiControllerBase
             _ => query.OrderByDescending(c => c.CreatedAt).ThenBy(c => c.Id),
         };
 
+        if (PageRequest.Validate(page, pageSize) is { } badPage)
+            return ValidationError(badPage.Field, badPage.Message);
+
         var paging = PageRequest.From(page, pageSize);
         var total = await query.CountAsync();
         var items = await query.Skip(paging.Offset).Take(paging.Size).ToListAsync();

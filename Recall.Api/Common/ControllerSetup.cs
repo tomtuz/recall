@@ -27,9 +27,22 @@ public static class ControllerSetup
             .ConfigureApiBehaviorOptions(options =>
             {
                 // Unbindable input (malformed JSON, "?page=abc") answers like any other 400.
-                options.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(
-                    new ErrorResponse([new ErrorDetail("BAD_REQUEST", "The request is invalid.")])
-                );
+                // The message names the bad parameter ("page") or "body", never the parser internals.
+                options.InvalidModelStateResponseFactory = context =>
+                {
+                    var fields = context
+                        .ModelState.Where(e => e.Value?.Errors.Count > 0)
+                        .Select(e => e.Key.StartsWith('$') || e.Key is "" or "req" ? "body" : e.Key)
+                        .Distinct()
+                        .ToList();
+                    var message =
+                        fields.Count == 0
+                            ? "The request is invalid."
+                            : $"Invalid value for: {string.Join(", ", fields)}.";
+                    return new BadRequestObjectResult(
+                        new ErrorResponse([new ErrorDetail("BAD_REQUEST", message)])
+                    );
+                };
                 // Bodiless 4xx (415, 404) are filled in by UseBodilessErrorEnvelope.
                 options.SuppressMapClientErrors = true;
             });

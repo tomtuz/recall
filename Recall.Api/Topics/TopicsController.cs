@@ -16,6 +16,9 @@ public class TopicsController(RecallDbContext db) : ApiControllerBase
         if (!await db.Courses.VisibleTo(User).AnyAsync(c => c.Id == courseId))
             return NotFoundError("Course", courseId);
 
+        if (PageRequest.Validate(page, pageSize) is { } badPage)
+            return ValidationError(badPage.Field, badPage.Message);
+
         var paging = PageRequest.From(page, pageSize);
         var query = db
             .Topics.Include(t => t.Course)
@@ -92,6 +95,20 @@ public class TopicsController(RecallDbContext db) : ApiControllerBase
     {
         var topic = await FindTopicAsync(id);
         if (topic is null || !topic.Course.IsVisibleTo(User))
+            return NotFoundError("Topic", id);
+        return Ok(topic.ToDto());
+    }
+
+    /// <summary>One topic addressed through its course: GET /courses/1/topics/18.</summary>
+    [HttpGet("courses/{courseId:int}/topics/{id:int}")]
+    [ProducesResponseType<TopicDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetInCourse(int courseId, int id)
+    {
+        if (!await db.Courses.VisibleTo(User).AnyAsync(c => c.Id == courseId))
+            return NotFoundError("Course", courseId);
+        var topic = await FindTopicAsync(id);
+        if (topic is null || topic.CourseId != courseId)
             return NotFoundError("Topic", id);
         return Ok(topic.ToDto());
     }

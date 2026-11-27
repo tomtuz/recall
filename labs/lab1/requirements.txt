@@ -1,0 +1,38 @@
+<div>
+  <h2>1 laboratorinis - API sąsaja</h2>
+  <div>
+    <h5><b>Reikalavimai 1 laboratorinam darbui</b></h5>
+    <ul>
+      <li>
+        Suprojektuoti ir realizuoti REST principais veikiančią API sąsają. Turi būti realizuoti visi užduotyje numatyti API sąsajos metodai!<br>
+      </li>
+      <li>Pateikti OpenAPI specifikaciją kiekvienam API metodui;</li>
+      <li>Paruošti programavimo aplinką leidžiančią atsiskaitymo metu patogiai paleisti ir pademonstruoti programą.</li>
+      <li>
+        Duomenų saugojimui turi būti panaudotas pasirinktas DB sprendimas. Gynimo metu DB turi būti užpildyta prasmingais (uždavinį atitinkančiais) duomenimis;<br>
+      </li>
+      <li>Turi būti galimybė iškviesti sąsajos funkcijas (naudojantis naršykle, Postman ar kitu įrankiu) ir gauti teisingai suformuotą atsakymą: prasmingas turinys, teisingas turinio tipas (json, xml, atom, text ar kt.), teisingas atsako kodas (http reponse code);</li>
+      <li>
+        Pasiruošti ir pademonstruoti, jog veikia visi 15 API metodų. Demonstracija turėtų trukti iki&nbsp;<strong>~15s</strong>. Pavyzdžiui, su Postman collections ir tests. Taupome jūsų ir savo laiką. Papildomai pasiruošti pademonstruoti:
+        <ul>
+          <li>
+            Kai resursas negali būti rastas (turi grąžinti 404)<br>
+          </li>
+          <li>
+            Kai paduodamas blogas payload, turi grąžinti 400/422 priklausomai nuo situacijos<br>
+          </li>
+          <li>Kai resursas sukuriamas - 201</li>
+          <li>Kai resursas ištrinamas - 200/204 priklausomai, ar grąžinamas response body</li>
+        </ul>
+      </li>
+      <li>Projekto kodas turi būti laikomas Git saugykloje (github, bitbucket, gitlab ar kt.). Dokumentacija - projektui sukurtame wiki arba projekto kodo Git saugykloje (.readme).</li>
+    </ul>
+    <p><b><br></b></p>
+    <div>
+      <p>
+        <br>
+      </p>
+      <br>
+    </div>
+  </div>
+</div>
