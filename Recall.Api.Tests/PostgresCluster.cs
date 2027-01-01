@@ -42,7 +42,23 @@ public sealed class PostgresCluster : IAsyncLifetime
             await RunAsync("/bin/cp", "-R", "--", source, Data);
         }
         else
-            await RunAsync("initdb", "-D", Data, "-U", "postgres", "-A", "trust", "-E", "UTF8");
+            await RunAsync(
+                "initdb",
+                "-D",
+                Data,
+                "-U",
+                "postgres",
+                "-A",
+                "trust",
+                "-E",
+                "UTF8",
+                "--no-sync"
+            );
+        // Thrown away after the tests, so nothing waits for the disk: slow on many CI computers.
+        await File.AppendAllTextAsync(
+            Path.Combine(Data, "postgresql.conf"),
+            "\nfsync = off\nfull_page_writes = off\n"
+        );
         // Debian's shared socket directory belongs to postgres. These tests connect only over loopback.
         if (!OperatingSystem.IsWindows())
             await File.AppendAllTextAsync(
