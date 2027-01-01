@@ -1,0 +1,97 @@
+.steps {
+  display: grid;
+  gap: var(--rc-space-5);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  display: grid;
+  gap: var(--rc-space-3);
+  counter-increment: step;
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-md);
+  font-weight: var(--rc-weight-bold);
+  font-variation-settings: normal;
+  letter-spacing: normal;
+}
+
+.stepTitle::before {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--rc-honey);
+  color: var(--rc-honey-ink);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-sm);
+  content: counter(step);
+}
+
+.scan {
+  display: grid;
+  gap: var(--rc-space-4);
+  align-items: center;
+}
+
+.qr {
+  display: grid;
+  justify-self: center;
+  grid-template-columns: repeat(21, 1fr);
+  width: 9rem;
+  aspect-ratio: 1;
+  padding: var(--rc-space-2);
+  border-radius: var(--rc-radius-sm);
+  /* scanners need dark-on-light in every theme */
+  background: var(--rc-qr-paper);
+}
+
+.qrImage {
+  display: block;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.problem {
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+.qr span[data-on="true"] {
+  background: var(--rc-qr-ink);
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--rc-space-2) var(--rc-space-3);
+}
+
+/* on a phone both buttons fit beside it */
+.codeSlot {
+  flex: 1 1 8.5rem;
+  max-width: 14rem;
+}
+
+.code {
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-lg);
+  letter-spacing: 0.3em;
+}
+
+@container siteframe (min-width: 40rem) {
+  .scan {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}

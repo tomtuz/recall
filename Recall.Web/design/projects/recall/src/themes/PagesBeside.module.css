@@ -1,0 +1,64 @@
+/* over the page's own part of the window: under the header, above the bottom row */
+.beside {
+  position: absolute;
+  inset: var(--beside-top, 0) 0 var(--beside-foot, 0);
+  z-index: 3; /* a copy also covers the scroll bar of its real page (2) while that one is painted */
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.beside > [data-beside] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* one page waiting outside the window, drawn; usePageSwipe brings it in. Its own edge cuts it. */
+.page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateX(200%);
+  will-change: transform;
+}
+
+.page[data-open] {
+  content-visibility: hidden;
+}
+
+.page[data-side="before"] {
+  transform: translateX(-100%);
+}
+
+.page[data-side="after"] {
+  transform: translateX(100%);
+}
+
+.page[data-live] {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* it lies where the open page lies, so its wall is the same picture in the same place */
+.frame.frame {
+  position: absolute;
+  inset: calc(-1 * var(--beside-top, 0px)) 0 auto;
+  height: var(--beside-page, 100dvh);
+}
+
+/* what usePageSwipe moves keeps its layer, so its finished drawing, while it waits */
+.frame,
+.page main,
+.page [data-thumb-slot] {
+  will-change: transform;
+}
+
+.bar {
+  flex: none;
+  height: var(--beside-top, 0);
+}
+
+.foot {
+  flex: none;
+  height: var(--beside-foot, 0);
+}

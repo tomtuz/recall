@@ -1,0 +1,208 @@
+.deck {
+  min-width: 0;
+}
+
+/* paper in every theme */
+.stack {
+  position: relative;
+  color: var(--rc-ink);
+  color-scheme: light;
+}
+
+/* the band ends over one pixel and the edge is a soft line: hard ones break into steps on a
+   turned card */
+.sheet,
+.face {
+  --band: linear-gradient(
+    90deg,
+    var(--cloth) calc(1.9rem - 0.5px),
+    transparent calc(1.9rem + 0.5px)
+  );
+
+  border-radius: 0.7rem;
+  background: var(--band), var(--t-paper);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--t-paper-edge) 72%, transparent),
+    0 0.45rem 0.9rem -0.45rem rgb(var(--rc-c-umber-shade) / 38%);
+  transition:
+    transform var(--rc-slow) var(--rc-ease),
+    box-shadow var(--rc-slow) var(--rc-ease);
+}
+
+.sheet {
+  position: absolute;
+  inset: 0;
+}
+
+.face {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-height: 11rem;
+  padding: var(--rc-space-2) var(--rc-space-4) 3.35rem 3.1rem;
+  /* the band is a fold: a fine shade where it meets the paper; ivory sheen stays off the spine */
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--rc-c-white) / 12%) 0,
+      transparent 0.4rem,
+      transparent 1.85rem,
+      rgb(var(--rc-c-sepia-shade) / 22%) 1.92rem,
+      rgb(var(--rc-c-sepia-shade) / 7%) 2.18rem,
+      transparent 2.45rem
+    ),
+    var(--band), linear-gradient(180deg, rgb(255 253 248 / 55%) 0%, transparent 34%), var(--t-paper);
+}
+
+/* woven bookcloth grain confined to the cloth spine */
+.face::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1.9rem;
+  border-radius: 0.7rem 0 0 0.7rem;
+  background: url("../assets/themes/surface-wine-bookcloth.webp") 0 0 / 5.5rem repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.48;
+  pointer-events: none;
+  content: "";
+}
+
+.mark {
+  --size: 3.6rem;
+
+  margin: 0 0 var(--rc-space-2) -0.1rem;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--rc-serif);
+  font-size: calc(1.3rem * var(--rc-type));
+  font-weight: 440;
+  line-height: 1.2;
+}
+
+.name a {
+  color: var(--t-head);
+  text-decoration: none;
+}
+
+.name a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name a:focus-visible {
+  outline: none;
+}
+
+.face:has(.name a:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 3px;
+}
+
+.due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-1) var(--rc-space-2);
+  margin: 0.2rem 0 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.deck .study {
+  position: absolute;
+  right: var(--rc-space-3);
+  bottom: var(--rc-space-3);
+  z-index: 1;
+}
+
+/* fanned: the cards under it lie a little askew; pointing at the deck spreads them */
+.deck[data-look="fanned"] .sheet:nth-child(1) {
+  transform: rotate(2.1deg) translate(0.15rem, -0.1rem);
+}
+
+.deck[data-look="fanned"] .sheet:nth-child(2) {
+  transform: rotate(-1.3deg) translate(-0.1rem, 0.2rem);
+}
+
+@media (hover: hover) {
+  .deck .study {
+    opacity: 0;
+    transition: opacity var(--rc-fast) var(--rc-ease);
+  }
+
+  .deck:hover .study,
+  .deck:focus-within .study {
+    opacity: 1;
+  }
+
+  .deck[data-look="fanned"]:hover .sheet:nth-child(1) {
+    transform: rotate(4.6deg) translate(0.5rem, -0.35rem);
+  }
+
+  .deck[data-look="fanned"]:hover .sheet:nth-child(2) {
+    transform: rotate(-2.8deg) translate(-0.35rem, 0.4rem);
+  }
+
+  .deck[data-look="fanned"]:hover .face {
+    transform: rotate(0.9deg) translateY(-0.3rem);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--t-paper-edge) 82%, transparent),
+      0 0.9rem 1.4rem -0.55rem rgb(28 14 6 / 34%);
+  }
+
+  .deck[data-look="tidy"]:hover .face {
+    transform: translateY(-0.55rem);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--t-paper-edge) 82%, transparent),
+      0 1rem 1.5rem -0.55rem rgb(28 14 6 / 32%);
+  }
+
+  .deck[data-look="tidy"]:hover .sheet:nth-child(2) {
+    transform: translateY(0.2rem);
+  }
+}
+
+/* tidy: squared up, the lower cards show only their edges */
+.deck[data-look="tidy"] .stack {
+  margin-bottom: 0.9rem;
+}
+
+.deck[data-look="tidy"] .sheet:nth-child(1) {
+  transform: translateY(0.8rem);
+}
+
+.deck[data-look="tidy"] .sheet:nth-child(2) {
+  transform: translateY(0.4rem);
+}
+
+.deck[data-look="tidy"] .face {
+  justify-items: center;
+  text-align: center;
+}
+
+.deck[data-look="tidy"] .mark {
+  --size: 3.4rem;
+
+  margin-left: 0;
+  margin-bottom: var(--rc-space-1);
+}
+
+.deck[data-look="tidy"] .name {
+  font-size: var(--rc-text-row-lg);
+}
+
+.deck[data-look="tidy"] > .due {
+  justify-content: center;
+  margin-top: 1.35rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .face {
+    transition: none;
+  }
+}

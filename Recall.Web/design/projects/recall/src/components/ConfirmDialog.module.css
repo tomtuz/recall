@@ -1,0 +1,20 @@
+.body {
+  display: grid;
+  gap: var(--rc-space-2);
+  color: var(--rc-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.body strong {
+  color: var(--rc-ink);
+  font-weight: var(--rc-weight-medium);
+}
+
+.error {
+  margin-top: var(--rc-space-3);
+  padding: var(--rc-space-3);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-danger);
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-sm);
+}

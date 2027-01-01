@@ -1,0 +1,256 @@
+/* a page's own tools (ThumbRow), of the same material as the tabs under them */
+.slot {
+  position: relative;
+  z-index: var(--rc-z-bar);
+  flex: none;
+  border-top: 1px solid var(--rc-line);
+  background: var(--t-bar, var(--rc-bg));
+}
+
+.slot:empty {
+  display: none;
+}
+
+/* The same material as the theme's own header, its edge on the other side. */
+.tabs {
+  --tab-ink: var(--rc-ink-soft);
+  --tab-on: var(--rc-ink);
+  --tab-mark: var(--rc-strong);
+
+  position: relative;
+  z-index: var(--rc-z-bar);
+  display: none;
+  flex: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--rc-line);
+  background: var(--t-bar, var(--rc-bg));
+}
+
+/* a phone held upright (useTabs.ts asks the same); lying down the header has the room */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .tabs {
+    display: grid;
+  }
+}
+
+.tabs[data-preview] {
+  display: grid;
+}
+
+/* no tabs: the phone's own buttons still have their room */
+@media not ((max-width: 40rem) and (min-height: 26rem)) {
+  .slot {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .slot:empty {
+    display: block;
+    border-top: 0;
+  }
+}
+
+/* a card has the whole screen */
+.slot[data-card-view] {
+  display: none;
+}
+
+/* the row waits under the window's foot until the card is pushed up (useCardLift moves both) */
+.tabs[data-card-view] {
+  position: absolute;
+  inset: auto 0 0;
+  visibility: hidden;
+  transform: translateY(100%);
+}
+
+.tabs[data-card-view][data-out] {
+  visibility: visible;
+}
+
+.tab {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  place-content: center;
+  justify-items: center;
+  min-height: 3.5rem;
+  color: var(--tab-ink);
+  font-size: var(--rc-text-tab);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: color var(--rc-fast) var(--rc-ease);
+}
+
+.tab[aria-current] {
+  color: var(--tab-on);
+}
+
+.tabs[data-landed] .tab {
+  transition: none;
+}
+
+.tabs[data-turning=""] [data-slide]::before {
+  transition: translate var(--turn, 130ms) cubic-bezier(0.2, 0.5, 0.3, 1);
+}
+
+/* The mark occupies 44% of one of four equal places. Move its viewport with the page. */
+.tabs [data-swipe-mark] {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tabs [data-swipe-mark]::before {
+  position: absolute;
+  inset: 0 auto 0 107%;
+  width: 11%;
+  border-radius: 0 0 var(--rc-radius-line) var(--rc-radius-line);
+  background: var(--tab-mark);
+  content: "";
+}
+
+.tabs[data-follow] [data-swipe-mark] {
+  visibility: visible;
+}
+
+.tabs[data-follow] [data-slide]::before {
+  visibility: hidden;
+}
+
+/* beside the page under the finger, as wide as the room it leaves (--gap) */
+.peek {
+  position: fixed;
+  top: 45%;
+  display: none;
+  overflow: hidden;
+  width: var(--gap, 0);
+  color: var(--rc-ink);
+  font-size: var(--rc-text-lg);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.peek > span {
+  display: inline-block;
+  margin-inline: -4rem; /* cut at the page's edge, never wrapped */
+}
+
+.peek[data-side="before"] {
+  left: 0;
+}
+
+.peek[data-side="after"] {
+  right: 0;
+}
+
+.tabs[data-pull="before"] .peek[data-side="before"],
+.tabs[data-pull="after"] .peek[data-side="after"] {
+  display: block;
+}
+
+.tabs[data-turning] .peek {
+  opacity: 0;
+  transition: opacity 130ms ease-out;
+}
+
+/* slides over from the last page (useSlide) */
+.tab[aria-current]::before {
+  position: absolute;
+  inset: -1px 28% auto;
+  height: 2px;
+  border-radius: 0 0 var(--rc-radius-line) var(--rc-radius-line);
+  background: var(--tab-mark);
+  translate: var(--pull, 0) 0; /* goes along with a page under the finger (usePageSwipe) */
+  content: "";
+}
+
+.icon {
+  position: relative;
+  display: grid;
+  transition: scale 140ms ease-out;
+}
+
+.tab:active .icon {
+  scale: 0.9;
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -4px;
+  border-radius: var(--rc-radius-sm);
+}
+
+.count {
+  position: absolute;
+  top: -0.3rem;
+  left: calc(100% - 0.35rem);
+  min-width: 1.05rem;
+  box-sizing: border-box;
+  padding: 0 0.25rem;
+  border-radius: var(--rc-radius-sheet);
+  background: var(--tab-count, var(--rc-strong));
+  color: var(--tab-count-ink, var(--rc-on-strong));
+  font-size: var(--rc-text-mark);
+  font-weight: 600;
+  line-height: 1.05rem;
+  text-align: center;
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}
+
+[data-design="olive"] .slot {
+  color-scheme: light; /* it is paper: a strong button on it is dark */
+
+  --rc-ink: var(--ol-ink);
+  --rc-ink-soft: #5d5345;
+  --rc-surface: #f3ecdc;
+  --rc-sunk: #ede5d4;
+  --rc-line: #cfc2a8;
+  --rc-control-line: #948a72;
+
+  border-top: 2px solid var(--ol-gilt);
+  background: rgb(var(--rc-c-bar)) var(--pic-paper-cotton) 0 0 / 22rem auto;
+}
+
+[data-design="charcoal"] .slot {
+  border-top-color: rgb(196 155 74 / 42%);
+  background: rgb(var(--rc-c-bar-night));
+}
+
+[data-design="olive"] .tabs {
+  --tab-ink: #5d5345;
+  --tab-on: var(--ol-ink);
+  --tab-mark: #56664a;
+  --tab-count: #56664a;
+  --tab-count-ink: rgb(var(--rc-c-milk));
+
+  border-top: 2px solid var(--ol-gilt);
+  background: rgb(var(--rc-c-bar)) var(--pic-paper-cotton) 0 0 / 22rem auto;
+}
+
+[data-design="charcoal"] .tabs {
+  --tab-ink: #aba498;
+  --tab-on: var(--ch-ink);
+  --tab-mark: var(--ch-gold);
+
+  border-top-color: rgb(196 155 74 / 42%);
+  background: rgb(var(--rc-c-bar-night));
+}
+
+[data-swipe-window="tools"]:has(> .slot:not(:empty)) + .tabs {
+  border-top-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .icon {
+    transition: none;
+  }
+}

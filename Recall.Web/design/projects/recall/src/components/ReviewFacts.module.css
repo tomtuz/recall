@@ -1,0 +1,86 @@
+.progress {
+  display: grid;
+  gap: var(--rc-space-3);
+  padding: var(--rc-space-3) 0 0;
+  border-top: 1px solid var(--rc-line);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rc-space-3);
+  margin: 0;
+}
+
+/* its facts and the note after them stand in one grid */
+.list {
+  display: contents;
+}
+
+.facts dt,
+.why {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+/* a value that wraps in a narrow column ("due in 12 days") splits evenly, no word alone */
+.facts dd {
+  font-weight: var(--rc-weight-medium);
+  text-wrap: balance;
+}
+
+.why {
+  align-self: end;
+  margin: 0;
+}
+
+.more {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.more svg {
+  flex: none;
+  transition: rotate var(--rc-fast) var(--rc-ease);
+}
+
+.more[aria-expanded="true"] svg {
+  rotate: 180deg;
+}
+
+@media (hover: hover) {
+  .more:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* 44px to touch; the line keeps its height */
+@media (pointer: coarse) {
+  .more::before {
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--rc-space-2));
+    left: calc(-1 * var(--rc-space-2));
+    height: var(--rc-target);
+    content: "";
+    transform: translateY(-50%);
+  }
+}
+
+@container siteframe (min-width: 48rem) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

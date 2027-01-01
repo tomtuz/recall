@@ -1,0 +1,233 @@
+.companion {
+  composes: mentor from "./MentorFigure.module.css";
+
+  --d: 5.75rem;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--rc-z-bar) + 10);
+  width: var(--d);
+  height: calc(var(--d) * 1.18);
+  opacity: 0;
+  text-align: left;
+  transform-origin: 50% 80%;
+  /* it glides only for the arrow keys and the way home */
+  transition:
+    translate 380ms var(--rc-ease),
+    opacity var(--rc-fast) var(--rc-ease);
+}
+
+.companion[data-ready] {
+  opacity: 1;
+}
+
+/* an open menu has the screen to itself */
+.companion[data-menu-open]:not([data-preview]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companion[data-preview] {
+  position: relative;
+  opacity: 1;
+}
+
+.figure {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--d) / 2);
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transform-origin: 50% 85%;
+  transition:
+    scale 260ms var(--spring),
+    rotate 220ms var(--rc-ease);
+}
+
+.figure:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 3px;
+}
+
+.figure:active {
+  scale: 0.96;
+}
+
+/* lifted off the page, it swings behind the hand */
+.companion[data-dragging] .figure {
+  cursor: grabbing;
+  rotate: var(--swing, 0deg);
+  scale: 1.07;
+}
+
+.bubble {
+  position: absolute;
+  bottom: 48%;
+  left: calc(100% + 0.1rem);
+  display: grid;
+  gap: 0.55rem;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(17rem, 100vw - var(--d) - 2rem);
+  padding: 0.85rem 0.65rem 0.55rem 1.05rem;
+  border: 1px solid var(--mentor-edge);
+  border-radius: 1.35rem 1.35rem 1.35rem 0.3rem;
+  background: var(--mentor-paper);
+  box-shadow: 0 0.9rem 2rem -0.7rem rgb(var(--rc-c-umber-shade) / 60%);
+  color: var(--mentor-ink);
+  opacity: 0;
+  scale: 0.35;
+  transform-origin: 0 100%;
+  visibility: hidden;
+  /* it waits a moment for a pointer that slips off */
+  transition:
+    scale 220ms var(--rc-ease) 200ms,
+    opacity var(--rc-fast) var(--rc-ease) 200ms,
+    visibility 0s 420ms;
+}
+
+/* Reserve space for an open example so its tools never cover a neighbouring portrait. */
+.companion[data-preview="open"] {
+  box-sizing: border-box;
+  width: min(100%, var(--d) + 17.5rem);
+  height: auto;
+  min-height: calc(var(--d) * 1.18);
+  padding-left: calc(var(--d) + 0.5rem);
+}
+
+.companion[data-preview="open"] .figure {
+  top: auto;
+  width: var(--d);
+  height: calc(var(--d) * 1.18);
+}
+
+.companion[data-preview="open"] .bubble {
+  position: static;
+  max-width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+/* the side the page leaves free, and downwards under the window's top */
+.companion[data-side="left"] .bubble {
+  right: calc(100% + 0.1rem);
+  left: auto;
+  border-radius: 1.35rem 1.35rem 0.3rem;
+  transform-origin: 100% 100%;
+}
+
+.companion[data-rise="down"] .bubble {
+  top: 40%;
+  bottom: auto;
+  border-radius: 0.3rem 1.35rem 1.35rem;
+  transform-origin: 0 0;
+}
+
+.companion[data-open] .bubble {
+  opacity: 1;
+  scale: 1;
+  visibility: visible;
+  transition:
+    scale 260ms var(--spring),
+    opacity var(--rc-fast) var(--rc-ease),
+    visibility 0s;
+}
+
+.companion[data-rise="down"][data-side="left"] .bubble {
+  border-radius: 1.35rem 0.3rem 1.35rem 1.35rem;
+  transform-origin: 100% 0;
+}
+
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding-right: 0.4rem;
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-md);
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.action,
+.next {
+  min-height: 1.9rem;
+  padding: 0 0.7rem;
+  border: 1px solid transparent;
+  border-radius: var(--rc-radius-pill);
+  background: none;
+  color: inherit;
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-bold);
+  line-height: 1.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--rc-fast) var(--rc-ease);
+}
+
+.action {
+  margin-left: -0.3rem;
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+}
+
+.next {
+  color: light-dark(rgb(var(--rc-c-mentor-line)), rgb(var(--rc-c-mentor-line-night)));
+}
+
+.next:first-child {
+  margin-left: -0.7rem;
+}
+
+.action:focus-visible,
+.next:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.tools {
+  display: flex;
+  margin-left: auto;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: var(--rc-strong-hover);
+  }
+
+  .next:hover {
+    background: light-dark(#f1e4cb, #3a3026);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .text {
+    animation: say 240ms var(--rc-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion,
+  .companion * {
+    transition-duration: 1ms;
+  }
+}
+
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translateY(0.35rem);
+  }
+}

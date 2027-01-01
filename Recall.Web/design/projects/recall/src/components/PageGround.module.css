@@ -1,0 +1,255 @@
+/* What stands behind a page: a painting or a wall (`data-ground`) and cut-outs on it (`data-cuts`),
+   each in its own place. The theme's root wears `pictures` too, so a panel on the page can show the
+   same (ReadyPanel): the layers, their sizes, and their places in a panel. */
+.pictures {
+  --cut-left: none;
+  --cut-right: none;
+  --cut-foot: none;
+  --left-fit: clamp(8rem, 22vw, 32rem) auto;
+  --right-fit: clamp(8rem, 19vw, 30rem) auto;
+  --foot-fit: max(100%, 88rem) auto;
+  --foot-at: 50% 100%;
+  --base-at: center;
+  --base-panel-at: 50% 70%;
+  --ground-layers: var(--cut-left), var(--cut-right), var(--cut-foot), var(--base);
+  --ground-fit: var(--left-fit), var(--right-fit), var(--foot-fit), cover;
+  --ground-at: 0 3.6rem, 100% 3.6rem, var(--foot-at), var(--base-at);
+  --panel-at: 0 0, 100% 0, var(--foot-at), var(--base-panel-at);
+}
+
+.ground {
+  --veil: 18 14 11;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background-color: var(--rc-bg);
+  background-image: var(--ground-layers);
+  background-position: var(--ground-at);
+  background-size: var(--ground-fit);
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.ground[data-ground^="day-"] {
+  --veil: 247 241 230;
+}
+
+.ground::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(var(--veil) / 64%), rgb(var(--veil) / 72%));
+  content: "";
+}
+
+/* quiet by themselves */
+.ground:not([data-veil="front"]):is(
+  [data-ground="night-wall"],
+  [data-ground="plaster-arch"],
+  [data-ground="plaster"],
+  [data-ground="travertine"],
+  [data-ground="stone-steps"],
+  [data-ground="pomegranate"],
+  [data-ground="olive-stairs"]
+)::after {
+  opacity: 0.55;
+}
+
+.pictures[data-ground="colonnade"] {
+  --base: var(--pic-colonnade-front);
+}
+
+.pictures[data-ground="gouache-harbour"] {
+  --base: var(--pic-gouache-harbour);
+}
+
+.pictures[data-ground="nocturne"] {
+  --base: var(--pic-nocturne);
+}
+
+.pictures[data-ground="oil-terrace"] {
+  --base: var(--pic-oil-terrace);
+}
+
+.pictures[data-ground="pomegranate"] {
+  --base: var(--pic-pomegranate);
+  --base-panel-at: 0 0;
+}
+
+.pictures[data-ground="olive-stairs"] {
+  --base: var(--pic-olive-stairs);
+  --base-panel-at: 50% 0;
+}
+
+.pictures[data-ground="night-wall"] {
+  --base: var(--pic-night-study-calm);
+}
+
+.pictures[data-ground="plaster-arch"] {
+  --base: var(--pic-plaster-arch);
+}
+
+.pictures[data-ground="plaster"] {
+  --base: var(--pic-plaster);
+}
+
+.pictures[data-ground="travertine"] {
+  --base: var(--pic-travertine);
+}
+
+.pictures[data-ground="stone-steps"] {
+  --base: var(--pic-stone-steps);
+}
+
+.pictures[data-ground="day-harbour"] {
+  --base: var(--pic-day-harbour);
+  --base-at: 50% 100%;
+  --base-panel-at: 50% 100%;
+}
+
+.pictures[data-ground="day-terrace"] {
+  --base: var(--pic-day-terrace-page);
+}
+
+.pictures[data-ground="day-acropolis"] {
+  --base: var(--pic-day-acropolis);
+}
+
+.pictures[data-ground="day-delphi"] {
+  --base: var(--pic-day-delphi);
+}
+
+.pictures[data-ground="day-theatre"] {
+  --base: var(--pic-day-theatre);
+}
+
+.pictures[data-ground="day-portico"] {
+  --base: var(--pic-day-portico);
+}
+
+.pictures[data-ground="day-leaves"] {
+  --base: var(--pic-day-leaves);
+}
+
+.pictures[data-ground="day-arch"] {
+  --base: var(--pic-wine-desk-calm);
+  --base-at: left center;
+  --base-panel-at: 0 0;
+}
+
+.pictures[data-ground="day-paper"] {
+  --base: none;
+}
+
+.pictures[data-cuts~="almond"] {
+  --cut-left: url("../assets/rooms/cut-almond.webp");
+}
+
+.pictures[data-cuts~="olive-left"] {
+  --cut-left: url("../assets/rooms/cut-olive-left.webp");
+}
+
+.pictures[data-cuts~="lemon"] {
+  --cut-right: url("../assets/rooms/cut-lemon.webp");
+}
+
+.pictures[data-cuts~="olive-right"] {
+  --cut-right: url("../assets/rooms/cut-olive-right.webp");
+}
+
+.pictures[data-cuts~="steps"] {
+  --cut-foot: url("../assets/grounds/stairs.webp");
+  --foot-fit: max(100%, 48rem) auto;
+}
+
+.pictures[data-cuts~="temples"] {
+  --cut-foot: var(--pic-night-shore);
+}
+
+.pictures[data-ground^="day-"][data-cuts~="temples"] {
+  --cut-foot: var(--pic-day-temples);
+}
+
+.pictures[data-cuts~="valley"] {
+  --cut-foot: url("../assets/books/land-night-2400.webp");
+}
+
+.pictures[data-ground^="day-"][data-cuts~="valley"] {
+  --cut-foot: url("../assets/books/land-day-2400.webp");
+}
+
+.pictures[data-cuts~="coast"] {
+  --cut-foot: var(--pic-wine-coast-left), var(--pic-wine-coast-right);
+  --foot-at: 0 100%, 100% 100%;
+  --foot-fit: clamp(15rem, 42vw, 50rem) auto, clamp(13rem, 36vw, 43rem) auto;
+}
+
+.ground[data-veil="front"]::after {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--veil) / 72%),
+    rgb(var(--veil) / 56%) 42%,
+    rgb(var(--veil) / 24%) 76%
+  );
+}
+/* the valley is full of detail where the courses stand: its foot sinks into shade */
+.ground[data-ground="night-wall"][data-cuts~="valley"][data-veil="front"]::after {
+  background:
+    linear-gradient(
+      transparent 48%,
+      rgb(var(--veil) / var(--foot, 58%)) 72%,
+      rgb(var(--veil) / calc(var(--foot, 58%) + 16%))
+    ),
+    linear-gradient(
+      90deg,
+      rgb(var(--veil) / 74%),
+      rgb(var(--veil) / 60%) 42%,
+      rgb(var(--veil) / 34%) 76%
+    );
+}
+/* by day the words stand in the middle, in the sky */
+.ground[data-ground^="day-"][data-veil="front"]::after {
+  background:
+    radial-gradient(ellipse 38rem 17rem at 50% 14rem, rgb(var(--veil) / 78%) 45%, transparent),
+    linear-gradient(rgb(var(--veil) / 62%), rgb(var(--veil) / 56%) 45%, rgb(var(--veil) / 14%) 75%);
+}
+/* the painting is seen in the panel at the left; the rows beside it stand on the veil */
+.ground:is([data-veil="today"], [data-veil="library"])::after {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--veil) / 10%) 28%,
+    rgb(var(--veil) / 84%) 42%,
+    rgb(var(--veil) / 88%)
+  );
+}
+.ground[data-veil="study"]::after {
+  background: linear-gradient(rgb(var(--veil) / 22%), rgb(var(--veil) / 30%));
+}
+
+/* the panel stands above the rows and wears the painting itself */
+@media (max-width: 60rem) {
+  .ground:is([data-veil="today"], [data-veil="library"])::after {
+    background: rgb(var(--veil) / 86%);
+  }
+}
+
+/* phone copies of the temples are the middle 40/88 of the strip; the tabs cover the foot */
+@media (max-width: 40rem) {
+  .ground[data-cuts~="valley"] {
+    --foot: 30%;
+  }
+
+  .pictures[data-cuts~="temples"] {
+    --foot-fit: 40rem auto;
+  }
+
+  .pictures[data-cuts~="valley"] {
+    --foot-fit: auto 34%;
+    --foot-at: 78% 100%;
+  }
+
+  .pictures[data-cuts~="steps"] {
+    --foot-at: 50% calc(100% - 3.5rem);
+  }
+}

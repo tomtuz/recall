@@ -1,0 +1,137 @@
+/* whatever scrolls in Recall shows a fine bar in the theme's colour (ScrollArea draws its own) */
+.scrollers {
+  scrollbar-color: color-mix(in srgb, var(--t-label, var(--rc-ink-soft)) 55%, transparent)
+    transparent;
+}
+
+:where(.scrollers *) {
+  scrollbar-width: thin;
+}
+
+.scrollers ::selection {
+  background: color-mix(in srgb, var(--rc-strong) 24%, transparent);
+  color: inherit;
+}
+
+/* An explicit page background replaces the skin's ground, including its image requests.
+   Study and Books place their chosen scene inside the card region. */
+.scrollers[data-theme-background] {
+  position: relative;
+  isolation: isolate;
+}
+
+.scrollers[data-theme-background][data-palette][data-theme][data-dark] > :is(main, div:has(main)),
+.scrollers[data-theme-background][data-palette][data-theme][data-dark]
+  > :where([data-swipe-window])
+  > main,
+.scrollers[data-theme-background][data-palette][data-theme] [data-front-background] {
+  background: none;
+}
+
+.scrollers[data-theme-background][data-palette][data-theme][data-dark] > main::before,
+.scrollers[data-theme-background][data-palette][data-theme][data-dark] > main::after,
+.scrollers[data-theme-background][data-palette][data-theme][data-dark]
+  > :where([data-swipe-window])
+  > main::before,
+.scrollers[data-theme-background][data-palette][data-theme][data-dark]
+  > :where([data-swipe-window])
+  > main::after,
+.scrollers[data-theme-background] div[data-art]:not([data-art^="mix-"]),
+.scrollers[data-theme-background] section[data-art] > div[aria-hidden="true"]:first-child {
+  display: none;
+}
+
+/* the phone's status bar and its three buttons (nothing where the page does not reach under them) */
+.scrollers::before,
+.scrollers::after {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: calc(var(--rc-z-toast) + 1);
+  height: env(safe-area-inset-top, 0px);
+  background: var(--phone-edge);
+  pointer-events: none;
+  content: "";
+}
+
+.scrollers::after {
+  inset: auto 0 0;
+  height: env(safe-area-inset-bottom, 0px);
+}
+
+/* Portalled menus sit outside the theme scope; preserve native select behavior. */
+@media (forced-colors: none) {
+  .scrollers[data-palette][data-theme] select:not([multiple], [size], [data-sound] select),
+  select.dropdown {
+    appearance: none;
+    padding-inline-end: max(2rem, 32px);
+    text-overflow: ellipsis;
+    background-image:
+      linear-gradient(45deg, transparent 34%, currentColor 38% 62%, transparent 66%),
+      linear-gradient(135deg, transparent 34%, currentColor 38% 62%, transparent 66%);
+    background-position:
+      calc(100% - 17px) 52%,
+      calc(100% - 12px) 52%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+}
+
+/* held for the one restyle of a theme change: every part switches at once, instead of
+   backgrounds fading from the old scheme behind text that has already switched */
+.switching,
+.switching *,
+.switching *::before,
+.switching *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: The temporary theme-switch guard prevents a mixed palette during the crossfade. */
+  transition: none !important;
+}
+
+/* Under a finger: a long press on a control never marks its words or opens the browser's own
+   menu, a tap leaves no grey flash and never waits for a second one (no double-tap zoom).
+   What people write or read on a card stays selectable. */
+@media (pointer: coarse) {
+  .scrollers {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(.scrollers)
+    :where(button, summary, select, label, a[href], [role="button"], [role="separator"]) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  :where(.scrollers) :where(input, textarea, [contenteditable="true"], [data-rich] a[href]) {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
+.scrollers [data-short-prompt] :is([data-prompt], [data-measure-prompt]) p {
+  font-size: var(--prompt-size);
+  text-wrap: balance;
+  text-align: start;
+}
+
+.scrollers [data-short-prompt="center"] :is([data-prompt], [data-measure-prompt]) p {
+  text-align: center;
+}
+
+.scrollers :is([data-prompt], [data-invite]) {
+  translate: 0 var(--prompt-offset, 0px);
+  transition-property: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scrollers :is(section, article):has([data-answer-start]) [data-prompt] {
+    transition: translate var(--lift, 175ms) cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* the painting behind the page (PageGround) keeps to it */
+.grounded.grounded {
+  position: relative;
+  isolation: isolate;
+}

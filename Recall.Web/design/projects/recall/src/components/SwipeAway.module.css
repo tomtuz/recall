@@ -1,0 +1,87 @@
+/* without a phone it is not there: its card stands in the page's own layout */
+.away {
+  display: contents;
+}
+
+/* On desktop viewports, clicking anywhere within an unrevealed card reveals the answer. */
+@media (width > 40rem) and (height > 30rem) {
+  .away:not([data-preview]) > [data-slot]:not([data-wait]) > article:not(:has([data-answer-start])),
+  .away:not([data-preview])
+    > [data-slot]:not([data-wait])
+    > div:not(:has(article)):not(:has([data-answer-start])),
+  .away:not([data-preview])
+    > [data-slot]:not([data-wait])
+    > div
+    > article:not(:has([data-answer-start])) {
+    cursor: pointer;
+  }
+}
+
+/* sideways is ours; up and down, and two fingers, stay the browser's */
+.away > :not(.word),
+.away > [data-slot] > * {
+  touch-action: pan-y pinch-zoom;
+}
+
+.word {
+  position: absolute;
+  z-index: -1;
+  top: 42%;
+  display: none;
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  opacity: 0;
+  transform: scale3d(0.85, 0.85, 1);
+  will-change: transform, opacity;
+}
+
+/* on the side the card leaves free */
+.word[data-on="right"] {
+  left: 0;
+}
+
+.word[data-on="left"] {
+  right: 0;
+}
+
+.away[data-side="right"] > .word[data-on="left"],
+.away:not([data-side="right"], [data-preview]) > .word[data-on="right"],
+.away[data-preview] > .word[data-on="left"] {
+  visibility: hidden;
+}
+
+.away[data-preview] > .word {
+  opacity: 1;
+  transform: scale3d(1, 1, 1);
+}
+
+.away[data-preview] > :first-child {
+  transform: translate3d(34%, 0, 0) rotate(2.4deg);
+}
+
+/* Match StudyStage even on a short screen. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .away {
+    position: relative;
+    z-index: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-height: 0;
+  }
+
+  .word {
+    display: block;
+  }
+}
+
+/* cards turned by a finger show no keyboard mark, until a key is pressed (useSwipeAway.ts) */
+.away[data-finger] section[tabindex]:focus-visible {
+  outline: none;
+}

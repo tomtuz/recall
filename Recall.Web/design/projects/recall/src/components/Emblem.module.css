@@ -1,0 +1,37 @@
+/* The file is only ink: a mask, filled with whatever colour the emblem is printed in. */
+.emblem {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: currentcolor;
+  mask: var(--art) center / contain no-repeat;
+}
+
+/* gold leaf: light runs across it from the upper left, and slides when the mark is pointed at */
+.emblem[data-gilt] {
+  background:
+    linear-gradient(
+      118deg,
+      #c8964a 0%,
+      #f3d899 22%,
+      #dcb06a 40%,
+      #fff0c4 52%,
+      #d9ab62 66%,
+      #f0d28e 82%,
+      #c08f45 100%
+    )
+    0 0 / 240% 100%;
+  transition: background-position 700ms var(--rc-ease, ease);
+}
+
+@media (max-width: 40rem) {
+  .emblem[style*="--art-phone"] {
+    mask-image: var(--art-phone);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(a, button, li, label):hover .emblem[data-gilt] {
+    background-position: 100% 0;
+  }
+}

@@ -1,0 +1,221 @@
+.welcome {
+  display: grid;
+  justify-items: center;
+  gap: var(--rc-space-4);
+  padding: 0 var(--rc-gutter);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--t-figure);
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(2.5rem, 1.4rem + 3.6cqi, 4.25rem) * var(--rc-type));
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-lg);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--rc-space-3);
+  margin-top: var(--rc-space-2);
+}
+
+.welcome[data-align="panel"] {
+  gap: var(--rc-space-3);
+  padding: 0;
+}
+
+.welcome[data-align="panel"] .title {
+  max-width: 8.5em;
+  font-size: calc(clamp(2.1rem, 0.8rem + 2.1cqi, 2.9rem) * var(--rc-type));
+}
+
+.welcome[data-align="panel"] .lead {
+  max-width: 24rem;
+  color: color-mix(in srgb, var(--t-head) 88%, transparent);
+  font-size: var(--rc-text-md);
+}
+
+.welcome[data-align="start"] {
+  justify-items: start;
+  gap: var(--rc-space-3);
+  padding: 0;
+  text-align: left;
+}
+
+.welcome[data-align="start"] .title {
+  color: var(--t-head);
+  font-size: calc(clamp(1.9rem, 0.7rem + 2cqi, 2.6rem) * var(--rc-type));
+  line-height: 1.14;
+}
+
+/* each sentence line whole where there is room for it */
+.welcome[data-align="start"] .title span {
+  display: block;
+}
+
+.welcome[data-align="start"] .lead {
+  max-width: none;
+  font-size: var(--rc-text-md);
+}
+
+.welcome[data-align="start"] .actions {
+  justify-content: start;
+}
+
+.welcome[data-align="scene"] {
+  justify-items: start;
+  padding: 0;
+  text-align: left;
+}
+
+.welcome[data-align="scene"] .title {
+  color: var(--t-head);
+  /* its longest sentence keeps to one line beside the card */
+  font-size: calc(clamp(1.75rem, 0.7rem + 2.3cqi, 2.65rem) * var(--rc-type));
+  line-height: 1.18;
+}
+
+.welcome[data-align="scene"] .title span {
+  display: block;
+}
+
+.welcome[data-align="scene"] .lead {
+  max-width: 32rem;
+  color: color-mix(in srgb, var(--t-head) 88%, transparent);
+}
+
+.welcome[data-align="scene"] .actions {
+  justify-content: start;
+}
+
+/* a phone: each sentence on its own line, and the card to try stands on the same screen */
+@container siteframe (max-width: 30rem) {
+  .welcome[data-align="scene"] {
+    gap: var(--rc-space-3);
+  }
+
+  .welcome[data-align="scene"] .title {
+    font-size: min(1.6rem * var(--rc-type), 6.6cqi);
+    line-height: 1.28;
+  }
+
+  .welcome[data-align="scene"] .lead {
+    font-size: var(--rc-text-md);
+  }
+
+  .welcome[data-align="scene"] .actions {
+    margin-top: 0;
+  }
+}
+
+/* the title between two painted shores that stand on the band under it */
+.welcome[data-align="coast"] {
+  gap: 0;
+  padding: 0;
+}
+
+.welcome[data-align="coast"] .title {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  width: 100%;
+  height: clamp(10.5rem, 28dvh, 17rem);
+  box-sizing: border-box;
+  padding: 0 var(--rc-gutter) clamp(1rem, 4dvh, 2.4rem);
+  background:
+    var(--pic-wine-coast-left) 0 100% / auto calc(100% - 3.4rem) no-repeat,
+    var(--pic-wine-coast-right) 100% 100% / auto calc(100% - 3.4rem) no-repeat;
+  color: var(--t-head);
+  font-size: calc(clamp(2rem, 1.2rem + 1.8cqi, 3.1rem) * var(--rc-type));
+  font-weight: 500;
+}
+
+.welcome[data-align="coast"] .actions {
+  margin: 0;
+  padding: clamp(1rem, 3.4dvh, 2.2rem) var(--rc-gutter) clamp(0.5rem, 1.6dvh, 1rem);
+}
+
+[data-front-illustration="off"] .welcome[data-align="coast"] .title {
+  background: none;
+}
+
+/* the shores need the room the words take: only their inner ends meet behind them */
+@container siteframe (max-width: 60rem) {
+  .welcome[data-align="coast"] .title {
+    align-content: start;
+    height: clamp(11rem, 34cqi, 15rem);
+    padding-top: var(--rc-space-3);
+    background-position:
+      0 100%,
+      100% 100%;
+    background-size: auto 62%;
+  }
+}
+
+/* a low window: the buttons stay in view */
+@media (max-height: 45rem) {
+  .welcome[data-align="coast"] .title {
+    height: 9rem;
+    background-size: auto calc(100% - 0.4rem);
+  }
+}
+
+/* one phone screen holds the words, both buttons and the whole card: a sentence fits its line even
+   where the phone sets letters a tenth larger */
+@container siteframe (max-width: 40rem) {
+  [data-screens] .welcome:not([data-align="coast"]) {
+    gap: 0.6rem;
+    padding: 0;
+  }
+
+  [data-screens] .welcome:not([data-align="coast"]) .title {
+    font-size: min(1.6rem * var(--rc-type), var(--sentence, 5.9cqi));
+    line-height: 1.22;
+  }
+
+  [data-screens] .welcome[data-align="center"] .title {
+    font-size: min(2.2rem * var(--rc-type), 8.4cqi);
+    line-height: 1.08;
+  }
+
+  [data-screens] .welcome:not([data-align="coast"]) .lead {
+    font-size: min(1rem * var(--rc-type), 4cqi);
+    line-height: 1.42;
+  }
+
+  [data-screens] .welcome:not([data-align="coast"]) .actions {
+    margin-top: 0.2rem;
+  }
+
+  [data-screens] .actions > * {
+    min-height: 2.875rem;
+  }
+
+  [data-screens] .welcome[data-align="coast"] {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  [data-screens] .welcome[data-align="coast"] .title {
+    height: 9.5rem;
+    background-size: auto 62%;
+  }
+
+  [data-screens] .welcome[data-align="coast"] .actions {
+    padding-block: 1rem;
+  }
+}

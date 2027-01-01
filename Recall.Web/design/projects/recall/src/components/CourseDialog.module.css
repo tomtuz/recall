@@ -1,0 +1,52 @@
+.form {
+  display: grid;
+  gap: var(--rc-space-4);
+}
+
+.row {
+  display: grid;
+  align-items: start;
+  gap: var(--rc-space-4);
+}
+
+.group {
+  display: grid;
+  gap: var(--rc-space-2);
+  justify-items: start;
+}
+
+.label {
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+.hint {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  line-height: 1.4;
+  min-height: 2.8em;
+}
+
+/* keeps its place on a private course, so choosing Public moves nothing */
+.promote[data-off] {
+  visibility: hidden;
+}
+
+/* the switch starts where the words above it start */
+.promote > button {
+  margin-inline-start: calc(-1 * var(--rc-space-1));
+}
+
+.promote > p {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  line-height: 1.4;
+}
+
+@container siteframe (min-width: 40rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}

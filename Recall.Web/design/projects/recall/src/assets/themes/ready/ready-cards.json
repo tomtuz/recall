@@ -1,0 +1,51 @@
+{
+  "sunlit": {
+    "name": "Sunlit paper before a blue card",
+    "phone": {
+      "out": [
+        32,
+        21,
+        23,
+        21
+      ],
+      "above": 39,
+      "below": 43,
+      "cw": 288,
+      "over": 39,
+      "under": 43,
+      "lift": 24,
+      "room": 0,
+      "ts": 21,
+      "gap": 8,
+      "bw": 196,
+      "bs": 55,
+      "font": "cinzelbold",
+      "letter": "press",
+      "ink": "sea",
+      "button": "wine"
+    },
+    "pc": {
+      "out": [
+        35,
+        22,
+        24,
+        23
+      ],
+      "above": 53,
+      "below": 57,
+      "cw": 368,
+      "over": 53,
+      "under": 57,
+      "lift": 36,
+      "room": 0,
+      "ts": 29,
+      "gap": 8,
+      "bw": 220,
+      "bs": 55,
+      "font": "cinzelbold",
+      "letter": "press",
+      "ink": "sea",
+      "button": "wine"
+    }
+  }
+}

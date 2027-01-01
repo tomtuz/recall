@@ -1,0 +1,45 @@
+.term {
+  position: relative;
+}
+
+.word {
+  display: inline;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px dotted #a6782e;
+  border-radius: var(--rc-radius-edge) var(--rc-radius-edge) 0 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: help;
+}
+
+.word:focus-visible {
+  outline: 2px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.note {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(18rem, 100vw - 16px);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(var(--rc-c-gold) / 45%);
+  border-radius: var(--rc-radius-note);
+  background: #1a1511;
+  box-shadow: 0 12px 28px rgb(var(--rc-c-black) / 55%);
+  color: rgb(var(--rc-c-parchment));
+  font: 400 calc(0.8rem * var(--rc-type-sm)) / 1.42 var(--rc-sans);
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .word:hover {
+    background: rgb(var(--rc-c-gold) / 22%);
+  }
+}

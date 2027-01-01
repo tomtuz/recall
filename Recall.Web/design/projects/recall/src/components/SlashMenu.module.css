@@ -1,0 +1,76 @@
+.menu {
+  position: fixed;
+  inset: auto;
+  overflow-y: auto;
+  width: 15rem;
+  max-height: min(26rem, 60vh);
+  margin: 0;
+  padding: var(--rc-space-1);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-shadow-md);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-sm);
+  scrollbar-width: thin;
+}
+
+.menu[data-preview] {
+  position: relative;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-height: var(--rc-target-sm);
+  padding: 0 var(--rc-space-2);
+  border-radius: var(--rc-radius-sm);
+  cursor: pointer;
+}
+
+.item[aria-selected="true"] {
+  background: var(--rc-hover);
+}
+
+/* corrections: the words stand out, what to do with the word itself comes after a line */
+.menu[data-spell-menu] {
+  width: max-content;
+  min-width: 11rem;
+  max-width: 18rem;
+}
+
+.menu[data-spell-menu] .item:not(:has(svg)) {
+  font-weight: var(--rc-weight-medium);
+}
+
+.item[data-apart] {
+  margin-top: calc(2 * var(--rc-space-1) + 1px);
+}
+
+.item[data-apart]::before {
+  position: absolute;
+  right: var(--rc-space-1);
+  left: var(--rc-space-1);
+  height: 1px;
+  margin-top: calc(-1 * var(--rc-target-sm) - 2 * var(--rc-space-1));
+  background: var(--rc-line);
+  content: "";
+}
+
+.keys {
+  margin-left: auto;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+@media (pointer: coarse) {
+  .item {
+    min-height: 2.5rem;
+  }
+
+  .keys {
+    display: none;
+  }
+}

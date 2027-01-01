@@ -10,13 +10,24 @@ public class JwtTokenService(string secret, string issuer)
     public TimeSpan AccessTokenLifetime { get; } = TimeSpan.FromMinutes(15);
     public TimeSpan RefreshTokenLifetime { get; } = TimeSpan.FromDays(7);
 
-    public string CreateAccessToken(AppUser user)
+    /// <param name="sessionId">Refresh-token family of this login, exposed as the "sid" claim.</param>
+    /// <param name="authTime">When the password (and 2FA code) were proven; refresh keeps the login's time.</param>
+    public string CreateAccessToken(AppUser user, Guid sessionId, DateTime authTime)
     {
         var claims = new List<Claim>
         {
             new("sub", user.Id.ToString()),
             new("role", user.Role),
             new("email", user.Email),
+            new("sid", sessionId.ToString()),
+            new("jti", Guid.NewGuid().ToString()),
+            new(
+                "auth_time",
+                new DateTimeOffset(DateTime.SpecifyKind(authTime, DateTimeKind.Utc))
+                    .ToUnixTimeSeconds()
+                    .ToString(),
+                ClaimValueTypes.Integer64
+            ),
         };
         var key = new SymmetricSecurityKey(Convert.FromBase64String(secret));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

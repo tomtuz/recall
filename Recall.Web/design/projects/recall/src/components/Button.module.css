@@ -1,0 +1,177 @@
+.button {
+  --btn-bg: var(--rc-leaf);
+  --btn-bg-hover: var(--rc-leaf-hover);
+  --btn-ink: var(--rc-leaf-ink);
+  --btn-line: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-2);
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-4);
+  border: 1px solid var(--btn-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--rc-fast) var(--rc-ease),
+    border-color var(--rc-fast) var(--rc-ease),
+    color var(--rc-fast) var(--rc-ease),
+    box-shadow var(--rc-fast) var(--rc-ease),
+    transform var(--rc-fast) var(--rc-ease);
+}
+
+/* a hover tint only where a pointer hovers: after a tap it would stay until the next tap */
+@media (hover: hover) {
+  .button:hover {
+    background: var(--btn-bg-hover);
+  }
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.button:disabled:not([aria-busy="true"]),
+.button[aria-disabled="true"] {
+  background: var(--rc-sunk);
+  border-color: var(--rc-line);
+  color: var(--rc-ink-soft);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* busy is working, not unavailable: the variant's colours, faded a little and still on hover,
+   with a spinner (Button.jsx); it stays disabled, so a second press does nothing */
+.button[aria-busy="true"] {
+  background: color-mix(in srgb, var(--btn-bg) 85%, transparent);
+  cursor: progress;
+}
+
+.spinner {
+  width: 1.15em;
+  height: 1.15em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* reduced motion: three still dots instead of a turning ring */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    border: 0;
+    border-radius: 0;
+    background:
+      radial-gradient(circle closest-side, currentColor 62%, transparent 72%) 0 0 / calc(100% / 3)
+      100% repeat-x;
+    animation: none;
+  }
+}
+
+.button[data-variant="strong"] {
+  --btn-bg: var(--rc-strong);
+  --btn-bg-hover: var(--rc-strong-hover);
+  --btn-ink: var(--rc-on-strong);
+}
+
+.button[data-variant="honey"] {
+  --btn-bg: var(--rc-honey);
+  --btn-bg-hover: var(--rc-honey-hover);
+  --btn-ink: var(--rc-honey-ink);
+}
+
+.button[data-variant="quiet"] {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--rc-hover);
+  --btn-ink: var(--rc-ink);
+  --btn-line: var(--rc-control-line);
+}
+
+.button[data-variant="ghost"] {
+  --btn-bg: transparent;
+  --btn-bg-hover: var(--rc-hover);
+  --btn-ink: var(--rc-ink);
+}
+
+.button[data-variant="danger"] {
+  --btn-bg: var(--rc-danger-strong);
+  --btn-bg-hover: color-mix(in srgb, var(--rc-danger-strong) 88%, var(--rc-ink));
+  --btn-ink: var(--rc-on-danger-strong);
+}
+
+/* sm looks 36px tall but an invisible ::before keeps the 44px hit area (its inset counts
+   from inside the 1px border) */
+.button[data-size="sm"] {
+  position: relative;
+  min-height: var(--rc-target-sm);
+  padding: 0 var(--rc-space-3);
+  font-size: var(--rc-text-xs);
+}
+
+.button[data-size="sm"]::before {
+  position: absolute;
+  inset: calc((var(--rc-target-sm) - var(--rc-target)) / 2 - 1px) 0;
+  content: "";
+}
+
+.button[data-size="lg"] {
+  min-height: 3.25rem;
+  padding: 0 var(--rc-space-5);
+  border-radius: var(--rc-radius-md);
+  font-size: var(--rc-text-md);
+}
+
+/* a phone: a ghost's side padding is invisible at rest, so it gives half of it to its
+   neighbours (a header's four actions fit one line at 384px); it stays a 44px target */
+@container siteframe (max-width: 33.99rem) {
+  .button[data-variant="ghost"][data-size="md"] {
+    min-width: var(--rc-target);
+    padding-inline: var(--rc-space-2);
+  }
+}
+
+.button[data-block="true"] {
+  width: 100%;
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+
+.icon svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+/* the arrow's empty sides come off, so arrow and label together stand in the middle */
+.icon:not(:only-child):has(> svg[data-chevron="side"]) {
+  margin-inline: -0.39em;
+}
+
+.label {
+  min-width: 0;
+  line-height: 1.4; /* room for g and y inside the clip */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,391 @@
+.card {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: min(100%, var(--own-card-w, 760px));
+  padding: 9px;
+  border-radius: var(--rc-radius-panel);
+  background:
+    linear-gradient(160deg, rgba(255, 250, 238, 0.035) 0%, rgba(0, 0, 0, 0.18) 100%), #1e1f22;
+  box-shadow:
+    0 28px 62px rgba(0, 0, 0, 0.68),
+    0 6px 18px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 244, 210, 0.1);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--t-gold-leaf);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.frame {
+  --text-side: clamp(1.25rem, 3vw, 2.3rem);
+
+  position: relative;
+  height: var(--card-tall, var(--card-fill, auto));
+  border-radius: var(--rc-radius-sm);
+  background: linear-gradient(165deg, rgba(255, 248, 224, 0.022), rgba(0, 0, 0, 0.08));
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    315deg,
+    rgba(126, 95, 37, 0.6) 0%,
+    rgba(241, 218, 151, 0.78) 24%,
+    rgba(196, 155, 74, 0.48) 48%,
+    rgba(255, 240, 190, 0.72) 70%,
+    rgba(120, 89, 32, 0.5) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.scroller {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide code line scrolls inside its own box */
+  align-content: start;
+  box-sizing: border-box;
+  height: var(--card-tall, var(--card-fill, auto));
+  min-height: var(--card-fill, var(--study-face-height, auto));
+  max-height: var(--card-room, var(--study-face-room, min(50vh, 430px)));
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: clamp(1.15rem, 2.2vw, 1.75rem) clamp(1.25rem, 3vw, 2.3rem);
+  outline: none;
+}
+
+/* On a phone the words are painted apart from the paper, which is then painted only once. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .scroller {
+    position: relative;
+    will-change: transform;
+  }
+}
+
+/* a longer text fades out before the card's foot */
+.scroller[data-more] {
+  mask-image: linear-gradient(#000 calc(100% - 5rem), transparent calc(100% - 0.75rem));
+}
+
+@media (max-height: 30rem) {
+  .scroller {
+    padding-block: var(--short-pad-t, 0.65rem) var(--short-pad-b, 0.75rem);
+  }
+
+  .scroller[data-more] {
+    mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent calc(100% - 0.35rem));
+  }
+
+  .kicker {
+    margin-bottom: var(--short-label-gap, 0.25rem);
+  }
+
+  .question {
+    font-size: calc(clamp(1.05rem, 1.8vw, 1.35rem) * var(--rc-type));
+    line-height: 1.2;
+  }
+}
+
+/* the label at the left, which card of how many at the right */
+.kicker {
+  display: flex;
+  justify-content: space-between;
+  align-self: start;
+  font-size: var(--rc-text-mark-md);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #cfaf70;
+  margin-bottom: 0.55rem;
+}
+
+.question {
+  align-self: start;
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(1.4rem, 2.5vw, 2.02rem) * var(--rc-type));
+  line-height: 1.28;
+  color: var(--ch-ink);
+  letter-spacing: -0.01em;
+}
+
+.question :global(p) {
+  margin: 0;
+}
+
+.question :global([data-code-block]),
+.answer :global([data-code-block]) {
+  margin: 0.75rem 0;
+  border-radius: var(--rc-radius-sm);
+  background: #131416;
+  border: 1px solid rgba(201, 171, 110, 0.22);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.44);
+  overflow: hidden;
+}
+
+.question :global([data-code-block] > div:first-child),
+.answer :global([data-code-block] > div:first-child) {
+  background: rgba(255, 250, 238, 0.035);
+  border-bottom: 1px solid rgba(201, 171, 110, 0.16);
+  color: #cfba8c;
+}
+
+.question :global([data-code-block] pre),
+.answer :global([data-code-block] pre) {
+  color: #eae3d6;
+}
+
+.question :global(pre:not([data-code-block] pre)),
+.answer :global(pre:not([data-code-block] pre)) {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--rc-radius-sm);
+  background: #131416;
+  border: 1px solid rgba(201, 171, 110, 0.22);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.44);
+  color: #eae3d6;
+  font-size: var(--rc-text-sm);
+  line-height: 1.54;
+  overflow-x: auto;
+}
+
+.question :global(code),
+.answer :global(code) {
+  font-family: var(--rc-mono);
+}
+
+.question :global(:not(pre) > code),
+.answer :global(:not(pre) > code) {
+  padding: 0.08em 0.36em;
+  border-radius: var(--rc-radius-paper);
+  background: rgba(201, 171, 110, 0.12);
+  border: 1px solid rgba(201, 171, 110, 0.28);
+  color: #f0dba6;
+  font-size: 0.88em;
+}
+
+/* Charcoal jewel-toned syntax tokens on recessed #131416 obsidian wells */
+.card :global(.hljs-comment),
+.card :global(.hljs-quote) {
+  color: #a39b8e;
+  font-style: italic;
+}
+
+.card :global(.hljs-keyword),
+.card :global(.hljs-selector-tag),
+.card :global(.hljs-built_in),
+.card :global(.hljs-type) {
+  color: #8fc0f0;
+}
+
+.card :global(.hljs-string),
+.card :global(.hljs-regexp),
+.card :global(.hljs-template-variable) {
+  color: #9ad692;
+}
+
+.card :global(.hljs-attr),
+.card :global(.hljs-attribute),
+.card :global(.hljs-property),
+.card :global(.hljs-variable) {
+  color: #edd08a;
+}
+
+.card :global(.hljs-number),
+.card :global(.hljs-literal),
+.card :global(.hljs-symbol) {
+  color: #f5b66c;
+}
+
+.card :global(.hljs-title),
+.card :global(.hljs-section),
+.card :global(.hljs-name) {
+  color: #f59d8f;
+}
+
+.card :global(.hljs-punctuation),
+.card :global(.hljs-operator),
+.card :global(.hljs-params) {
+  color: #d4cdc0;
+}
+
+.card :global(.hljs-meta),
+.card :global(.hljs-doctag) {
+  color: #d2ace0;
+}
+
+/* it only comes up out of the paper: nothing slides */
+@keyframes charcoalRevealGlide {
+  from {
+    opacity: 0;
+  }
+}
+
+.revealed {
+  animation: charcoalRevealGlide var(--fade, 125ms) var(--rc-ease-glide) var(--answer-wait, 75ms)
+    both;
+}
+
+.rule {
+  border: 0;
+  height: 1px;
+  margin: 1.05rem 0 0.95rem;
+  background: linear-gradient(
+    90deg,
+    rgba(126, 95, 37, 0.14) 0%,
+    rgba(241, 218, 151, 0.56) 24%,
+    rgba(255, 240, 190, 0.72) 50%,
+    rgba(196, 155, 74, 0.52) 76%,
+    rgba(120, 89, 32, 0.14) 100%
+  );
+}
+
+.answer {
+  font-size: calc(1.02rem * var(--rc-type-sm));
+  line-height: 1.62;
+  color: var(--ch-ink-soft);
+}
+
+.answer :global(p:first-child) {
+  margin-top: 0;
+}
+
+.answer :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+/* Soften bright-cream embedded diagrams so they harmonize on obsidian without glare */
+.question :global(img),
+.answer :global(img) {
+  border-radius: var(--rc-radius-tile);
+  border: 1px solid rgba(201, 171, 110, 0.34);
+  background: #d9cfb8;
+  filter: brightness(0.84) contrast(0.95) sepia(0.14);
+  box-shadow:
+    inset 0 0 0 1px rgba(24, 18, 8, 0.14),
+    0 10px 24px rgba(0, 0, 0, 0.44);
+  transition: filter 220ms var(--rc-ease-settle);
+}
+
+@media (hover: hover) {
+  .question :global(img:hover),
+  .answer :global(img:hover) {
+    filter: brightness(0.92) contrast(0.98) sepia(0.08);
+  }
+}
+
+.deckTag {
+  margin-top: 1.15rem;
+  text-align: right;
+  font-size: var(--rc-text-xs);
+  color: var(--ch-ink-faint);
+}
+
+.revealRow {
+  margin-top: 2rem;
+  display: var(--card-ask, flex);
+  justify-content: center;
+}
+
+.revealBtn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.78rem 1.48rem;
+  border-radius: var(--rc-radius-sm);
+  border: 1px solid rgba(226, 196, 116, 0.5);
+  background: linear-gradient(160deg, #2d2e33 0%, #1f2024 100%);
+  color: #f4efe4;
+  font-size: calc(0.94rem * var(--rc-type-sm));
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 244, 206, 0.16);
+  transition:
+    border-color 240ms var(--rc-ease-settle),
+    transform 260ms var(--rc-ease-settle),
+    box-shadow 260ms var(--rc-ease-settle);
+}
+
+.revealBtn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 240, 190, 0.24) 48%,
+    transparent 74%
+  );
+  transform: translateX(-135%);
+  transition: transform 600ms var(--rc-ease-settle);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .revealBtn:hover {
+    border-color: rgba(241, 218, 151, 0.86);
+    transform: translateY(-2px);
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.5),
+      0 0 16px rgba(241, 218, 151, 0.16),
+      inset 0 1px 0 rgba(255, 248, 224, 0.24);
+  }
+}
+
+@media (hover: hover) {
+  .revealBtn:hover::after {
+    transform: translateX(135%);
+  }
+}
+
+.revealBtn:active {
+  transform: scale(0.98) translateY(0);
+}
+
+.revealBtn:focus-visible {
+  outline: 2px solid var(--ch-gold-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealed {
+    animation: none;
+  }
+
+  .revealBtn,
+  .revealBtn::after {
+    transition: none;
+  }
+
+  .revealBtn::after {
+    display: none;
+  }
+}

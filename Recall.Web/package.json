@@ -1,0 +1,43 @@
+{
+  "name": "recall-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "node tools/typecheck.mjs",
+    "lint": "biome check src left-out tools vite.config.ts vitest.config.ts",
+    "build": "node tools/typecheck.mjs && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.31.4",
+    "@tiptap/extension-code-block-lowlight": "3.31.4",
+    "@tiptap/extension-hard-break": "3.31.4",
+    "@tiptap/extension-highlight": "3.31.4",
+    "@tiptap/extension-mathematics": "3.31.4",
+    "@tiptap/extension-paragraph": "3.31.4",
+    "@tiptap/extensions": "3.31.4",
+    "@tiptap/markdown": "3.31.4",
+    "@tiptap/pm": "3.31.4",
+    "@tiptap/react": "3.31.4",
+    "@tiptap/starter-kit": "3.31.4",
+    "hunspell-wasm": "0.3.0",
+    "katex": "0.18.10",
+    "lowlight": "3.3.0",
+    "marked": "17.0.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.2",
+    "jsdom": "31.3.0",
+    "typescript": "~5.6.2",
+    "vite": "8.3.7",
+    "vitest": "5.1.2"
+  }
+}

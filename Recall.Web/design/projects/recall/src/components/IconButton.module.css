@@ -1,0 +1,87 @@
+.button {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--rc-target);
+  height: var(--rc-target);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  cursor: pointer;
+  transition:
+    background var(--rc-fast) var(--rc-ease),
+    color var(--rc-fast) var(--rc-ease),
+    transform var(--rc-fast) var(--rc-ease);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--rc-hover);
+    color: var(--rc-ink);
+  }
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  color: var(--rc-control-line);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.button[aria-pressed="true"] {
+  background: var(--rc-leaf);
+  color: var(--rc-leaf-ink);
+}
+
+.button[data-variant="quiet"] {
+  border-color: var(--rc-control-line);
+  color: var(--rc-ink);
+}
+
+/* danger: the icon is in the danger ink at rest; hover and keyboard focus add its tint */
+.button[data-variant="danger"]:not(:disabled) {
+  color: var(--rc-danger-ink);
+}
+
+.button[data-variant="danger"]:focus-visible:not(:disabled) {
+  background: var(--rc-danger);
+}
+
+@media (hover: hover) {
+  .button[data-variant="danger"]:hover:not(:disabled) {
+    background: var(--rc-danger);
+  }
+}
+
+/* sm: 36px visual, 44px hit area (the inset counts from inside the 1px border) */
+.button[data-size="sm"] {
+  width: var(--rc-target-sm);
+  height: var(--rc-target-sm);
+}
+
+.button[data-size="sm"]::before {
+  position: absolute;
+  inset: calc((var(--rc-target-sm) - var(--rc-target)) / 2 - 1px);
+  content: "";
+}
+
+.button svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.button[data-size="sm"] svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}

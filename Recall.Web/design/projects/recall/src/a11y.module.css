@@ -1,0 +1,11 @@
+/* Shared visually hidden text: read by screen readers, takes no space. Components pull it in
+   with `composes: srOnly from '../a11y.module.css'`. Its containing block must sit inside any
+   scroll box it lives in, or its static position can widen the page. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

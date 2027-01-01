@@ -1,0 +1,144 @@
+/* The variables are set only while it is folded: anywhere else the bar is simply there. */
+.fold {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: flex-end; /* folded, the bar's own foot stays in view as the strip */
+  box-sizing: border-box;
+  max-height: var(--fold-height, none);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* under a phone's status bar, of the bar's own material */
+.fold::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: calc(var(--rc-z-bar) + 1);
+  height: env(safe-area-inset-top, 0px);
+  background: var(--t-bar, var(--rc-bg));
+  content: "";
+}
+
+:is([data-design="olive"] .fold, .fold[data-design="olive"])::before {
+  background: rgb(var(--rc-c-bar)) var(--pic-paper-cotton) 0 0 / 22rem auto;
+}
+
+:is([data-design="charcoal"] .fold, .fold[data-design="charcoal"])::before {
+  background: rgb(var(--rc-c-bar-night));
+}
+
+/* Olive's bar is paper over a dark cloth */
+[data-design="olive"] .fold {
+  --fold-grip-ink: var(--ol-ink);
+}
+
+/* in the strip, its finger's part reaching out of it */
+.tool {
+  position: absolute;
+  right: var(--rc-space-2);
+  bottom: calc((2rem - var(--rc-target)) / 2);
+  z-index: calc(var(--rc-z-bar) + 1);
+  display: var(--fold-grip, none);
+  color: var(--fold-grip-ink, var(--rc-ink));
+}
+
+.tool > * {
+  color: inherit;
+}
+
+.fold > :not(.grip, .tool) {
+  flex: none;
+}
+
+.fold > :not(.tool) > * {
+  opacity: var(--fold-ink, 1);
+  pointer-events: var(--fold-touch, auto);
+  transition: opacity 160ms ease-out;
+}
+
+/* the strip is thin, the finger's part reaches 28px further down (44px tall, pill stays put) */
+.grip {
+  position: absolute;
+  bottom: -1.75rem;
+  left: 50%;
+  z-index: calc(var(--rc-z-bar) + 1);
+  display: var(--fold-grip, none);
+  width: 7rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fold-grip-ink, var(--rc-ink));
+  translate: -50%;
+}
+
+.grip::before {
+  position: absolute;
+  top: -0.1rem;
+  left: 50%;
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: var(--rc-radius-sheet);
+  background: color-mix(in srgb, currentColor 38%, transparent);
+  translate: -50%;
+  transition: width 140ms ease-out;
+  content: "";
+}
+
+.grip:active::before {
+  width: 3rem;
+}
+
+.grip:focus-visible {
+  outline: none;
+}
+
+.grip:focus-visible::before {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 48rem), (max-height: 32rem) {
+  .fold[data-card-view]:not([data-open]) {
+    --fold-height: calc(2rem + env(safe-area-inset-top, 0px));
+    --fold-ink: 0;
+    --fold-touch: none;
+    --fold-grip: block;
+  }
+
+  /* Keep the toggle mounted and focusable while open without changing pixels. */
+  .fold[data-card-view][data-open] > .grip {
+    display: block;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}
+
+/* the settings stand on the card there (CardCorner): only the grip is left up here */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .fold[data-card-view]:not([data-open]) {
+    --fold-height: calc(1.25rem + env(safe-area-inset-top, 0px));
+  }
+
+  .fold[data-card-view] > .tool {
+    display: none;
+  }
+}
+
+.fold[data-preview="folded"] {
+  --fold-height: 2rem;
+  --fold-ink: 0;
+  --fold-touch: none;
+  --fold-grip: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold > :not(.tool) > *,
+  .grip::before {
+    transition: none;
+  }
+}

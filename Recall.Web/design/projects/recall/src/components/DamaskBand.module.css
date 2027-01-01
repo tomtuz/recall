@@ -1,0 +1,32 @@
+/* the woven ornament is one repeat with a clear ground: the cloth under it stays visible */
+.band {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: clamp(1rem, 3.2dvh, 3rem) var(--rc-gutter);
+  background:
+    linear-gradient(rgb(20 0 4 / 16%), transparent 1.4rem calc(100% - 1.4rem), rgb(20 0 4 / 20%)),
+    url("../assets/themes/wine-damask.webp") 50% 0 / 13.5rem auto,
+    linear-gradient(rgb(76 6 18 / 74%) 0 0),
+    url("../assets/themes/surface-wine-bookcloth.webp") 0 0 / 22rem;
+}
+
+@container siteframe (max-width: 40rem) {
+  .band {
+    background-size:
+      auto,
+      10rem auto,
+      auto,
+      22rem;
+  }
+}
+
+@container siteframe (max-width: 40rem) {
+  [data-screens] .band {
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    padding-block: 1.25rem;
+  }
+}

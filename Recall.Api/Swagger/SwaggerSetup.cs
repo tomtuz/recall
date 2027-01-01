@@ -1,34 +1,27 @@
 using Microsoft.OpenApi.Models;
+using Recall.Api.Auth;
 
 namespace Recall.Api.Swagger;
 
 public static class SwaggerSetup
 {
-    private static readonly string[] ControllerOrder =
-    [
-        "Courses",
-        "Topics",
-        "Cards",
-        "Study",
-        "Auth",
-    ];
-
-    /// <summary>OpenAPI document with examples and the two auth schemes (bearer, refresh cookie).</summary>
+    /// <summary>OpenAPI document with examples, limits per field and the ways to sign in.</summary>
     public static IServiceCollection AddRecallSwagger(this IServiceCollection services)
     {
         services.AddEndpointsApiExplorer();
         return services.AddSwaggerGen(c =>
         {
             c.SwaggerDoc("v1", new() { Title = "Recall API", Version = "v1" });
-            // Operations follow the resource hierarchy instead of alphabetical controller names.
-            c.OrderActionsBy(api =>
-                Array
-                    .IndexOf(ControllerOrder, api.ActionDescriptor.RouteValues["controller"])
-                    .ToString("D2")
-            );
-            c.RequestBodyFilter<SwaggerRequestBodyFilter>();
             c.SchemaFilter<SwaggerExampleSchemaFilter>();
+            c.OperationFilter<SwaggerRawBodyFilter>();
             c.OperationFilter<SwaggerExampleOperationFilter>();
+            // Non-nullable reference types are documented as non-nullable; limits and enums per field.
+            c.SupportNonNullableReferenceTypes();
+            c.SchemaFilter<SwaggerContractSchemaFilter>();
+            c.OperationFilter<SwaggerContractOperationFilter>();
+            c.OperationFilter<SwaggerDocsOperationFilter>();
+            c.RequestBodyFilter<SwaggerRequestBodyFilter>();
+            c.OrderActionsBy(SwaggerDocsOperationFilter.OrderOf);
             // JWT bearer scheme so Swagger UI can call protected endpoints.
             c.AddSecurityDefinition(
                 "Bearer",
@@ -41,18 +34,40 @@ public static class SwaggerSetup
                         "Access token from /api/v1/auth/login (paste without the 'Bearer ' prefix).",
                 }
             );
+            // Browser session: HttpOnly refresh cookie, valid only together with the CSRF header.
             c.AddSecurityDefinition(
-                SwaggerSecurityOperationFilter.RefreshCookie,
+                "RefreshCookie",
                 new OpenApiSecurityScheme
                 {
                     Type = SecuritySchemeType.ApiKey,
                     In = ParameterLocation.Cookie,
                     Name = "recall_refresh",
                     Description =
-                        "HttpOnly refresh-token cookie set by login/register/refresh (path /api/v1/auth).",
+                        "HttpOnly refresh token cookie (path /api/v1/auth), set by login/register/refresh.",
                 }
             );
-            // Per-operation requirements: anonymous auth endpoints, required or optional bearer elsewhere.
+            c.AddSecurityDefinition(
+                "PictureCookie",
+                new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.ApiKey,
+                    In = ParameterLocation.Cookie,
+                    Name = "recall_picture",
+                    Description =
+                        "HttpOnly image-read ticket for a live session. Does not authorize other operations.",
+                }
+            );
+            c.AddSecurityDefinition(
+                "CsrfHeader",
+                new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.ApiKey,
+                    In = ParameterLocation.Header,
+                    Name = CsrfTokenService.HeaderName,
+                    Description =
+                        "Signed double-submit token: must equal the recall_csrf cookie and match the session.",
+                }
+            );
             c.OperationFilter<SwaggerSecurityOperationFilter>();
         });
     }

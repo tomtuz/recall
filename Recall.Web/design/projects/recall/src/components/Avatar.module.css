@@ -1,0 +1,21 @@
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--rc-honey);
+  color: var(--rc-honey-ink);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-bold);
+  letter-spacing: 0.02em;
+}
+
+.avatar[data-size="lg"] {
+  width: clamp(3.5rem, 3rem + 2cqi, 4.5rem);
+  height: clamp(3.5rem, 3rem + 2cqi, 4.5rem);
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-xl);
+  font-weight: var(--rc-weight-serif);
+}

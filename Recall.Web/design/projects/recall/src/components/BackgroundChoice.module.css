@@ -1,0 +1,54 @@
+/* always there and always as tall, so choosing a picture moves nothing */
+.now {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  min-height: 3.25rem;
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  line-height: 1.35;
+}
+
+.now strong,
+.now small {
+  display: block;
+}
+
+.now strong {
+  font-weight: var(--rc-weight-medium);
+}
+
+.now small {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+.now button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 var(--rc-space-3);
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.now button:disabled {
+  border-color: var(--rc-line);
+  color: var(--rc-ink-soft);
+  cursor: default;
+}
+
+.now button:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .now button:enabled:hover {
+    background: var(--rc-hover);
+  }
+}

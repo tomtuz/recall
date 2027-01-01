@@ -18,26 +18,19 @@ public abstract class ApiControllerBase : ControllerBase
     protected bool IsAdmin => User.IsAdmin();
 
     protected static ObjectResult Error(int statusCode, string code, string message) =>
-        new(new ErrorResponse([new ErrorDetail(code, message)])) { StatusCode = statusCode };
+        ApiErrors.Create(statusCode, code, message);
 
     protected static ObjectResult ValidationError(string field, string message) =>
-        Error(StatusCodes.Status400BadRequest, "VALIDATION_ERROR", $"{field}: {message}");
+        ApiErrors.Validation(field, message);
 
     protected static ObjectResult NotFoundError(string resource, object id) =>
-        Error(StatusCodes.Status404NotFound, "NOT_FOUND", $"{resource} '{id}' was not found.");
+        ApiErrors.NotFound(resource, id);
 
-    protected static ObjectResult ConflictError(string message) =>
-        Error(StatusCodes.Status409Conflict, "CONFLICT", message);
+    protected static ObjectResult ConflictError(string message) => ApiErrors.Conflict(message);
 
-    protected static ObjectResult UnauthorizedError() =>
-        Error(StatusCodes.Status401Unauthorized, "UNAUTHORIZED", "Authentication is required.");
+    protected static ObjectResult UnauthorizedError() => ApiErrors.Unauthorized();
 
-    /// <summary>
-    /// Refusal for a caller who does not own the course: 403 when the course is public
-    /// (visible anyway), 404 when it is private, so writes never reveal that it exists.
-    /// </summary>
+    /// <summary>403 for a public course, 404 for a private one (CourseAccess.Deny).</summary>
     protected static ObjectResult Deny(Course course, string resource, object id) =>
-        course.Visibility == CourseVisibility.Public
-            ? Error(StatusCodes.Status403Forbidden, "FORBIDDEN", "You do not own this resource.")
-            : NotFoundError(resource, id);
+        CourseAccess.Deny(course, resource, id);
 }

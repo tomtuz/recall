@@ -1,0 +1,100 @@
+.block {
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-sunk);
+}
+
+/* The language and the copy button have a slim strip of their own, so they never cover a line of
+   code and the code keeps one even padding on every side. */
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-height: 1.5rem;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--rc-line);
+}
+
+/* a line longer than the block goes on below, a little further in: nothing is hidden, and a drag
+   sideways stays the card's */
+.pre {
+  margin: 0;
+  padding: var(--rc-space-2) 0.625rem;
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  letter-spacing: 0;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-indent: 2ch hanging each-line;
+  tab-size: 2;
+}
+
+/* TipTap's content element is an inline <code> around a block <div>, which left an empty
+   line above and below the code; as a block, with the pre's type, it holds only the code. */
+.pre > :global(code) {
+  display: block;
+  font: inherit;
+  white-space: inherit;
+}
+
+/* low as the strip; a finger may miss it a little */
+.head .copy {
+  position: relative;
+  width: 2rem;
+  height: 1.5rem;
+}
+
+.head .copy::after {
+  position: absolute;
+  inset: -0.25rem 0 -0.75rem -0.75rem;
+  content: "";
+}
+
+.language,
+.label {
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-mark);
+}
+
+.language {
+  field-sizing: content; /* as wide as the chosen language, not the longest one */
+  min-height: 1.75rem;
+  padding: 0 var(--rc-space-1) 0 var(--rc-space-2);
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .language:hover {
+    background: var(--rc-hover);
+    color: var(--rc-ink);
+  }
+}
+
+.language:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -1px;
+}
+
+.label {
+  padding: 0 var(--rc-space-2);
+  color: var(--rc-ink-soft);
+}
+
+@media (pointer: coarse) {
+  .language {
+    min-height: 2.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .pre {
+    padding: 0.375rem 0.4375rem;
+    font-size: calc(0.665rem * max(1, var(--rc-type-sm)));
+  }
+}

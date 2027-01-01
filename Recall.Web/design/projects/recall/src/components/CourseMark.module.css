@@ -1,0 +1,126 @@
+/* A wax-seal sized disc of the course's cloth (cloth.module.css): lit from the upper left, with
+   a gilt line just inside its edge, the emblem stamped in gold. */
+.mark {
+  --size: 3.5rem;
+
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 24%,
+    color-mix(in oklab, var(--cloth), rgb(var(--rc-c-white)) 16%),
+    var(--cloth) 46%,
+    color-mix(in oklab, var(--cloth), rgb(var(--rc-c-black)) 26%) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--rc-c-white) / 22%),
+    inset 0 -1px 1px rgb(var(--rc-c-black) / 30%),
+    0 0.1rem 0.3rem color-mix(in srgb, var(--rc-shadow-ink) 28%, transparent);
+  color: var(--cloth-gilt);
+}
+
+.mark::after {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid color-mix(in srgb, var(--cloth-gilt) 62%, transparent);
+  border-radius: 50%;
+  content: "";
+}
+
+.mark > :first-child {
+  width: 64%;
+}
+
+.person {
+  fill: currentcolor;
+}
+
+/* too small for a ring and an emblem both */
+.mark[data-size="xs"]::after,
+.mark[data-size="sm"]::after {
+  display: none;
+}
+
+.mark:is([data-size="xs"], [data-size="sm"]) > :first-child {
+  width: 72%;
+}
+
+.mark[data-size="xs"] {
+  --size: 2rem;
+}
+.mark[data-size="sm"] {
+  --size: 2.5rem;
+}
+.mark[data-size="lg"] {
+  --size: clamp(4rem, 3rem + 4cqi, 5.5rem);
+}
+.mark[data-size="hero"] {
+  --size: clamp(5.5rem, 4rem + 6cqi, 8rem);
+}
+
+.button {
+  position: relative;
+  z-index: 1; /* above a tile's covering link */
+  display: inline-grid;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--rc-control-line);
+  border-radius: 50%;
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-shadow-md);
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity var(--rc-fast) var(--rc-ease),
+    scale var(--rc-fast) var(--rc-ease);
+}
+
+.button:focus-visible .badge {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: hover) {
+  .button:hover .badge {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* touch screens have no hover: the badge is always there */
+@media (hover: none) {
+  .badge {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    transition: none;
+  }
+}

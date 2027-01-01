@@ -1,0 +1,27 @@
+/* The reveal run backwards (its times: SiteTheme): the words fade first, then the question goes back. */
+.folding.folding [data-prompt] {
+  transition: translate var(--lift, 175ms) cubic-bezier(0.5, 0, 0.2, 1)
+    max(0ms, var(--answer-wait, 75ms) + var(--fade, 125ms) - var(--lift, 175ms));
+}
+
+/* the button inside the card comes up once the words are gone */
+.folding [data-invite] {
+  animation: arrive 120ms linear var(--fade, 125ms) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.leaving {
+  position: absolute;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* no second entrance */
+.leaving.leaving {
+  animation: none;
+}

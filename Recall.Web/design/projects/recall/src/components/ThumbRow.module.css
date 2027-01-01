@@ -1,0 +1,33 @@
+/* doubled: it wins over the look the tools have in the page */
+.row.row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-2) var(--rc-gutter);
+}
+
+.row > * {
+  flex: none;
+}
+
+.row.row > search {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.row > [data-block] {
+  flex: 1;
+}
+
+/* a field's name is still read out; its value says it well enough on one line */
+.row label {
+  position: relative;
+}
+
+.row label > span:first-child:not(:only-child) {
+  position: absolute;
+  clip-path: inset(50%);
+}

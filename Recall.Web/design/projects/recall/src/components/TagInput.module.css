@@ -1,0 +1,148 @@
+.field {
+  display: grid;
+  gap: var(--rc-space-2);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+.optional {
+  color: var(--rc-ink-soft);
+  font-weight: 400;
+}
+
+.box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-1);
+  min-height: var(--rc-target);
+  padding: var(--rc-space-1) var(--rc-space-2);
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-surface);
+  cursor: text;
+}
+
+.box:focus-within {
+  border-color: var(--rc-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc-focus) 35%, transparent);
+}
+
+.box[data-invalid="true"] {
+  border: 2px solid var(--rc-danger-ink);
+}
+
+.list {
+  display: contents;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  gap: 2px;
+  min-height: 1.9rem;
+  padding-left: var(--rc-space-2);
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-leaf);
+  color: var(--rc-leaf-ink);
+  font-size: var(--rc-text-sm);
+}
+
+.remove {
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .remove:hover {
+    background: var(--rc-leaf-hover);
+  }
+}
+
+.remove:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -3px;
+}
+
+/* width 100%: the field's own default width (about 20 characters) never widens a narrow
+   form; flex-basis sets its real size */
+.input {
+  text-overflow: ellipsis;
+  flex: 1 0 8rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 2rem;
+  border: 0;
+  background: transparent;
+  color: var(--rc-ink);
+  font-size: var(--rc-text-field);
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--rc-ink-soft);
+}
+
+/* touch: the × is a small control (a 36px face, an invisible 44px hit area). Every line is a
+   44px band (the chip's margins hold its ×'s hit area, the text field fills its own), 8px from
+   the next item */
+@media (pointer: coarse) {
+  .box {
+    gap: var(--rc-space-2);
+    padding-block: 0;
+  }
+
+  .tag {
+    min-height: 2.25rem;
+    margin-block: 0.25rem;
+  }
+
+  .remove {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .remove::before {
+    position: absolute;
+    inset: -0.25rem;
+    content: "";
+  }
+
+  .input {
+    min-height: 2.5rem;
+  }
+}
+
+.hint,
+.error {
+  font-size: var(--rc-text-xs);
+}
+
+.hint {
+  color: var(--rc-ink-soft);
+}
+
+.error {
+  color: var(--rc-danger-ink);
+  font-weight: var(--rc-weight-medium);
+}

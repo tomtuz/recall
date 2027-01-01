@@ -1,0 +1,83 @@
+.editor {
+  display: grid;
+  gap: var(--rc-space-2);
+}
+
+.editor[data-paper="olive"] {
+  padding: var(--rc-space-4);
+  background: rgb(var(--rc-c-card-face)) var(--pic-paper-cotton) center / 22rem;
+  color-scheme: light;
+  color: var(--rc-ink);
+  border: 3px double rgb(var(--rc-c-double-line));
+  border-radius: var(--rc-radius-stack);
+}
+
+/* Use the space above a phone keyboard for editing, including in resize-visual WebViews. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .cardDialog:modal {
+    inset: var(--keyboard-top, 0px) 0 auto;
+    width: 100%;
+    height: var(--keyboard-height, 100dvh);
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .cardDialog header,
+  .cardDialog footer {
+    padding: 0.25rem 0.75rem;
+    align-items: center;
+  }
+
+  .cardDialog header {
+    padding-top: max(0.25rem, env(safe-area-inset-top, 0px));
+    box-shadow: inset 0 env(safe-area-inset-top, 0px) var(--phone-edge);
+  }
+
+  .cardDialog header h2 {
+    font-size: var(--rc-text-lg);
+  }
+
+  .cardDialog footer {
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    box-shadow: inset 0 calc(-1 * env(safe-area-inset-bottom, 0px)) var(--phone-edge);
+  }
+
+  .cardDialog
+    [data-state]:is([data-state="dirty"], [data-state="clean"], [data-state="new"])
+    [role="status"] {
+    flex: 1 1 0;
+    min-width: 3.75rem;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+  }
+
+  .cardDialog [contenteditable="true"] {
+    min-height: 7rem;
+  }
+}
+
+.count {
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  text-align: right;
+}
+
+.confirm {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--rc-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.confirmText {
+  margin-right: auto;
+  font-weight: var(--rc-weight-medium);
+}

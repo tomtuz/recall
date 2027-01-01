@@ -1,0 +1,162 @@
+/* As tall for every group, so the tabs stay where the finger is; the page behind it is hardly
+   dimmed: a choice is seen there at once. */
+.window.window {
+  --dialog-width: 30rem;
+  --rc-scrim: rgb(var(--rc-c-black) / 22%);
+
+  height: min(42rem, 100dvh - 6.5rem);
+}
+
+/* the title keeps its own height; a short group leaves its room at the foot */
+.window.window > [data-sheet] {
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+/* what goes on fades out at the foot, as in the page's own lists (ScrollArea). At the end it lies
+   over the empty room under the last row. */
+.window.window > [data-sheet]::after {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  height: var(--rc-space-5);
+  margin-top: calc(-1 * var(--rc-space-5));
+  background: linear-gradient(transparent, var(--rc-surface));
+  pointer-events: none;
+  content: "";
+}
+
+.window.window:modal {
+  margin: 4.75rem 1.25rem auto auto;
+  /* Keep Settings on one stable compositor layer across open rise and mobile sheet drag so
+     Chromium does not demote/re-rasterize all thumbnails and text with a flash at 120 ms. */
+  transform: translate3d(0, 0, 0);
+}
+
+.tabs {
+  position: sticky;
+  top: calc(var(--dialog-head, 0px) - 1px);
+  z-index: 2;
+  margin: calc(-1 * var(--rc-space-2)) -4px 0; /* wide enough to cover the pictures' frames */
+  padding: 0 4px var(--rc-space-3);
+  background: var(--rc-surface);
+}
+
+.tabs [role="alert"] {
+  margin-top: var(--rc-space-2);
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-sm);
+}
+
+/* as tall as the row it takes the place of: its buttons, 3px and a line around them */
+.back {
+  min-height: calc(3.25rem + 8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+/* its arrow begins where the pictures do, not its empty button */
+.back > button {
+  margin-inline-start: -0.8rem;
+}
+
+/* the symbol over its word, all as wide: five fit the narrowest phone and none pushes another */
+.track.track {
+  display: flex;
+  width: 100%;
+  gap: 2px;
+  border-radius: var(--rc-radius-md);
+}
+
+.track.track button {
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0;
+  border-radius: var(--rc-radius-plate);
+  font-size: var(--rc-text-xs);
+  line-height: 1.2;
+}
+
+/* the cog itself ends where the pictures do */
+.manage.manage {
+  flex: none;
+  margin-block: calc(-1 * var(--rc-space-1));
+  margin-inline-end: calc(-1 * var(--rc-space-3));
+}
+
+.group {
+  display: grid;
+  gap: var(--rc-space-5);
+  padding-top: var(--rc-space-1);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--rc-space-3);
+}
+
+.scheme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+  font-size: var(--rc-text-sm);
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  gap: var(--rc-space-1);
+  font-size: var(--rc-text-sm);
+}
+
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-2);
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink);
+  font: inherit;
+  font-size: var(--rc-text-md);
+}
+
+.field select option {
+  color: initial;
+}
+
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .window.window {
+    height: 68dvh;
+  }
+
+  .window.window:modal {
+    margin: auto auto calc(var(--rc-space-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* pulled up by its title row */
+  .window.window[data-tall] {
+    height: calc(
+      100dvh -
+      2 *
+      var(--rc-space-2) -
+      env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px)
+    );
+    max-height: none;
+  }
+
+  .window.window[data-tall]:modal {
+    margin-bottom: calc(var(--rc-space-2) + env(safe-area-inset-bottom, 0px));
+  }
+}

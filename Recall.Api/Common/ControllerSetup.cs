@@ -1,58 +1,65 @@
+using System.Text;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Formatters;
-using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Recall.Api.Courses;
 
 namespace Recall.Api.Common;
 
 public static class ControllerSetup
 {
-    /// <summary>MVC controllers, tuned so every bad request still gets the error envelope.</summary>
+    /// <summary>MVC controllers, tuned so every bad request still gets the error
+    /// envelope.</summary>
     public static IServiceCollection AddRecallControllers(this IServiceCollection services)
     {
+        // Request bodies follow the OpenAPI schemas exactly: unknown properties and
+        // numbers sent as strings are rejected (400), so `additionalProperties: false` holds.
+        services.ConfigureHttpJsonOptions(options =>
+        {
+            var json = options.SerializerOptions;
+            json.Converters.Add(new InputLimits.TextReader());
+            json.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+            json.NumberHandling = JsonNumberHandling.Strict;
+            // One exception: older clients still send a course code. It is read and dropped.
+            json.TypeInfoResolver = (
+                json.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver()
+            ).WithAddedModifier(CourseCodes.IgnoreInRequests);
+        });
         services
             .AddControllers(options =>
             {
-                // JSON is application/json or a +json type (RFC 8259); text/json gets 415.
-                options
-                    .InputFormatters.OfType<SystemTextJsonInputFormatter>()
-                    .Single()
-                    .SupportedMediaTypes.Remove("text/json");
+                options.Conventions.Add(new JsonBodyRoutes());
+                options.InputFormatters.Clear();
+                options.InputFormatters.Add(new StrictJsonBody());
+                // JSON is always sent as UTF-8, whatever Accept-Charset asks for.
+                foreach (var output in options.OutputFormatters.OfType<TextOutputFormatter>())
+                    output.SupportedEncodings.Remove(Encoding.Unicode);
+                options.ModelBinderProviders.Insert(0, new StrictValueBinder.Provider());
                 // Request records are checked by Validation, with one message per field.
                 options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
-                options.ModelMetadataDetailsProviders.Add(new KeepEmptyQueryStrings());
-                options.Filters.Add(new StrictBindingFilter());
             })
             // Explicit, so hosts with another entry assembly (test runner) still find the controllers.
             .AddApplicationPart(typeof(ControllerSetup).Assembly)
             .ConfigureApiBehaviorOptions(options =>
             {
-                // Unbindable input (malformed JSON, "?page=abc") answers like any other 400.
-                // The message names the bad parameter ("page") or "body", never the parser internals.
                 options.InvalidModelStateResponseFactory = context =>
-                {
-                    var fields = context
-                        .ModelState.Where(e => e.Value?.Errors.Count > 0)
-                        .Select(e => e.Key.StartsWith('$') || e.Key is "" or "req" ? "body" : e.Key)
-                        .Distinct()
-                        .ToList();
-                    var message =
-                        fields.Count == 0
-                            ? "The request is invalid."
-                            : $"Invalid value for: {string.Join(", ", fields)}.";
-                    return new BadRequestObjectResult(
-                        new ErrorResponse([new ErrorDetail("BAD_REQUEST", message)])
-                    );
-                };
-                // Bodiless 4xx (415, 404) are filled in by UseBodilessErrorEnvelope.
+                    context
+                        .ModelState.Values.SelectMany(value => value.Errors)
+                        .Select(error => error.Exception)
+                        .OfType<BadHttpRequestException>()
+                        .FirstOrDefault()
+                        is { } refused
+                        ? new StatusCodeResult(refused.StatusCode)
+                        : ApiErrors.Create(400, "BAD_REQUEST", "The request is invalid.");
+                // A 4xx without a body is filled in by the status-code pages.
                 options.SuppressMapClientErrors = true;
             });
         return services;
     }
 
-    /// <summary>"?visibility=" stays "" (a validation error) instead of MVC's default null.</summary>
-    private sealed class KeepEmptyQueryStrings : IDisplayMetadataProvider
-    {
-        public void CreateDisplayMetadata(DisplayMetadataProviderContext context) =>
-            context.DisplayMetadata.ConvertEmptyStringToNull = false;
-    }
+    /// <summary>Through a group, so that every route pattern starts with a slash like the
+    /// others.</summary>
+    public static void MapRecallControllers(this WebApplication app) =>
+        app.MapGroup("/").MapControllers();
 }

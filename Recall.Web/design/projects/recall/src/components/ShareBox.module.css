@@ -1,0 +1,66 @@
+.share {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  min-height: calc(2rem + var(--rc-target-sm)); /* one line of words: what follows stays in place */
+}
+
+.share label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--rc-space-2);
+  min-height: 1.5rem;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.share input {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-tag);
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.share input:checked {
+  border-color: var(--rc-strong);
+  background: var(--rc-strong);
+}
+
+/* the tick */
+.share input:checked::after {
+  place-self: center;
+  width: 0.35rem;
+  height: 0.65rem;
+  margin-top: -0.15rem;
+  border: solid var(--rc-on-strong);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+
+.share input:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+/* the link stands close under the words of the box, in their quiet ink and from their left edge. Its
+   fingertip of room reaches down, over the space kept free under it */
+.share > button[data-size="sm"] {
+  --btn-ink: var(--rc-ink-soft);
+
+  min-height: 1.5rem;
+  margin-bottom: calc(var(--rc-target-sm) - 1.5rem);
+  margin-left: calc(1.25rem + var(--rc-space-2) - var(--rc-space-3) - 1px);
+}
+
+.share > button[data-size="sm"]::before {
+  inset: -1px 0 calc(1.5rem - var(--rc-target) - 1px);
+}

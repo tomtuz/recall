@@ -1,0 +1,99 @@
+/* one place for both, as high as the ratings: nothing moves when the answer comes */
+.foot {
+  --foot-high: 3rem;
+
+  justify-self: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-height: var(--foot-high);
+}
+
+.rate,
+.ask {
+  display: grid;
+  grid-area: 1 / 1;
+}
+
+/* one rounded row, parted by thin lines (ThemeRatings has the same) */
+.ask {
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  margin-inline: auto;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--foot-round, 0.9rem);
+  background: var(--rc-surface);
+  overflow: hidden;
+}
+
+.ask > * {
+  min-height: 100%;
+  padding-inline: var(--rc-space-3);
+  border-width: 0;
+  border-radius: 0;
+}
+
+.ask > * + * {
+  border-left: 1px solid var(--rc-line);
+}
+
+.ask > .end {
+  color: var(--rc-ink-soft);
+}
+
+/* inside the row, which cuts what stands out of it */
+.ask > :focus-visible {
+  outline-offset: -4px;
+}
+
+.ask > [data-variant="strong"]:focus-visible {
+  outline-color: currentColor;
+}
+
+.rate > * {
+  justify-self: center;
+}
+
+.foot[data-revealed] .ask {
+  visibility: hidden;
+}
+.foot[data-preview]:where(:not([data-revealed])) .rate {
+  visibility: hidden;
+}
+.foot[data-preview] .rate > :has([data-rating]) {
+  width: 100%;
+}
+
+/* the ratings take the place of the buttons at once: a fade left the bar empty in between */
+@media (width <= 40rem) or (height <= 30rem) {
+  .foot .rate fieldset {
+    transition: none;
+  }
+}
+
+/* a second tap of an eager thumb must not rate the card it has just turned */
+.foot[data-revealed] .rate {
+  animation: wait 320ms;
+}
+
+@keyframes wait {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+/* Only use the in-card reveal when there is room for it. */
+@media (width > 40rem) and (height > 30rem) {
+  .foot:not([data-preview]),
+  .foot:not([data-preview]) .rate {
+    display: contents;
+  }
+
+  .foot:not([data-preview]) .ask {
+    display: none;
+  }
+}

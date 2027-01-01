@@ -1,0 +1,28 @@
+.modes[data-variant] [role="tablist"] [role="tab"] {
+  flex: 1;
+  justify-content: center;
+  min-height: var(--rc-target);
+}
+
+.form {
+  display: grid;
+  gap: var(--rc-space-3);
+}
+
+.code {
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-lg);
+  letter-spacing: 0.3em;
+}
+
+.error {
+  padding: var(--rc-space-3);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-danger);
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-sm);
+}
+
+.kept {
+  justify-self: center;
+}

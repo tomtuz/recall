@@ -1,10 +1,12 @@
 using System.Text.Json;
 using Microsoft.OpenApi.Any;
 using Microsoft.OpenApi.Models;
+using Recall.Api.Account;
 using Recall.Api.Auth;
 using Recall.Api.Cards;
 using Recall.Api.Common;
 using Recall.Api.Courses;
+using Recall.Api.Recovery;
 using Recall.Api.Study;
 using Recall.Api.Topics;
 using Swashbuckle.AspNetCore.SwaggerGen;
@@ -20,14 +22,20 @@ public static class SwaggerExamples
     {
         object? value = type switch
         {
+            _ when type == typeof(AccessSearch) => new { search = "Robin" },
+            _ when type == typeof(PasswordLinkCheckRequest) => new { token = new string('0', 64) },
+            _ when type == typeof(PasswordResetRequest) => new
+            {
+                token = new string('0', 64),
+                newPassword = "Example password only",
+                confirmPassword = "Example password only",
+            },
             _ when type == typeof(CourseCreateRequest) => new CourseCreateRequest(
-                "WEB101",
                 "Web application design",
                 "REST APIs and browser clients",
                 "Public"
             ),
             _ when type == typeof(CourseUpdateRequest) => new CourseUpdateRequest(
-                "WEB101",
                 "Web application design",
                 "Updated course description",
                 "Private"
@@ -54,7 +62,9 @@ public static class SwaggerExamples
                 "201",
                 "A successful POST",
                 2,
-                "http,rest"
+                "http,rest",
+                TopicId: 2,
+                FromTopicId: 1
             ),
             _ when type == typeof(CardImportItem) => ImportItem(),
             _ when type == typeof(CardImportRequest) => new CardImportRequest([ImportItem()]),
@@ -71,9 +81,14 @@ public static class SwaggerExamples
             _ when type == typeof(RefreshRequest) => new RefreshRequest(
                 "REPLACE_WITH_REFRESH_TOKEN_FROM_LOGIN"
             ),
+            _ when type == typeof(TotpCodeRequest) => new TotpCodeRequest("123456"),
+            _ when type == typeof(ProfileUpdateRequest) => new ProfileUpdateRequest(
+                "Example Learner"
+            ),
+            _ when type == typeof(DiagnosticsChoiceDto) => new DiagnosticsChoiceDto(true),
             _ when type == typeof(CourseDto) => new CourseDto(
                 1,
-                "WEB101",
+                "K7M2QX9P",
                 "Web application design",
                 "REST APIs and browser clients",
                 "Public",
@@ -81,6 +96,9 @@ public static class SwaggerExamples
                 "Example Learner",
                 new DateTime(2026, 9, 22, 12, 0, 0, DateTimeKind.Utc),
                 new DateTime(2026, 9, 22, 12, 0, 0, DateTimeKind.Utc),
+                null,
+                "globe",
+                false,
                 CourseMappings.CourseLinks(1)
             ),
             _ when type == typeof(ErrorResponse) => new ErrorResponse([
@@ -136,6 +154,8 @@ public sealed class SwaggerExampleOperationFilter : IOperationFilter
                         ? "Replace with the token returned by login; omit the body to use the HttpOnly cookie."
                     : bodyType == typeof(LoginRequest) || bodyType == typeof(RegisterRequest)
                         ? "Fictional account; register it first or substitute your own credentials."
+                    : bodyType == typeof(TotpCodeRequest)
+                        ? "The current 6-digit code from the authenticator app."
                     : "A populated request"
             );
 
@@ -144,6 +164,7 @@ public sealed class SwaggerExampleOperationFilter : IOperationFilter
             if (
                 response.StatusCode == 201
                 && response.Type == typeof(CourseDto)
+                && bodyType == typeof(CourseCreateRequest)
                 && operation.Responses.TryGetValue("201", out var created)
             )
                 Add(

@@ -1,0 +1,181 @@
+.side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: start;
+  gap: var(--rc-space-5);
+  min-width: 0;
+}
+
+.cover {
+  --mini-w: 7rem;
+
+  position: relative;
+  justify-self: start;
+  transition: translate var(--rc-slow) var(--rc-ease);
+}
+
+/* lies over the whole book; book and pencil move as one */
+.change {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.change:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 3px;
+}
+
+.pencil {
+  position: absolute;
+  right: -0.6rem;
+  bottom: -0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid var(--rc-line);
+  border-radius: 50%;
+  background: var(--rc-surface);
+  box-shadow: 0 0.2rem 0.5rem -0.1rem rgb(var(--rc-c-black) / 40%);
+  color: var(--rc-ink);
+  transition:
+    background-color var(--rc-slow) var(--rc-ease),
+    color var(--rc-slow) var(--rc-ease);
+}
+
+@media (hover: hover) {
+  .cover:has(.change:hover) {
+    translate: 0 -0.25rem;
+  }
+
+  .change:hover .pencil {
+    background: var(--rc-ink);
+    color: var(--rc-surface);
+  }
+}
+
+.cover:has(.change:active) {
+  translate: 0 0;
+}
+
+.facts {
+  display: grid;
+  align-content: start;
+  margin: 0;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  padding: var(--rc-space-2) 0;
+  border-bottom: 1px solid var(--rc-line);
+  font-size: var(--rc-text-sm);
+}
+
+.facts dt {
+  color: var(--rc-ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+  color: var(--rc-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* a number that changes slips in */
+.facts dd {
+  animation: slip 120ms var(--rc-ease);
+}
+
+@keyframes slip {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .facts dd {
+    animation: none;
+  }
+}
+
+.facts [data-now] :is(dt, dd) {
+  color: light-dark(rgb(var(--rc-c-rust)), rgb(var(--rc-c-amber)));
+  font-weight: var(--rc-weight-medium);
+}
+
+.actions {
+  display: flex;
+  gap: var(--rc-space-2);
+}
+
+.main {
+  flex: 1;
+}
+
+/* a phone: the counts on one line, the button under them */
+@container siteframe (max-width: 48rem) {
+  .side {
+    grid-template-rows: none;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--rc-space-3) var(--rc-space-4);
+  }
+
+  .cover {
+    --mini-w: 3.25rem;
+  }
+
+  .pencil {
+    right: -0.5rem;
+    bottom: -0.5rem;
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--rc-space-4);
+  }
+
+  .facts > div {
+    gap: var(--rc-space-1);
+    padding: 0;
+    border: 0;
+  }
+
+  .side > p,
+  .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* a phone lying down: a small book, two counts on a line, so the buttons keep their room */
+@media (max-height: 30rem) and (min-width: 48.01rem) {
+  .side {
+    align-content: start;
+    grid-template-rows: none;
+    gap: var(--rc-space-3);
+  }
+
+  .cover {
+    --mini-w: 3.25rem;
+  }
+
+  .facts {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--rc-space-3);
+  }
+
+  .facts > div {
+    padding: var(--rc-space-1) 0;
+  }
+}

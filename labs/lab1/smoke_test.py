@@ -1,19 +1,23 @@
 """
 Full smoke test for the Recall API (Lab 1 + Lab 2 flows).
 Covers: guest reads, auth (register/login/refresh rotation/reuse detection),
-CRUD for all 3 objects as owner, 403 foreign-resource, admin override,
+CRUD for all 3 objects as owner, 403/404 foreign-resource, admin override,
 review feature (SM-2-lite), bulk import, and all negative codes.
-Run: python labs/lab1/smoke_test.py
+Run: python labs/lab1/smoke_test.py  (API: $RECALL_API_URL, default http://localhost:25080)
 """
 
 import json
+import re
 import sys
 import time
 import urllib.error
 import urllib.request
 from typing import Any
 
-BASE = "http://localhost:15080/api/v1"
+from address import API_URL, WEB_ORIGIN
+
+BASE = API_URL + "/api/v1"
+CODE = r"[A-HJKMNP-Z2-9]{8}"  # random, without 0/O and 1/I/L
 
 
 def call(method, path, body=None, token=None) -> tuple[int, Any]:
@@ -72,7 +76,15 @@ def main():
     check("401 unauthenticated create", s == 401, f"s={s}")
 
     s, b = call("GET", "/courses/1/overview")
-    check("composite overview (guest, public)", s == 200 and "stateBreakdown" in b, f"s={s}")
+    check("composite overview (guest, public)", s == 200 and b["cardCount"] > 0, f"s={s}")
+    check(
+        "overview hides the owner's progress from a guest",
+        s == 200
+        and b["dueCount"] is None
+        and b["stateBreakdown"] is None
+        and all(t["dueCount"] is None for t in b["topics"]),
+        f"s={s}",
+    )
 
     s, b = call("GET", "/courses/1/topics/1/cards")
     check("hierarchical 3-object endpoint", s == 200 and len(b["data"]) >= 3, f"s={s}")
@@ -147,16 +159,35 @@ def main():
     s, b = call(
         "POST",
         "/courses",
-        {
-            "code": "SMOKE-1",
-            "title": "Smoke Course",
-            "description": "temp",
-            "visibility": "Private",
-        },
+        {"title": "Smoke Course", "description": "temp", "visibility": "Private"},
         token=author_token,
     )
     check("create course 201", s == 201, f"s={s}")
     course_id = b["id"] if s == 201 else 0
+
+    s, b = call("POST", "/courses", {"title": "Žinių bazės 101: įvadas"}, token=author_token)
+    check(
+        "create course with only a title 201, code made by the server, private",
+        s == 201
+        and re.fullmatch(CODE, b["code"])
+        and b["visibility"] == "Private"
+        and b["description"] == "",
+        f"s={s} b={b}",
+    )
+    if s == 201:
+        s, _ = call("DELETE", f"/courses/{b['id']}", token=author_token)
+        check("delete title-only course 204", s == 204, f"s={s}")
+    s, b = call("POST", "/courses", {"code": "MINE", "title": "Own code"}, token=author_token)
+    check(
+        "a code sent on create is ignored",
+        s == 201 and re.fullmatch(CODE, b["code"]),
+        f"s={s} b={b}",
+    )
+    own_id, own_code = (b["id"], b["code"]) if s == 201 else (0, "")
+    s, b = call("PATCH", f"/courses/{own_id}", {"code": "MINE"}, token=author_token)
+    check("a code sent on update is ignored", s == 200 and b["code"] == own_code, f"s={s} b={b}")
+    s, _ = call("DELETE", f"/courses/{own_id}", token=author_token)
+    check("delete the own-code course 204", s == 204, f"s={s}")
 
     s, b = call("GET", f"/courses/{course_id}", token=author_token)
     check("read own private course 200", s == 200, f"s={s}")
@@ -311,7 +342,7 @@ def main():
     s, b = call("GET", "/me/dashboard", token=author_token)
     check("dashboard 200 + dueToday", s == 200 and "dueToday" in b, f"s={s}")
 
-    # ---------- Migration-focused value checks (re-review item B) ----------
+    # ---------- Migration-focused value checks ----------
     # Verify computed VALUES of the grouped/ordered/nullable queries the EF10
     # migration could have silently changed — not just response shape.
     # Fixture: a private course + topic with 3 known-state cards.
@@ -397,7 +428,7 @@ def main():
         f"dueToday={b.get('dueToday')} fixtureInQueue={len(fixture_due_ids)}",
     )
 
-    # ---------- Session/patch regressions (Astra medium round) ----------
+    # ---------- Session/patch regressions ----------
     # 1) Optional-field PATCH with "" must clear, not 400 (CheckOptionalText fix)
     s, b = call(
         "POST",
@@ -462,21 +493,21 @@ def main():
         method="POST",
     )
     req.add_header("Content-Type", "application/json")
-    req.add_header("Origin", "http://localhost:15173")
+    req.add_header("Origin", WEB_ORIGIN)
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:
             ostatus, _obody = resp.status, json.loads(resp.read().decode())
     except urllib.error.HTTPError as e:
         ostatus, _obody = e.code, json.loads(e.read().decode())
-    # The VPS path is same-origin. Its hostname is intentionally not part of
-    # Cors:AllowedOrigins, so matching Origin + Host must pass independently.
+    # Behind a reverse proxy the page has the API's own address, which is not part
+    # of Cors:AllowedOrigins: a matching Origin + Host must pass by itself.
     same_req = urllib.request.Request(
         f"{BASE}/auth/login",
         data=json.dumps({"email": "author@recall.local", "password": "Author123!"}).encode(),
         method="POST",
     )
     same_req.add_header("Content-Type", "application/json")
-    same_req.add_header("Origin", "http://localhost:15080")
+    same_req.add_header("Origin", API_URL)
     try:
         with urllib.request.urlopen(same_req, timeout=15) as resp:
             same_status = resp.status
@@ -503,6 +534,137 @@ def main():
         call("DELETE", f"/cards/{rcard}", token=author_token)
     call("DELETE", f"/topics/{rtopic}", token=author_token)
     call("DELETE", f"/courses/{rcourse}", token=author_token)
+
+    # ---------- Review progress is the owner's; "Add to my courses" copies ----------
+    s, b = call("GET", "/topics/1/cards")
+    check(
+        "guest card list carries no review state",
+        s == 200
+        and all(c["state"] is None and c["dueAt"] is None and c["ease"] is None for c in b["data"]),
+        f"s={s}",
+    )
+    for query in ("state=New", "due=true"):
+        s, _ = call("GET", f"/topics/1/cards?{query}")
+        check(f"guest {query} filter -> 400", s == 400, f"s={s}")
+    s, b = call("GET", "/topics/1/cards", token=author_token)
+    check(
+        "owner card list carries review state",
+        s == 200 and all(c["state"] for c in b["data"]),
+        f"s={s}",
+    )
+    s, b = call("GET", "/cards/1", token=learner_token)
+    check(
+        "other user's card detail: no review state",
+        s == 200 and b["state"] is None and b["reps"] is None,
+        f"s={s}",
+    )
+    s, b = call("GET", "/cards/1", token=admin_token)
+    check("admin card detail: no review state", s == 200 and b["state"] is None, f"s={s}")
+    s, _ = call("POST", "/cards/1/review", {"rating": "good"}, token=admin_token)
+    check("admin cannot review another user's card -> 403", s == 403, f"s={s}")
+
+    # A fresh account: the earlier smoke session was revoked by the reuse-detection check.
+    s, b = call(
+        "POST",
+        "/auth/register",
+        {
+            "email": f"copier-{run_id}@recall.local",
+            "password": "Smoke12345!",
+            "displayName": "Smoke Copier",
+        },
+    )
+    copier_token = b["accessToken"] if s == 201 else ""
+    s, _ = call("POST", "/courses/1/copy")
+    check("guest copy -> 401", s == 401, f"s={s}")
+    s, _ = call("POST", "/courses/1/copy", token=author_token)
+    check("copy own course -> 409", s == 409, f"s={s}")
+    s, _ = call("POST", "/courses/6/copy", token=copier_token)
+    check("copy someone's private course -> 404", s == 404, f"s={s}")
+    _, source = call("GET", "/courses/1/overview")
+    s, copy = call("POST", "/courses/1/copy", token=copier_token)
+    check(
+        "copy public course -> 201 private copy",
+        s == 201
+        and copy["visibility"] == "Private"
+        and copy["copiedFromId"] == 1
+        and copy["ownerName"] == "Smoke Copier",
+        f"s={s}",
+    )
+    copy_id = copy["id"] if s == 201 else None
+    if copy_id:
+        s, b = call("GET", f"/courses/{copy_id}/overview", token=copier_token)
+        check(
+            "copy keeps topics and cards, all new",
+            s == 200
+            and b["topicCount"] == source["topicCount"]
+            and b["cardCount"] == source["cardCount"]
+            and b["stateBreakdown"] == {"New": source["cardCount"]}
+            and b["dueCount"] == 0,
+            f"s={s}",
+        )
+        s, _ = call("POST", "/courses/1/copy", token=copier_token)
+        check("second copy -> 409", s == 409, f"s={s}")
+        s, b = call("GET", f"/courses/{copy_id}", token=learner_token)
+        check("the copy is private to its owner", s == 404, f"s={s}")
+        # Delete child-first so the smoke run leaves no data behind.
+        _, topics = call("GET", f"/courses/{copy_id}/topics?pageSize=100", token=copier_token)
+        for topic in topics["data"]:
+            _, cards = call("GET", f"/topics/{topic['id']}/cards?pageSize=100", token=copier_token)
+            for c in cards["data"]:
+                call("DELETE", f"/cards/{c['id']}", token=copier_token)
+            call("DELETE", f"/topics/{topic['id']}", token=copier_token)
+        s, _ = call("DELETE", f"/courses/{copy_id}", token=copier_token)
+        check("copy deleted child-first -> 204", s == 204, f"s={s}")
+
+    # ---------- My courses vs others, per-course review, profile ----------
+    s, b = call("GET", "/courses?scope=mine&pageSize=100", token=author_token)
+    check(
+        "scope=mine lists only own courses",
+        s == 200 and b["data"] and all(c["ownerName"] == "Jonas Author" for c in b["data"]),
+        f"s={s}",
+    )
+    s, b2 = call("GET", "/courses?scope=others&pageSize=100", token=author_token)
+    check(
+        "scope=others excludes own courses",
+        s == 200 and all(c["ownerName"] != "Jonas Author" for c in b2["data"]),
+        f"s={s}",
+    )
+    s, b = call("GET", "/courses?scope=mine")
+    check("guest scope=mine is empty", s == 200 and b["meta"]["totalItems"] == 0, f"s={s}")
+    s, _ = call("GET", "/courses?scope=everyone")
+    check("unknown scope -> 400", s == 400, f"s={s}")
+    s, b = call("GET", "/me/dashboard", token=author_token)
+    check(
+        "dashboard lists own courses",
+        s == 200
+        and len(b["courses"]) == b["courseCount"]
+        and all("dueCount" in c and "newCount" in c for c in b["courses"]),
+        f"s={s}",
+    )
+    s, b = call("GET", "/review/queue?courseId=1&limit=100", token=author_token)
+    check(
+        "queue for one course",
+        s == 200 and all(item["card"]["topicId"] in (1, 2) for item in b["data"]),
+        f"s={s}",
+    )
+    s, _ = call("GET", "/review/queue?courseId=3", token=author_token)
+    check("queue for someone else's public course -> 403", s == 403, f"s={s}")
+    s, _ = call("GET", "/review/queue?courseId=6", token=author_token)
+    check("queue for someone else's private course -> 404", s == 404, f"s={s}")
+    s, b = call("GET", "/me", token=learner_token)
+    check(
+        "profile 200",
+        s == 200 and b["email"] == "learner@recall.local" and b["courseCount"] >= 1,
+        f"s={s}",
+    )
+    s, b = call("PATCH", "/me", {"displayName": "Copier Renamed"}, token=copier_token)
+    check("profile rename 200", s == 200 and b["displayName"] == "Copier Renamed", f"s={s}")
+    s, _ = call("PATCH", "/me", {"displayName": " "}, token=copier_token)
+    check("profile blank name -> 400", s == 400, f"s={s}")
+    s, _ = call("PATCH", "/me", {"role": "Administrator"}, token=copier_token)
+    check("profile cannot change role -> 400", s == 400, f"s={s}")
+    s, _ = call("GET", "/me")
+    check("profile without auth -> 401", s == 401, f"s={s}")
 
     # ---------- Cleanup + delete chain ----------
     # Clean the query fixture first (cards -> topic -> course)

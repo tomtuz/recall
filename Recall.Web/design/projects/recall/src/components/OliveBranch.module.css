@@ -1,0 +1,31 @@
+/* no specificity: the place that uses it sets its position and width */
+:where(.branch) {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  width: 24rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+.branch img {
+  width: 100%;
+  height: auto;
+  /* light from the upper left: the shadow falls on whatever the branch crosses */
+  filter: drop-shadow(
+    -0.2rem 0.7rem 0.5rem color-mix(in srgb, var(--rc-shadow-ink) 28%, transparent)
+  );
+  transform-origin: 100% 0;
+  animation: sway 1100ms var(--rc-ease) both;
+}
+
+.branch[data-from="side"] img {
+  transform-origin: 0 100%;
+}
+
+@keyframes sway {
+  from {
+    opacity: 0;
+    transform: rotate(-3.5deg);
+  }
+}

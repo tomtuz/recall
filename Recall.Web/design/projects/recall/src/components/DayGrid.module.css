@@ -1,0 +1,94 @@
+.figure {
+  --gap: 0.3rem;
+  --labels: 2rem;
+  --edge: calc(var(--gap) / 2);
+
+  display: grid;
+  gap: var(--rc-space-2);
+  justify-self: center;
+  min-width: 0;
+  width: min(100%, calc(var(--labels) + var(--weeks) * (1.125rem + var(--gap)) + var(--edge)));
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: var(--labels) repeat(var(--weeks), minmax(0, 1fr));
+  gap: var(--gap);
+  /* Include the last day's extended hit area in the available width. */
+  padding-inline-end: var(--edge);
+}
+
+.month {
+  grid-row: 1;
+  white-space: nowrap;
+}
+
+.name {
+  grid-column: 1;
+  align-self: center;
+  line-height: 1;
+}
+
+.day {
+  border-radius: var(--rc-radius-bar);
+  background: color-mix(in srgb, var(--rc-ink) 11%, var(--rc-surface));
+}
+
+/* no gap between two squares belongs to nobody */
+button.day {
+  position: relative;
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.day::after {
+  position: absolute;
+  inset: calc(var(--gap) / -2);
+  content: "";
+}
+
+button.day:is(:focus-visible, :active) {
+  outline: 2px solid var(--rc-ink);
+  outline-offset: 1px;
+}
+
+.day[data-level="1"] {
+  background: color-mix(in srgb, var(--rc-strong) 42%, var(--rc-surface));
+}
+
+.day[data-level="2"] {
+  background: color-mix(in srgb, var(--rc-strong) 70%, var(--rc-surface));
+}
+
+.day[data-level="3"] {
+  background: var(--rc-strong);
+}
+
+@media (hover: hover) {
+  .grid .day:hover {
+    outline: 2px solid var(--rc-ink);
+    outline-offset: 1px;
+  }
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-inline-end: var(--edge);
+  gap: var(--gap);
+}
+
+.legend .day {
+  width: 0.8rem;
+  height: 0.8rem;
+}

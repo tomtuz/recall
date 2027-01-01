@@ -1,7 +1,7 @@
 import { courseData, expect, registerAndLogin, test } from '../fixtures';
 
 // Regression cases: they pin failure modes that previously slipped through
-// (stale-token logout, NUL text, route variants, charsets, bodiless errors).
+// (stale-token logout, NUL text, route variants, charsets, headers, bodiless errors).
 
 test('logout revokes successors of the presented token', async ({ request }) => {
   const session = await registerAndLogin(request);
@@ -105,16 +105,25 @@ test('bodiless routing errors carry the standard envelope', async ({ request }) 
   }
 });
 
-test('JSON bodies must declare UTF-8 or no charset', async ({ request, resources }) => {
-  for (const charset of ['bogus', '"utf-8"', 'utf8', 'utf-16', 'iso-8859-1']) {
+test('JSON bodies must declare UTF-8 or no charset (415, never 500)', async ({
+  request,
+  resources,
+}) => {
+  for (const charset of ['bogus', '"utf-8"', 'utf8', 'utf-7', 'utf-16', 'iso-8859-1']) {
     const response = await request.fetch('/api/v1/courses', {
       method: 'POST',
       headers: { ...resources.headers, 'Content-Type': `application/json; charset=${charset}` },
       data: JSON.stringify(courseData()),
     });
     expect(response.status(), charset).toBe(415);
-    expect((await response.json()).errors[0].code).toBe('UNSUPPORTED_MEDIA_TYPE');
+    expect((await response.json()).errors[0].code, charset).toBe('UNSUPPORTED_MEDIA_TYPE');
   }
+  const plain = await request.post('/api/v1/courses', {
+    headers: { ...resources.headers, 'Content-Type': 'text/plain' },
+    data: 'hello',
+  });
+  expect(plain.status()).toBe(415);
+  expect((await plain.json()).errors[0].code).toBe('UNSUPPORTED_MEDIA_TYPE');
 });
 
 test('card state filter rejects flag-list aliases', async ({ request, resources }) => {
@@ -135,4 +144,30 @@ test('card state filter rejects flag-list aliases', async ({ request, resources 
     headers: resources.headers,
   });
   expect(valid.status()).toBe(200);
+});
+
+test('every response, errors included, sends X-Content-Type-Options: nosniff', async ({
+  request,
+}) => {
+  for (const response of [
+    await request.get('/api/v1/courses?pageSize=1'),
+    await request.get('/api/v1/no-such-route'),
+    await request.post('/api/v1/courses', { data: {} }),
+    await request.post('/api/v1/auth/login', {
+      data: { email: 'nobody@example.test', password: 'x' },
+    }),
+  ]) {
+    expect(response.headers()['x-content-type-options'], response.url()).toBe('nosniff');
+  }
+});
+
+test('auth responses are never cached', async ({ request }) => {
+  const session = await registerAndLogin(request);
+  const login = await request.post('/api/v1/auth/login', {
+    data: { email: session.credentials.email, password: session.credentials.password },
+  });
+  expect(login.status()).toBe(200);
+  expect(login.headers()['cache-control']).toBe('no-store');
+  const sessions = await request.get('/api/v1/auth/sessions', { headers: session.headers });
+  expect(sessions.headers()['cache-control']).toBe('no-store');
 });

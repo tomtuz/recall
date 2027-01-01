@@ -1,0 +1,14 @@
+.track {
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-sunk-strong);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rc-strong);
+  transition: transform var(--rc-slow) var(--rc-ease);
+}

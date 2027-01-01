@@ -1,0 +1,86 @@
+.bar {
+  --dot: var(--rc-control-line);
+
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-2) var(--rc-space-3);
+}
+
+.bar[data-state="dirty"],
+.bar[data-state="new"] {
+  --dot: var(--rc-honey-ink);
+}
+
+.bar[data-state="invalid"],
+.bar[data-state="failed"] {
+  --dot: var(--rc-danger-ink);
+}
+
+.bar[data-state="saved"] {
+  --dot: var(--rc-leaf-ink);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+}
+
+.bar[data-state="invalid"] .status,
+.bar[data-state="failed"] .status {
+  color: var(--rc-danger-ink);
+  font-weight: 600;
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.bar[data-state="saving"] .dot {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+/* narrow: the key hint wraps above the buttons, then Cancel above Save; never wider than
+   the footer it sits in */
+.actions,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--rc-space-2);
+  min-width: 0;
+}
+
+.actions {
+  margin-left: auto;
+}
+
+.shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+@media (pointer: coarse) {
+  .shortcut {
+    display: none;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.25;
+  }
+}

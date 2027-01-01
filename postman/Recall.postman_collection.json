@@ -1,23 +1,120 @@
 {
   "info": {
     "name": "Recall API",
-    "description": "Recall REST API (Course → Topic → Card). Run the whole collection with the Runner, folders top to bottom: every request asserts its exact status code, then the Cleanup folder deletes what the run created.\n\n**Before running:** start the API (http://localhost:15080). No environment is needed; values are collection variables.\n\n**Who sends the request:** the collection's Authorization tab uses `{{accessToken}}`, which *Login as admin* fills, so every request runs as the **administrator** unless its own Authorization tab says otherwise (No Auth = guest, `{{learnerToken}}` = an ordinary Contributor).\n\n**Ids:** seeded data has fixed ids after a fresh database: course 1 *Web Application Design* (owner author), topic 1 *REST principles*, topic 18 *HTTP status codes* (cards 40-48), private course 6 (owner learner). Edit the number in the URL to try another id. Objects the run creates use `{{newCourseId}}`, `{{newTopicId}}`, `{{newCardId}}`, set by the Create responses.\n\n**Changing parameters:** open the **Params** tab. Ticked rows are sent; tick an optional row or edit a value, and the URL updates.\n\n**Errors** always look like `{ \"errors\": [ { \"code\": \"…\", \"message\": \"…\" } ] }`. 400 bad input, 401 not logged in, 403 not allowed, 404 not found (also someone else's private course), 409 conflicts with current data. Never 500.",
+    "description": "Recall REST API (Course → Topic → Card). Run the whole collection with the Runner, folders top to bottom: every request asserts its exact status code, then the Cleanup folder deletes what the run created.\n\n**Before running:** start the API (http://localhost:25080). No environment is needed; values are collection variables.\n\n**Who sends the request:** the collection's Authorization tab uses `{{accessToken}}`, which *Login as admin* fills, so every request runs as the **administrator** unless its own Authorization tab says otherwise (No Auth = guest, `{{learnerToken}}` = an ordinary Contributor).\n\n**Ids:** seeded data has fixed ids after a fresh database: course 1 *Web Application Design* (owner author), topic 1 *REST principles* (cards 1-6), topic 2 *Authentication* (cards 7-11), private course 6 (owner learner). Edit the number in the URL to try another id. Objects the run creates use `{{newCourseId}}`, `{{newTopicId}}`, `{{newCardId}}`, set by the Create responses.\n\n**Changing parameters:** open the **Params** tab. Ticked rows are sent; tick an optional row or edit a value, and the URL updates.\n\n**Errors** always look like `{ \"errors\": [ { \"code\": \"…\", \"message\": \"…\" } ] }`. 400 bad input, 401 not logged in, 403 not allowed, 404 not found (also someone else's private course), 409 conflicts with current data. Never 500.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{accessToken}}", "type": "string"}]},
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:15080" },
-    {"key": "apiPrefix", "value": "{{baseUrl}}/api/v1"},
-    { "key": "accessToken", "value": "" },
-    { "key": "refreshToken", "value": "" },
-    { "key": "oldRefreshToken", "value": "" },
-    { "key": "adminToken", "value": "" },
-    { "key": "authorToken", "value": "" },
-    { "key": "learnerToken", "value": "" },
-    { "key": "newCourseId", "value": "" },
-    { "key": "newTopicId", "value": "" },
-    { "key": "newCardId", "value": "" },
-    { "key": "cleanupCardIds", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:25080"
+    },
+    {
+      "key": "apiPrefix",
+      "value": "{{baseUrl}}/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    },
+    {
+      "key": "oldRefreshToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "authorToken",
+      "value": ""
+    },
+    {
+      "key": "learnerToken",
+      "value": ""
+    },
+    {
+      "key": "newCourseId",
+      "value": ""
+    },
+    {
+      "key": "newTopicId",
+      "value": ""
+    },
+    {
+      "key": "newCardId",
+      "value": ""
+    },
+    {
+      "key": "cleanupCardIds",
+      "value": ""
+    },
+    {
+      "key": "titleOnlyCourseId",
+      "value": ""
+    },
+    {
+      "key": "copiedCourseId",
+      "value": ""
+    },
+    {
+      "key": "moveTopicId",
+      "value": ""
+    },
+    {
+      "key": "secEmail",
+      "value": ""
+    },
+    {
+      "key": "secPassword",
+      "value": ""
+    },
+    {
+      "key": "secToken",
+      "value": ""
+    },
+    {
+      "key": "secCsrf",
+      "value": ""
+    },
+    {
+      "key": "secSid",
+      "value": ""
+    },
+    {
+      "key": "secTotpSecret",
+      "value": ""
+    },
+    {
+      "key": "totpPrev",
+      "value": ""
+    },
+    {
+      "key": "totpNow",
+      "value": ""
+    },
+    {
+      "key": "totpNext",
+      "value": ""
+    },
+    {
+      "key": "totpUsed",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -29,10 +126,29 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `200` with `accessToken` and `refreshToken`. Stores `accessToken`, `adminToken`, `refreshToken`.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/login", "host": ["{{apiPrefix}}"], "path": ["auth", "login"]},
-            "body": {"mode": "raw", "raw": "{\n  \"email\": \"admin@recall.local\",\n  \"password\": \"Admin123!\"\n}"}
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@recall.local\",\n  \"password\": \"Admin123!\"\n}"
+            }
           },
           "event": [
             {
@@ -54,10 +170,29 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `200` with `accessToken` and `refreshToken`. Stores `authorToken`.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/login", "host": ["{{apiPrefix}}"], "path": ["auth", "login"]},
-            "body": {"mode": "raw", "raw": "{\n  \"email\": \"author@recall.local\",\n  \"password\": \"Author123!\"\n}"}
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"author@recall.local\",\n  \"password\": \"Author123!\"\n}"
+            }
           },
           "event": [
             {
@@ -77,10 +212,29 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `200` with `accessToken` and `refreshToken`. Stores `learnerToken`.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/login", "host": ["{{apiPrefix}}"], "path": ["auth", "login"]},
-            "body": {"mode": "raw", "raw": "{\n  \"email\": \"learner@recall.local\",\n  \"password\": \"Learner123!\"\n}"}
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"learner@recall.local\",\n  \"password\": \"Learner123!\"\n}"
+            }
           },
           "event": [
             {
@@ -105,11 +259,15 @@
           "name": "List courses",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200` with `data` (5 courses), `meta` (page, pageSize, totalItems, totalPages) and paging `links` (self, first, next, last, create).\n\n**Why:** Admin sees all 12 seeded courses, so pageSize=5 gives 3 pages. Tick `search` or `visibility` to filter.",
+            "description": "**Expected:** `200` with `data` (5 courses), `meta` (page, pageSize, totalItems, totalPages) and paging `links` (self, first, next, last, create).\n\n**Why:** Admin sees all 19 seeded courses, so pageSize=5 gives 4 pages. Tick `search` or `visibility` to filter.",
             "url": {
               "raw": "{{apiPrefix}}/courses?page=1&pageSize=5",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -161,7 +319,16 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `200` with the course and its hypermedia `links`: self, update, delete, topics, createTopic, overview.\n\n**Why:** Hypermedia: the response tells the client which URLs it can call next.",
-            "url": {"raw": "{{apiPrefix}}/courses/1", "host": ["{{apiPrefix}}"], "path": ["courses", "1"]}
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1"
+              ]
+            }
           },
           "event": [
             {
@@ -180,8 +347,21 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `201` with the new course; `Location` header points at it. Stores `newCourseId`.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/courses", "host": ["{{apiPrefix}}"], "path": ["courses"]},
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"code\": \"DEMO-1\",\n  \"title\": \"Postman Demo Course\",\n  \"description\": \"Created by the Postman run.\",\n  \"visibility\": \"Private\"\n}"
@@ -200,20 +380,97 @@
           ]
         },
         {
+          "name": "Create course with only a title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman title only\"\n}"
+            },
+            "description": "**Expected:** `201`; the server draws the code, the course is private."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"201 created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"code made by the server, private by default\", () => {",
+                  "  pm.expect(pm.response.json().code).to.match(/^[A-HJKMNP-Z2-9]{8}$/);",
+                  "  pm.expect(pm.response.json().visibility).to.eql(\"Private\");",
+                  "});",
+                  "pm.collectionVariables.set(\"titleOnlyCourseId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the title-only course",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{apiPrefix}}/courses/{{titleOnlyCourseId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "{{titleOnlyCourseId}}"
+              ]
+            },
+            "description": "**Expected:** `204`: a course without topics can be deleted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"204 deleted\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Get created course",
           "request": {
             "method": "GET",
             "description": "**Expected:** `200` with the course just created.\n\n**Why:** Replace the variable with the number from the Create response if you like.",
             "url": {
               "raw": "{{apiPrefix}}/courses/{{newCourseId}}",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "{{newCourseId}}"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}"
+              ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Get created course\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Get created course\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -222,11 +479,21 @@
           "request": {
             "method": "PATCH",
             "description": "**Expected:** `200`; fields not sent stay unchanged.\n\n**Why:** PATCH = partial update.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/courses/{{newCourseId}}",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "{{newCourseId}}"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -236,7 +503,11 @@
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Update created course\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Update created course\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -245,12 +516,25 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `404` with `code: NOT_FOUND`.",
-            "url": {"raw": "{{apiPrefix}}/courses/99999", "host": ["{{apiPrefix}}"], "path": ["courses", "99999"]}
+            "url": {
+              "raw": "{{apiPrefix}}/courses/99999",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "99999"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"404 Get course 99999 (missing) → 404\", () => pm.response.to.have.status(404));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"404 Get course 99999 (missing) → 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
             }
           ]
         },
@@ -259,13 +543,24 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `404`.\n\n**Why:** The id must be a number (`{id:int}` route), so no endpoint matches the URL.",
-            "url": {"raw": "{{apiPrefix}}/courses/abc", "host": ["{{apiPrefix}}"], "path": ["courses", "abc"]}
+            "url": {
+              "raw": "{{apiPrefix}}/courses/abc",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "abc"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"404 Get course abc (not a number) → 404\", () => pm.response.to.have.status(404));"]
+                "exec": [
+                  "pm.test(\"404 Get course abc (not a number) → 404\", () => pm.response.to.have.status(404));"
+                ]
               }
             }
           ]
@@ -275,12 +570,25 @@
           "request": {
             "method": "DELETE",
             "description": "**Expected:** `409 CONFLICT`.\n\n**Why:** A course with topics cannot be deleted: delete its topics first (Cleanup shows the 204).",
-            "url": {"raw": "{{apiPrefix}}/courses/1", "host": ["{{apiPrefix}}"], "path": ["courses", "1"]}
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"409 Delete course 1 (has topics) → 409\", () => pm.response.to.have.status(409));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"409 Delete course 1 (has topics) → 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
             }
           ]
         }
@@ -294,18 +602,28 @@
           "name": "List topics of course 1",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200` with 3 of course 1's 6 topics and paging links.",
+            "description": "**Expected:** `200` with course 1's 2 topics and paging links.",
             "url": {
               "raw": "{{apiPrefix}}/courses/1/topics?page=1&pageSize=3",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "1", "topics"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "topics"
+              ],
               "query": [
                 {
                   "key": "page",
                   "value": "1",
                   "description": "Page number, 1 or more (default 1). Try a, 0, -1 -> 400; 999 -> 200 with empty data."
                 },
-                { "key": "pageSize", "value": "3", "description": "Items per page, 1-100 (default 10)." }
+                {
+                  "key": "pageSize",
+                  "value": "3",
+                  "description": "Items per page, 1-100 (default 10)."
+                }
               ]
             }
           },
@@ -322,18 +640,27 @@
           ]
         },
         {
-          "name": "Get topic 18",
+          "name": "Get topic 1",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200` with topic *HTTP status codes* and links: self, update, delete, course, cards, createCard.",
-            "url": {"raw": "{{apiPrefix}}/topics/18", "host": ["{{apiPrefix}}"], "path": ["topics", "18"]}
+            "description": "**Expected:** `200` with topic *REST principles* and links: self, update, delete, course, cards, createCard.",
+            "url": {
+              "raw": "{{apiPrefix}}/topics/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "1"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"200 Get topic 18\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"200 Get topic 1\", () => pm.response.to.have.status(200));",
                   "pm.test(\"has links.cards.href\", () => pm.expect(pm.response.json().links.cards.href).to.not.be.undefined);"
                 ]
               }
@@ -341,20 +668,31 @@
           ]
         },
         {
-          "name": "Get topic 18 of course 1",
+          "name": "Get topic 1 of course 1",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200`, same topic addressed through its course.\n\n**Why:** `/courses/2/topics/18` is 404: topic 18 is not in course 2.",
+            "description": "**Expected:** `200`, same topic addressed through its course.\n\n**Why:** `/courses/2/topics/1` is 404: topic 1 is not in course 2.",
             "url": {
-              "raw": "{{apiPrefix}}/courses/1/topics/18",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "1", "topics", "18"]
+              "raw": "{{apiPrefix}}/courses/1/topics/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "topics",
+                "1"
+              ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Get topic 18 of course 1\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Get topic 1 of course 1\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -363,13 +701,27 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `201`; stores `newTopicId`.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/courses/{{newCourseId}}/topics",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "{{newCourseId}}", "topics"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}",
+                "topics"
+              ]
             },
-            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Demo topic\",\n  \"summary\": \"Created by Postman.\"\n}"}
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Demo topic\",\n  \"summary\": \"Created by Postman.\"\n}"
+            }
           },
           "event": [
             {
@@ -388,18 +740,35 @@
           "request": {
             "method": "PATCH",
             "description": "**Expected:** `200`.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/topics/{{newTopicId}}",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "{{newTopicId}}"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{newTopicId}}"
+              ]
             },
-            "body": {"mode": "raw", "raw": "{\n  \"summary\": \"Updated by Postman.\"\n}"}
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"summary\": \"Updated by Postman.\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Update created topic\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Update created topic\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -408,12 +777,25 @@
           "request": {
             "method": "DELETE",
             "description": "**Expected:** `409 CONFLICT`.\n\n**Why:** A topic with cards cannot be deleted; the Cleanup folder empties and deletes the created topic (204).",
-            "url": {"raw": "{{apiPrefix}}/topics/1", "host": ["{{apiPrefix}}"], "path": ["topics", "1"]}
+            "url": {
+              "raw": "{{apiPrefix}}/topics/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "1"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"409 Delete topic 1 (has cards) → 409\", () => pm.response.to.have.status(409));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"409 Delete topic 1 (has cards) → 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
             }
           ]
         }
@@ -424,22 +806,36 @@
       "description": "CRUD + list for the third level (Topic 1:N Card), and the hierarchical method over all three.",
       "item": [
         {
-          "name": "List cards of topic 18",
+          "name": "List cards of topic 1",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200` with the 5 cards tagged 4xx.\n\n**Why:** Untick `tag` to see all 9. Other filters: state, due.",
+            "description": "**Expected:** `200` with the 2 cards tagged http.\n\n**Why:** Untick `tag` to see all 6. Other filters: state, due.",
             "url": {
-              "raw": "{{apiPrefix}}/topics/18/cards?page=1&pageSize=10&tag=4xx",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "18", "cards"],
+              "raw": "{{apiPrefix}}/topics/1/cards?page=1&pageSize=10&tag=http",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "1",
+                "cards"
+              ],
               "query": [
                 {
                   "key": "page",
                   "value": "1",
                   "description": "Page number, 1 or more (default 1). Try a, 0, -1 -> 400; 999 -> 200 with empty data."
                 },
-                { "key": "pageSize", "value": "10", "description": "Items per page, 1-100." },
-                { "key": "tag", "value": "4xx", "description": "Text in tags (case-insensitive)." },
+                {
+                  "key": "pageSize",
+                  "value": "10",
+                  "description": "Items per page, 1-100."
+                },
+                {
+                  "key": "tag",
+                  "value": "http",
+                  "description": "Text in tags (case-insensitive)."
+                },
                 {
                   "key": "state",
                   "value": "New",
@@ -460,22 +856,99 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"200 List cards of topic 18\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"5 cards tagged 4xx\", () => pm.expect(pm.response.json().data.length).to.eql(5));"
+                  "pm.test(\"200 List cards of topic 1\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"2 cards tagged http\", () => pm.expect(pm.response.json().data.length).to.eql(2));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "List cards of course 1 / topic 18 (hierarchical)",
+          "name": "List cards of topic 1 as guest",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200` with topic 18's cards, addressed through course and topic.\n\n**Why:** One method that walks all three objects: Course -> Topic -> Card.",
             "url": {
-              "raw": "{{apiPrefix}}/courses/1/topics/18/cards?page=1&pageSize=5",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "1", "topics", "18", "cards"],
+              "raw": "{{apiPrefix}}/topics/1/cards",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "1",
+                "cards"
+              ]
+            },
+            "description": "**Expected:** `200` without review progress: that belongs to the owner of the course.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 cards list\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"review progress is the owner's\", () => pm.response.json().data.forEach(c => { pm.expect(c.state).to.equal(null); pm.expect(c.dueAt).to.equal(null); }));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List cards of topic 1 by state as guest → 400",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{apiPrefix}}/topics/1/cards?state=Review",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "1",
+                "cards"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "Review"
+                }
+              ]
+            },
+            "description": "**Expected:** `400`: only the owner can filter by review state.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"400 progress filter on someone else's course\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List cards of course 1 / topic 1 (hierarchical)",
+          "request": {
+            "method": "GET",
+            "description": "**Expected:** `200` with topic 1's cards, addressed through course and topic.\n\n**Why:** One method that walks all three objects: Course -> Topic -> Card.",
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1/topics/1/cards?page=1&pageSize=5",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "topics",
+                "1",
+                "cards"
+              ],
               "query": [
                 {
                   "key": "page",
@@ -495,21 +968,30 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"200 List cards of course 1 / topic 18 (hierarchical)\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"200 List cards of course 1 / topic 1 (hierarchical)\", () => pm.response.to.have.status(200));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Get card 40 of course 1 / topic 18",
+          "name": "Get card 1 of course 1 / topic 1",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200` with card 40 (\"When does the API answer 200 OK?\").\n\n**Why:** Wrong parent (e.g. topic 1) -> 404.",
+            "description": "**Expected:** `200` with card 1 (\"What does stateless mean in REST?\").\n\n**Why:** Wrong parent (e.g. topic 2) -> 404.",
             "url": {
-              "raw": "{{apiPrefix}}/courses/1/topics/18/cards/40",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "1", "topics", "18", "cards", "40"]
+              "raw": "{{apiPrefix}}/courses/1/topics/1/cards/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "topics",
+                "1",
+                "cards",
+                "1"
+              ]
             }
           },
           "event": [
@@ -517,7 +999,7 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"200 Get card 40 of course 1 / topic 18\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"200 Get card 1 of course 1 / topic 1\", () => pm.response.to.have.status(200));",
                   "pm.test(\"has links.review.href\", () => pm.expect(pm.response.json().links.review.href).to.not.be.undefined);"
                 ]
               }
@@ -525,16 +1007,60 @@
           ]
         },
         {
-          "name": "Get card 40",
+          "name": "Get card 1 through topic 2 → 404",
           "request": {
             "method": "GET",
-            "description": "**Expected:** `200` with links: self, update, delete, topic, review.",
-            "url": {"raw": "{{apiPrefix}}/cards/40", "host": ["{{apiPrefix}}"], "path": ["cards", "40"]}
+            "description": "**Expected:** `404`: the card is not in the topic of the address.",
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1/topics/2/cards/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "topics",
+                "2",
+                "cards",
+                "1"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Get card 40\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"404 the card is in another topic\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get card 1",
+          "request": {
+            "method": "GET",
+            "description": "**Expected:** `200` with links: self, update, delete, topic, review.",
+            "url": {
+              "raw": "{{apiPrefix}}/cards/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Get card 1\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -543,11 +1069,22 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `201`; stores `newCardId`.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/topics/{{newTopicId}}/cards",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "{{newTopicId}}", "cards"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{newTopicId}}",
+                "cards"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -571,14 +1108,155 @@
           "request": {
             "method": "PATCH",
             "description": "**Expected:** `200`.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/cards/{{newCardId}}", "host": ["{{apiPrefix}}"], "path": ["cards", "{{newCardId}}"]},
-            "body": {"mode": "raw", "raw": "{\n  \"difficulty\": 2,\n  \"tags\": \"demo,http,updated\"\n}"}
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/cards/{{newCardId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "{{newCardId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"difficulty\": 2,\n  \"tags\": \"demo,http,updated\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Update created card\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Update created card\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create a second topic",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses/{{newCourseId}}/topics",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}",
+                "topics"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"HTTP responses\"\n}"
+            },
+            "description": "**Expected:** `201`. Stores `moveTopicId`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"201 destination created\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"moveTopicId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move the created card to it",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/cards/{{newCardId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "{{newCardId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromTopicId\": {{newTopicId}},\n  \"topicId\": {{moveTopicId}},\n  \"hint\": \"Look at the protocol name.\"\n}"
+            },
+            "description": "**Expected:** `200`: same card, new topic; send where it is and where it goes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 card moved\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Same card, new topic and hint, unchanged tags\", () => {",
+                  "  const card = pm.response.json();",
+                  "  pm.expect(card.id).to.eql(Number(pm.collectionVariables.get('newCardId')));",
+                  "  pm.expect(card.topicId).to.eql(Number(pm.collectionVariables.get('moveTopicId')));",
+                  "  pm.expect(card.hint).to.eql('Look at the protocol name.');",
+                  "  pm.expect(card.tags).to.eql('demo,http,updated');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Move it again from the old topic → 409",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/cards/{{newCardId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "{{newCardId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromTopicId\": {{newTopicId}},\n  \"topicId\": {{moveTopicId}}\n}"
+            },
+            "description": "**Expected:** `409`: the card is no longer there."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"409 card already moved\", () => pm.response.to.have.status(409));"
+                ]
+              }
             }
           ]
         },
@@ -587,12 +1265,52 @@
           "request": {
             "method": "DELETE",
             "description": "**Expected:** `204`, empty body.",
-            "url": {"raw": "{{apiPrefix}}/cards/{{newCardId}}", "host": ["{{apiPrefix}}"], "path": ["cards", "{{newCardId}}"]}
+            "url": {
+              "raw": "{{apiPrefix}}/cards/{{newCardId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "{{newCardId}}"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"204 Delete created card\", () => pm.response.to.have.status(204));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"204 Delete created card\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the second topic",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{apiPrefix}}/topics/{{moveTopicId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{moveTopicId}}"
+              ]
+            },
+            "description": "**Expected:** `204`: it is empty again."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"204 destination deleted\", () => pm.response.to.have.status(204));"
+                ]
+              }
             }
           ]
         },
@@ -601,12 +1319,25 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `404`.\n\n**Why:** Proves the delete.",
-            "url": {"raw": "{{apiPrefix}}/cards/{{newCardId}}", "host": ["{{apiPrefix}}"], "path": ["cards", "{{newCardId}}"]}
+            "url": {
+              "raw": "{{apiPrefix}}/cards/{{newCardId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "{{newCardId}}"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"404 Get deleted card → 404\", () => pm.response.to.have.status(404));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"404 Get deleted card → 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
             }
           ]
         }
@@ -623,8 +1354,14 @@
             "description": "**Expected:** `200` with the course, its topics with card counts, and a state breakdown.",
             "url": {
               "raw": "{{apiPrefix}}/courses/1/overview",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "1", "overview"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "overview"
+              ]
             }
           },
           "event": [
@@ -644,8 +1381,26 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `200` with due-today counts for the logged-in user.",
-            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{authorToken}}", "type": "string"}]},
-            "url": {"raw": "{{apiPrefix}}/me/dashboard", "host": ["{{apiPrefix}}"], "path": ["me", "dashboard"]}
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{apiPrefix}}/me/dashboard",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "me",
+                "dashboard"
+              ]
+            }
           },
           "event": [
             {
@@ -664,20 +1419,42 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `200` with cards due for the author.",
-            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{authorToken}}", "type": "string"}]},
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "url": {
               "raw": "{{apiPrefix}}/review/queue?limit=5",
-              "host": ["{{apiPrefix}}"],
-              "path": ["review", "queue"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "review",
+                "queue"
+              ],
               "query": [
-                { "key": "limit", "value": "5", "description": "How many cards, 1-100 (default 20). Try 0 -> 400." }
+                {
+                  "key": "limit",
+                  "value": "5",
+                  "description": "How many cards, 1-100 (default 20). Try 0 -> 400."
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Review queue (author)\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Review queue (author)\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -686,14 +1463,37 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `200` with the new state and `nextDueAt`.",
-            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{authorToken}}", "type": "string"}]},
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/cards/1/review",
-              "host": ["{{apiPrefix}}"],
-              "path": ["cards", "1", "review"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "1",
+                "review"
+              ]
             },
-            "body": {"mode": "raw", "raw": "{\n  \"rating\": \"good\"\n}"}
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": \"good\"\n}"
+            }
           },
           "event": [
             {
@@ -712,11 +1512,23 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `201` with the created cards.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/topics/{{newTopicId}}/cards/import",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "{{newTopicId}}", "cards", "import"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{newTopicId}}",
+                "cards",
+                "import"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -726,7 +1538,11 @@
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"201 Import 3 cards into created topic\", () => pm.response.to.have.status(201));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"201 Import 3 cards into created topic\", () => pm.response.to.have.status(201));"
+                ]
+              }
             }
           ]
         }
@@ -743,17 +1559,29 @@
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Not a number.",
             "url": {
               "raw": "{{apiPrefix}}/courses?page=a",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
               "query": [
-                { "key": "page", "value": "a", "description": "" }
+                {
+                  "key": "page",
+                  "value": "a",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 List courses page=a → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 List courses page=a → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -764,17 +1592,29 @@
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Pages start at 1.",
             "url": {
               "raw": "{{apiPrefix}}/courses?page=0",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
               "query": [
-                { "key": "page", "value": "0", "description": "" }
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 List courses page=0 → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 List courses page=0 → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -785,17 +1625,29 @@
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Maximum page size is 100.",
             "url": {
               "raw": "{{apiPrefix}}/courses?pageSize=101",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
               "query": [
-                { "key": "pageSize", "value": "101", "description": "" }
+                {
+                  "key": "pageSize",
+                  "value": "101",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 List courses pageSize=101 → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 List courses pageSize=101 → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -806,17 +1658,29 @@
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Only public or private.",
             "url": {
               "raw": "{{apiPrefix}}/courses?visibility=abc",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
               "query": [
-                { "key": "visibility", "value": "abc", "description": "" }
+                {
+                  "key": "visibility",
+                  "value": "abc",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 List courses visibility=abc → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 List courses visibility=abc → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -827,17 +1691,29 @@
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Only title, -title, code.",
             "url": {
               "raw": "{{apiPrefix}}/courses?sort=abc",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
               "query": [
-                { "key": "sort", "value": "abc", "description": "" }
+                {
+                  "key": "sort",
+                  "value": "abc",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 List courses sort=abc → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 List courses sort=abc → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -847,18 +1723,32 @@
             "method": "GET",
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Only New, Learning, Review, Relearning.",
             "url": {
-              "raw": "{{apiPrefix}}/topics/18/cards?state=abc",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "18", "cards"],
+              "raw": "{{apiPrefix}}/topics/1/cards?state=abc",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "1",
+                "cards"
+              ],
               "query": [
-                { "key": "state", "value": "abc", "description": "" }
+                {
+                  "key": "state",
+                  "value": "abc",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 List cards state=abc → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 List cards state=abc → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -868,18 +1758,32 @@
             "method": "GET",
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Only true or false.",
             "url": {
-              "raw": "{{apiPrefix}}/topics/18/cards?due=maybe",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "18", "cards"],
+              "raw": "{{apiPrefix}}/topics/1/cards?due=maybe",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "1",
+                "cards"
+              ],
               "query": [
-                { "key": "due", "value": "maybe", "description": "" }
+                {
+                  "key": "due",
+                  "value": "maybe",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 List cards due=maybe → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 List cards due=maybe → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -888,20 +1792,42 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** 1-100.",
-            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{authorToken}}", "type": "string"}]},
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "url": {
               "raw": "{{apiPrefix}}/review/queue?limit=0",
-              "host": ["{{apiPrefix}}"],
-              "path": ["review", "queue"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "review",
+                "queue"
+              ],
               "query": [
-                { "key": "limit", "value": "0", "description": "" }
+                {
+                  "key": "limit",
+                  "value": "0",
+                  "description": ""
+                }
               ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 Review queue limit=0 → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 Review queue limit=0 → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -912,10 +1838,18 @@
             "description": "**Expected:** `200` with empty `data`.\n\n**Why:** A valid page number past the end: the question is fine, there are just no items.",
             "url": {
               "raw": "{{apiPrefix}}/courses?page=999",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
               "query": [
-                { "key": "page", "value": "999", "description": "" }
+                {
+                  "key": "page",
+                  "value": "999",
+                  "description": ""
+                }
               ]
             }
           },
@@ -936,15 +1870,33 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `400` with `errors[0].message` naming the field.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/courses", "host": ["{{apiPrefix}}"], "path": ["courses"]},
-            "body": {"mode": "raw", "raw": "{\n  \"code\": \"BAD-1\",\n  \"title\": \"\"\n}"}
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BAD-1\",\n  \"title\": \"\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"400 Create course with empty title → 400\", () => pm.response.to.have.status(400));"]
+                "exec": [
+                  "pm.test(\"400 Create course with empty title → 400\", () => pm.response.to.have.status(400));"
+                ]
               }
             }
           ]
@@ -954,18 +1906,36 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Difficulty is 1-5.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/topics/{{newTopicId}}/cards",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "{{newTopicId}}", "cards"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{newTopicId}}",
+                "cards"
+              ]
             },
-            "body": {"mode": "raw", "raw": "{\n  \"question\": \"Valid?\",\n  \"answer\": \"Yes\",\n  \"difficulty\": 9\n}"}
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Valid?\",\n  \"answer\": \"Yes\",\n  \"difficulty\": 9\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 Create card difficulty=9 → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 Create card difficulty=9 → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -974,19 +1944,46 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `400` with `errors[0].message` naming the field.\n\n**Why:** Only again, hard, good, easy.",
-            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{authorToken}}", "type": "string"}]},
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/cards/1/review",
-              "host": ["{{apiPrefix}}"],
-              "path": ["cards", "1", "review"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "cards",
+                "1",
+                "review"
+              ]
             },
-            "body": {"mode": "raw", "raw": "{\n  \"rating\": \"superb\"\n}"}
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": \"superb\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"400 Review card 1 rating=superb → 400\", () => pm.response.to.have.status(400));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"400 Review card 1 rating=superb → 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         },
@@ -995,11 +1992,23 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `400` naming the bad row; nothing is imported.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{apiPrefix}}/topics/{{newTopicId}}/cards/import",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "{{newTopicId}}", "cards", "import"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{newTopicId}}",
+                "cards",
+                "import"
+              ]
             },
             "body": {
               "mode": "raw",
@@ -1010,7 +2019,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"400 Import with an empty question → 400\", () => pm.response.to.have.status(400));"]
+                "exec": [
+                  "pm.test(\"400 Import with an empty question → 400\", () => pm.response.to.have.status(400));"
+                ]
               }
             }
           ]
@@ -1026,15 +2037,37 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `401` with `WWW-Authenticate: Bearer`.\n\n**Why:** Guests may only read public courses.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/courses", "host": ["{{apiPrefix}}"], "path": ["courses"]},
-            "body": {"mode": "raw", "raw": "{\n  \"code\": \"NOPE\",\n  \"title\": \"Nope\"\n}"}
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NOPE\",\n  \"title\": \"Nope\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"401 Create course without token → 401\", () => pm.response.to.have.status(401));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"401 Create course without token → 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
             }
           ]
         },
@@ -1043,14 +2076,27 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `404`, as if it did not exist.\n\n**Why:** Private courses are hidden from everyone but the owner and admins.",
-            "auth": { "type": "noauth" },
-            "url": {"raw": "{{apiPrefix}}/courses/6", "host": ["{{apiPrefix}}"], "path": ["courses", "6"]}
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{apiPrefix}}/courses/6",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "6"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"404 Get private course 6 as guest → 404\", () => pm.response.to.have.status(404));"]
+                "exec": [
+                  "pm.test(\"404 Get private course 6 as guest → 404\", () => pm.response.to.have.status(404));"
+                ]
               }
             }
           ]
@@ -1060,12 +2106,25 @@
           "request": {
             "method": "GET",
             "description": "**Expected:** `200`.\n\n**Why:** Administrators see every course.",
-            "url": {"raw": "{{apiPrefix}}/courses/6", "host": ["{{apiPrefix}}"], "path": ["courses", "6"]}
+            "url": {
+              "raw": "{{apiPrefix}}/courses/6",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "6"
+              ]
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Get private course 6 as admin\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Get private course 6 as admin\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -1074,15 +2133,45 @@
           "request": {
             "method": "PATCH",
             "description": "**Expected:** `403 FORBIDDEN`.\n\n**Why:** Course 1 is public, so the learner may read it but not edit it: only the owner (author) or an admin.",
-            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{learnerToken}}", "type": "string"}]},
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/courses/1", "host": ["{{apiPrefix}}"], "path": ["courses", "1"]},
-            "body": {"mode": "raw", "raw": "{\n  \"title\": \"Hijacked\"\n}"}
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{learnerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hijacked\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"403 Update course 1 as learner → 403\", () => pm.response.to.have.status(403));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"403 Update course 1 as learner → 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
             }
           ]
         },
@@ -1091,8 +2180,22 @@
           "request": {
             "method": "PATCH",
             "description": "**Expected:** `200`.\n\n**Why:** The admin may edit any course.",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/courses/1", "host": ["{{apiPrefix}}"], "path": ["courses", "1"]},
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"description\": \"REST, API design and web application architecture. (updated by admin)\"\n}"
@@ -1101,7 +2204,11 @@
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"200 Update course 1 as admin\", () => pm.response.to.have.status(200));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"200 Update course 1 as admin\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
           ]
         },
@@ -1110,16 +2217,44 @@
           "request": {
             "method": "PATCH",
             "description": "**Expected:** `401`.\n\n**Why:** The signature check rejects any edited token.",
-            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "not.a.validtoken", "type": "string"}]},
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/courses/1", "host": ["{{apiPrefix}}"], "path": ["courses", "1"]},
-            "body": {"mode": "raw", "raw": "{\n  \"title\": \"x\"\n}"}
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "not.a.validtoken",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"x\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test(\"401 Update course 1 with a forged token → 401\", () => pm.response.to.have.status(401));"]
+                "exec": [
+                  "pm.test(\"401 Update course 1 with a forged token → 401\", () => pm.response.to.have.status(401));"
+                ]
               }
             }
           ]
@@ -1127,7 +2262,418 @@
       ]
     },
     {
-      "name": "8. Tokens",
+      "name": "8. Library, copies and profile",
+      "description": "What the study app uses besides the three entities.",
+      "item": [
+        {
+          "name": "Library",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{apiPrefix}}/library",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "library"
+              ]
+            },
+            "description": "**Expected:** `200` with every course the caller may read, topics and cards included.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{learnerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 library\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My courses (author)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{apiPrefix}}/courses?scope=mine",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "mine"
+                }
+              ]
+            },
+            "description": "**Expected:** `200` with the own courses only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 own courses only\", () => { pm.response.to.have.status(200); pm.response.json().data.forEach(c => pm.expect(c.ownerName).to.equal(\"Jonas Author\")); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Copy course 1 as learner",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1/copy",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "copy"
+              ]
+            },
+            "description": "**Expected:** `201` with a private copy; the clean-up deletes it, so the run can be repeated.\n\n**Why:** `409` when the learner already has a copy, e.g. after a run that was stopped: delete that course first.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{learnerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"201 private copy\", () => pm.response.to.have.status(201));",
+                  "const copy = pm.response.json();",
+                  "pm.test(\"copy links to its source\", () => pm.expect(copy).to.include({ copiedFromId: 1, visibility: \"Private\" }));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"copiedCourseId\", copy.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Copy your own course → 409",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{apiPrefix}}/courses/1/copy",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "1",
+                "copy"
+              ]
+            },
+            "description": "**Expected:** `409`: it is yours already.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"409 already yours\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review queue of course 1 (author)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{apiPrefix}}/review/queue?courseId=1",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "review",
+                "queue"
+              ],
+              "query": [
+                {
+                  "key": "courseId",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "**Expected:** `200` with cards of this course only.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{authorToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 queue\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{apiPrefix}}/me",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "**Expected:** `200` with name, email and role.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{learnerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 own profile\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().email).to.equal(\"learner@recall.local\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Choose what fault reports may hold",
+          "request": {
+            "method": "PUT",
+            "description": "**Expected:** `200` with the saved choice.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{learnerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/me/diagnostics",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "me",
+                "diagnostics"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"share\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 choice saved\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().share).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Change my role → 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/me",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"Administrator\"\n}"
+            },
+            "description": "**Expected:** `400`: a profile has a name and an icon to change, nothing else.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{learnerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"400 unknown property\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload a picture as text → 415",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "not a picture"
+            },
+            "url": {
+              "raw": "{{apiPrefix}}/media",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "media"
+              ]
+            },
+            "description": "**Expected:** `415`: a picture is sent as `image/webp`.\n\nValid uploads, card edits, imports and course copies can return `409` with `errors[0].code = PICTURE_QUOTA` and the message `Your picture storage is full. Remove unused pictures from your cards or use smaller pictures.` Distinct pictures count once per account by stored size. Pending uploads reserve space for 24 hours.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{learnerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"415 only WebP is accepted\", () => pm.response.to.have.status(415));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read an unknown picture → 404",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{apiPrefix}}/media/000000000000.webp",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "media",
+                "000000000000.webp"
+              ]
+            },
+            "description": "**Expected:** `404`.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"404 unknown picture\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Tokens",
       "description": "Registration, refresh-token rotation with reuse detection, logout.",
       "item": [
         {
@@ -1135,9 +2681,25 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `409 CONFLICT`.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/register", "host": ["{{apiPrefix}}"], "path": ["auth", "register"]},
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/register",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"author@recall.local\",\n  \"password\": \"SomePass123!\",\n  \"displayName\": \"Duplicate\"\n}"
@@ -1146,7 +2708,11 @@
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"409 Register with taken email → 409\", () => pm.response.to.have.status(409));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"409 Register with taken email → 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
             }
           ]
         },
@@ -1155,9 +2721,25 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `201` with tokens; the new user is a Contributor.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/register", "host": ["{{apiPrefix}}"], "path": ["auth", "register"]},
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/register",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"demo-{{$timestamp}}@recall.local\",\n  \"password\": \"Demo12345!\",\n  \"displayName\": \"Demo User\"\n}"
@@ -1166,7 +2748,11 @@
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"201 Register new user\", () => pm.response.to.have.status(201));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"201 Register new user\", () => pm.response.to.have.status(201));"
+                ]
+              }
             }
           ]
         },
@@ -1175,10 +2761,29 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `200` with a new access and refresh token; the old refresh token is now used up.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/refresh", "host": ["{{apiPrefix}}"], "path": ["auth", "refresh"]},
-            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"}
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/refresh",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
           },
           "event": [
             {
@@ -1200,15 +2805,38 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `401`; the whole token family is revoked.\n\n**Why:** Reuse means the token was stolen.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/refresh", "host": ["{{apiPrefix}}"], "path": ["auth", "refresh"]},
-            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{oldRefreshToken}}\"\n}"}
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/refresh",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{oldRefreshToken}}\"\n}"
+            }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"401 Reuse the old refresh token → 401\", () => pm.response.to.have.status(401));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"401 Reuse the old refresh token → 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
             }
           ]
         },
@@ -1217,10 +2845,29 @@
           "request": {
             "method": "POST",
             "description": "**Expected:** `401`.",
-            "auth": { "type": "noauth" },
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/refresh", "host": ["{{apiPrefix}}"], "path": ["auth", "refresh"]},
-            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"}
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/refresh",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
           },
           "event": [
             {
@@ -1234,22 +2881,917 @@
           ]
         },
         {
+          "name": "Use the access token of the revoked session → 401",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{apiPrefix}}/me/dashboard",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "me",
+                "dashboard"
+              ]
+            },
+            "description": "**Expected:** `401`: a revoked session ends its access tokens at once."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"401: the access token's sid family was revoked\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"WWW-Authenticate challenge\", () => pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Bearer\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as admin again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@recall.local\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "description": "**Expected:** `200` with a new session for the clean-up.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 on admin login\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"adminToken\", body.accessToken);",
+                  "pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+                  "pm.collectionVariables.set(\"refreshToken\", body.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Logout",
           "request": {
             "method": "POST",
-            "description": "**Expected:** `204`: revokes the refresh token and clears the cookie.\n\n**Why:** The access token stays valid until it expires (15 min).",
-            "header": [{"key": "Content-Type", "value": "application/json"}],
-            "url": {"raw": "{{apiPrefix}}/auth/logout", "host": ["{{apiPrefix}}"], "path": ["auth", "logout"]},
-            "body": {"mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"}
+            "description": "**Expected:** `204`: ends the session and clears the cookie.\n\n**Why:** The access token of this session stops working at once.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/logout",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
           },
-          "event": [{"listen": "test", "script": {"exec": ["pm.test(\"204 Logout\", () => pm.response.to.have.status(204));"]}}]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"204 Logout\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "9. Cleanup",
+      "name": "10. Security (Lab 2: JWT, CSRF, TOTP)",
+      "description": "Lab 2 defense: JWT claims and rotation, signed double-submit CSRF token, TOTP two-factor (+1 bonus). Open the Visualize tab on the register, sessions and TOTP setup requests.",
+      "item": [
+        {
+          "name": "Register demo user (201) - JWT in Visualize tab",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/register",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{secEmail}}\",\n  \"password\": \"{{secPassword}}\",\n  \"displayName\": \"Security Lab\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.collectionVariables.set('secEmail', `security-${Date.now()}@example.test`);",
+                  "pm.collectionVariables.set('secPassword', 'Lab2-' + pm.variables.replaceIn('{{$randomUUID}}'));",
+                  "pm.collectionVariables.unset('secTotpSecret');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('CSRF token returned', () => pm.expect(body.csrfToken).to.match(/^[\\w-]+\\.[\\w-]+$/));",
+                  "pm.test('refresh cookie is HttpOnly', () => pm.expect(pm.response.headers.all().filter(h => h.key.toLowerCase() === 'set-cookie').map(h => h.value).join(';')).to.match(/recall_refresh=[^;]+;.*httponly/i));",
+                  "pm.collectionVariables.set('secToken', body.accessToken);",
+                  "pm.collectionVariables.set('secCsrf', body.csrfToken);",
+                  "const decode = (part) => JSON.parse(require('crypto-js').enc.Base64.parse(",
+                  "  part.replace(/-/g, '+').replace(/_/g, '/')).toString(require('crypto-js').enc.Utf8));",
+                  "const jwtParts = body.accessToken.split('.');",
+                  "const claims = decode(jwtParts[1]);",
+                  "pm.visualizer.set(`",
+                  "<style>body{font-family:sans-serif} .h{color:#b3432c}.p{color:#3563a8}.s{color:#2e7d64} code{word-break:break-all}</style>",
+                  "<h3>Access token (JWT)</h3>",
+                  "<p><code><span class=\"h\">{{h}}</span>.<span class=\"p\">{{p}}</span>.<span class=\"s\">{{s}}</span></code></p>",
+                  "<table border=\"1\" cellpadding=\"4\">{{#each claims}}<tr><th>{{@key}}</th><td>{{this}}</td></tr>{{/each}}</table>",
+                  "<h3>CSRF token</h3><p><code>{{csrf}}</code></p>`,",
+                  "  { h: jwtParts[0], p: jwtParts[1], s: jwtParts[2], claims: Object.assign({}, decode(jwtParts[0]), claims), csrf: body.csrfToken });",
+                  "pm.collectionVariables.set('secSid', claims.sid);",
+                  "pm.test('JWT carries sub, role, sid, jti, exp', () => pm.expect(claims).to.include.keys('sub', 'role', 'sid', 'jti', 'exp'));",
+                  "pm.test('access token lives 15 min', () => pm.expect(claims.exp - Math.floor(Date.now() / 1000)).to.be.within(840, 905));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sessions: list (sid = current session)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/sessions",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "sessions"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const sessions = pm.response.json();",
+                  "const current = sessions.find(s => s.current);",
+                  "pm.test('current session matches the JWT sid claim', () => pm.expect(current.id).to.eql(pm.collectionVariables.get('secSid')));",
+                  "pm.visualizer.set(`<table border=1 cellpadding=4><tr><th>session</th><th>started</th><th>rotations</th><th>active</th><th>current</th></tr>{{#each s}}<tr><td>{{id}}</td><td>{{startedAt}}</td><td>{{rotations}}</td><td>{{active}}</td><td>{{current}}</td></tr>{{/each}}</table>`, { s: sessions });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CSRF: cookie refresh WITHOUT header (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/refresh",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('403: cookie alone is not enough', () => pm.response.to.have.status(403));",
+                  "pm.test('error code CSRF_TOKEN_INVALID', () => pm.expect(pm.response.json().errors[0].code).to.eql('CSRF_TOKEN_INVALID'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CSRF: cookie refresh with FORGED header (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "forged.c2lnbmF0dXJl"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/refresh",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('403: header must equal the cookie and carry a valid signature', () => pm.response.to.have.status(403));",
+                  "pm.test('error code CSRF_TOKEN_INVALID', () => pm.expect(pm.response.json().errors[0].code).to.eql('CSRF_TOKEN_INVALID'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CSRF: cookie refresh with valid header (200, rotated)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{secCsrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/refresh",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 rotated', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('cookie flow keeps the refresh token out of JSON', () => pm.expect(body.refreshToken).to.eql(''));",
+                  "pm.test('new CSRF token issued', () => pm.expect(body.csrfToken).to.not.eql(pm.collectionVariables.get('secCsrf')));",
+                  "pm.collectionVariables.set('secCsrf', body.csrfToken);",
+                  "pm.collectionVariables.set('secToken', body.accessToken);",
+                  "const decode = (part) => JSON.parse(require('crypto-js').enc.Base64.parse(",
+                  "  part.replace(/-/g, '+').replace(/_/g, '/')).toString(require('crypto-js').enc.Utf8));",
+                  "const jwtParts = body.accessToken.split('.');",
+                  "const claims = decode(jwtParts[1]);",
+                  "pm.visualizer.set(`",
+                  "<style>body{font-family:sans-serif} .h{color:#b3432c}.p{color:#3563a8}.s{color:#2e7d64} code{word-break:break-all}</style>",
+                  "<h3>Access token (JWT)</h3>",
+                  "<p><code><span class=\"h\">{{h}}</span>.<span class=\"p\">{{p}}</span>.<span class=\"s\">{{s}}</span></code></p>",
+                  "<table border=\"1\" cellpadding=\"4\">{{#each claims}}<tr><th>{{@key}}</th><td>{{this}}</td></tr>{{/each}}</table>",
+                  "<h3>CSRF token</h3><p><code>{{csrf}}</code></p>`,",
+                  "  { h: jwtParts[0], p: jwtParts[1], s: jwtParts[2], claims: Object.assign({}, decode(jwtParts[0]), claims), csrf: body.csrfToken });",
+                  "pm.test('same session (sid) after rotation', () => pm.expect(claims.sid).to.eql(pm.collectionVariables.get('secSid')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: status before setup (200, disabled)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/totp",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "totp"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 and 2FA is off\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().enabled).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: setup (QR code in Visualize tab)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/totp/setup",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "totp",
+                "setup"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('otpauth URI carries the secret', () => pm.expect(body.otpAuthUri).to.include('secret=' + body.secret));",
+                  "pm.collectionVariables.set('secTotpSecret', body.secret);",
+                  "pm.visualizer.set(`<h3>Scan with an authenticator app</h3><img src=\"{{qr}}\"/><p>Secret: <code>{{secret}}</code></p><p><code>{{uri}}</code></p>`, { qr: body.qrCodeDataUri, secret: body.secret, uri: body.otpAuthUri });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: enable with a wrong code (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/totp/enable",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "totp",
+                "enable"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"000000\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));",
+                  "pm.test('error code TOTP_INVALID', () => pm.expect(pm.response.json().errors[0].code).to.eql('TOTP_INVALID'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: enable with the computed code (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/totp/enable",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "totp",
+                "enable"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{totpPrev}}\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 enabled', () => pm.response.to.have.status(200));",
+                  "pm.test('enabled = true', () => pm.expect(pm.response.json().enabled).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: login without code (401 TOTP_REQUIRED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{secEmail}}\",\n  \"password\": \"{{secPassword}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));",
+                  "pm.test('error code TOTP_REQUIRED', () => pm.expect(pm.response.json().errors[0].code).to.eql('TOTP_REQUIRED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: login with password + code (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{secEmail}}\",\n  \"password\": \"{{secPassword}}\",\n  \"totpCode\": \"{{totpNow}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('secToken', body.accessToken);",
+                  "pm.collectionVariables.set('secCsrf', body.csrfToken);",
+                  "// The replay sends this very code: totpNow is computed again before every request.",
+                  "pm.collectionVariables.set('totpUsed', pm.collectionVariables.get('totpNow'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: replay the same code (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{secEmail}}\",\n  \"password\": \"{{secPassword}}\",\n  \"totpCode\": \"{{totpUsed}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('401: a code works only once', () => pm.response.to.have.status(401));",
+                  "pm.test('error code TOTP_INVALID', () => pm.expect(pm.response.json().errors[0].code).to.eql('TOTP_INVALID'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TOTP: disable (200)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/totp/disable",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "totp",
+                "disable"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{totpNext}}\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200 disabled', () => pm.response.to.have.status(200));",
+                  "pm.test('enabled = false', () => pm.expect(pm.response.json().enabled).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sessions: revoke the first (register) session (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/sessions/{{secSid}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "sessions",
+                "{{secSid}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{secToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CSRF: cookie logout with FORGED header (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "forged.value"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/logout",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('403: the cookie alone cannot end the session', () => pm.response.to.have.status(403));",
+                  "pm.test('error code CSRF_TOKEN_INVALID', () => pm.expect(pm.response.json().errors[0].code).to.eql('CSRF_TOKEN_INVALID'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout through the cookie + CSRF header (204)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{secCsrf}}"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/logout",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "const secret = pm.collectionVariables.get('secTotpSecret');",
+              "if (secret) {",
+              "  const CryptoJS = require('crypto-js');",
+              "  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';",
+              "  let bits = '';",
+              "  for (const ch of secret.replace(/=+$/, '')) bits += alphabet.indexOf(ch).toString(2).padStart(5, '0');",
+              "  let keyHex = '';",
+              "  for (let i = 0; i + 8 <= bits.length; i += 8) keyHex += parseInt(bits.substr(i, 8), 2).toString(16).padStart(2, '0');",
+              "  const code = (offset) => {",
+              "    const counter = (Math.floor(Date.now() / 1000 / 30) + offset).toString(16).padStart(16, '0');",
+              "    const mac = CryptoJS.HmacSHA1(CryptoJS.enc.Hex.parse(counter), CryptoJS.enc.Hex.parse(keyHex)).toString();",
+              "    const o = parseInt(mac.slice(-1), 16);",
+              "    return String((parseInt(mac.substr(o * 2, 8), 16) & 0x7fffffff) % 1000000).padStart(6, '0');",
+              "  };",
+              "  pm.collectionVariables.set('totpPrev', code(-1));",
+              "  pm.collectionVariables.set('totpNow', code(0));",
+              "  pm.collectionVariables.set('totpNext', code(1));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Cleanup",
       "description": "Deletes everything the run created, children first, so the run can be repeated.",
       "item": [
+        {
+          "name": "Login as admin for the clean-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiPrefix}}/auth/login",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@recall.local\",\n  \"password\": \"Admin123!\"\n}"
+            },
+            "description": "**Expected:** `200`: the logout in folder 9 ended the admin session.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200 on admin login\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set(\"adminToken\", body.accessToken);",
+                  "pm.collectionVariables.set(\"accessToken\", body.accessToken);",
+                  "pm.collectionVariables.set(\"refreshToken\", body.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "List cards of created topic",
           "request": {
@@ -1257,10 +3799,20 @@
             "description": "**Expected:** `200`; remembers the card ids.",
             "url": {
               "raw": "{{apiPrefix}}/topics/{{newTopicId}}/cards?pageSize=100",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "{{newTopicId}}", "cards"],
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{newTopicId}}",
+                "cards"
+              ],
               "query": [
-                { "key": "pageSize", "value": "100", "description": "" }
+                {
+                  "key": "pageSize",
+                  "value": "100",
+                  "description": ""
+                }
               ]
             }
           },
@@ -1283,8 +3835,13 @@
             "description": "**Expected:** `204` once its cards are gone.\n\n**Why:** The pre-request script deletes the cards first.",
             "url": {
               "raw": "{{apiPrefix}}/topics/{{newTopicId}}",
-              "host": ["{{apiPrefix}}"],
-              "path": ["topics", "{{newTopicId}}"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "topics",
+                "{{newTopicId}}"
+              ]
             }
           },
           "event": [
@@ -1301,7 +3858,11 @@
             },
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"204 Delete created topic\", () => pm.response.to.have.status(204));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"204 Delete created topic\", () => pm.response.to.have.status(204));"
+                ]
+              }
             }
           ]
         },
@@ -1312,14 +3873,228 @@
             "description": "**Expected:** `204`: the success side of the 409 in Courses.",
             "url": {
               "raw": "{{apiPrefix}}/courses/{{newCourseId}}",
-              "host": ["{{apiPrefix}}"],
-              "path": ["courses", "{{newCourseId}}"]
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "{{newCourseId}}"
+              ]
             }
           },
           "event": [
             {
               "listen": "test",
-              "script": { "exec": ["pm.test(\"204 Delete created course\", () => pm.response.to.have.status(204));"] }
+              "script": {
+                "exec": [
+                  "pm.test(\"204 Delete created course\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete the learner's copy of course 1",
+          "request": {
+            "method": "DELETE",
+            "description": "**Expected:** `204`: the next run can copy course 1 again.\n\n**Why:** The pre-request script deletes its cards and then its topics first.",
+            "url": {
+              "raw": "{{apiPrefix}}/courses/{{copiedCourseId}}",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "courses",
+                "{{copiedCourseId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const api = (method, path, then) => pm.sendRequest({",
+                  "  url: pm.variables.replaceIn(`{{apiPrefix}}/${path}`), method,",
+                  "  header: { Authorization: `Bearer ${pm.collectionVariables.get(\"accessToken\")}` },",
+                  "}, (err, res) => {",
+                  "  if (err || res.code >= 400) console.log(`${method} ${path}: ${err || res.code}`);",
+                  "  else then(res);",
+                  "});",
+                  "// One after the other: a topic can go only when its cards are gone.",
+                  "const each = (items, act, done) => items.length ? act(items[0], () => each(items.slice(1), act, done)) : done();",
+                  "const course = pm.collectionVariables.get(\"copiedCourseId\");",
+                  "api(\"GET\", `courses/${course}/topics?pageSize=100`, (topics) =>",
+                  "  each(topics.json().data, (topic, next) =>",
+                  "    api(\"GET\", `topics/${topic.id}/cards?pageSize=100`, (cards) =>",
+                  "      each(cards.json().data, (card, nextCard) => api(\"DELETE\", `cards/${card.id}`, nextCard), () =>",
+                  "        api(\"DELETE\", `topics/${topic.id}`, next))), () => {}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"204 Delete the learner's copy\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "12. Password links",
+      "description": "The administrator handoff is the only password recovery path. No email is sent. The default requests check refusals. For a disposable account, use a recent administrator login to issue a link to a non-administrator. Check the token without consuming it, then submit it once within 20 minutes with newPassword, confirmPassword and the current totpCode if enrolled. All previous sessions end. Never store real links in this collection.",
+      "item": [
+        {
+          "name": "List people (administrator only)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"search\":\"Robin\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiPrefix}}/admin/access",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "admin",
+                "access"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 List people (administrator only)\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Issue a link (administrator only)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{apiPrefix}}/admin/access/0/password-link",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "admin",
+                "access",
+                "0",
+                "password-link"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 Issue a link (administrator only)\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check an unavailable link",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\":\"invalid\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiPrefix}}/auth/password-link/check",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "password-link",
+                "check"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Check an unavailable link\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Decline an unavailable password link",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\":\"invalid\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{apiPrefix}}/auth/password-link",
+              "host": [
+                "{{apiPrefix}}"
+              ],
+              "path": [
+                "auth",
+                "password-link"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Decline an unavailable password link\", () => pm.response.to.have.status(400));"
+                ]
+              }
             }
           ]
         }

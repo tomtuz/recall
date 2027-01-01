@@ -1,0 +1,18 @@
+.by {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* short, and its shield is never cut off */
+.by[data-admin] {
+  flex: none;
+}
+
+.shield {
+  display: inline-block;
+  margin-left: 0.25em;
+  color: var(--t-gold, var(--rc-honey-ink));
+  vertical-align: -0.125em;
+}

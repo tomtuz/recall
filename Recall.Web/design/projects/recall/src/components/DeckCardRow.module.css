@@ -1,0 +1,128 @@
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9rem);
+  align-items: center;
+  gap: var(--rc-space-4);
+  min-height: 2.75rem;
+  padding-left: var(--rc-space-2);
+  border-bottom: 1px solid var(--rc-line);
+  transition: background-color var(--rc-fast) var(--rc-ease);
+  /* a line out of sight is not drawn */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 2.75rem;
+}
+
+/* a line stands between two rows, never under the last one */
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row[data-owned] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 9rem) 5.5rem auto;
+  gap: 0 var(--rc-space-3);
+}
+
+.question {
+  min-width: 0;
+  color: var(--rc-ink);
+  text-decoration: none;
+}
+
+.question span,
+.topic {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:is([data-design="night"], [data-design="day"]) .question span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.32;
+}
+
+:is([data-design="night"], [data-design="day"]) .question {
+  padding-block: var(--rc-space-2);
+}
+
+/* the whole line opens the card; its menu stands above that */
+a.question::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.row > :last-child:not(.topic) {
+  z-index: 1;
+}
+
+/* an open menu lies over the lines below it */
+.row:has([aria-expanded="true"]) {
+  z-index: 2;
+  content-visibility: visible;
+}
+
+.topic,
+.when {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.when {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.when[data-now] {
+  color: light-dark(rgb(var(--rc-c-rust)), rgb(var(--rc-c-amber)));
+  font-weight: var(--rc-weight-medium);
+}
+
+.more {
+  color: var(--rc-ink-soft);
+}
+
+@media (hover: hover) {
+  .row[data-owned]:hover {
+    background: var(--rc-hover);
+  }
+}
+
+a.question:focus-visible {
+  outline: none;
+}
+
+.row:has(a.question:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -3px;
+}
+
+@container siteframe (max-width: 48rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row[data-owned] {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  :is([data-design="night"], [data-design="day"]) .row[data-owned] {
+    grid-template-columns: minmax(0, 1fr) 4.5rem auto;
+    column-gap: var(--rc-space-2);
+    padding-left: 0;
+  }
+
+  :is([data-design="night"], [data-design="day"]) .when {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .topic {
+    display: none;
+  }
+}

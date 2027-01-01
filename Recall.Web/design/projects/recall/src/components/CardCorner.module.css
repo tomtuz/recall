@@ -1,0 +1,234 @@
+/* --tools-at: how far the corner's fingertip stands from the card's foot. --text-side (the card's
+   own): how far its words stand from its sides. --tools-foot: how far
+   the words already end from the card's bottom. Both belong to the frame printed on the card. */
+.tools,
+.above {
+  --tools-at: 0.35rem;
+  --tools-foot: 1rem;
+}
+
+:is([data-frame="framed"], [data-frame="linen"]) :is(.tools, .above) {
+  --tools-at: 0.8rem;
+}
+
+[data-frame="olive"] :is(.tools, .above) {
+  --tools-at: 0.95rem;
+  --tools-foot: 1.3rem;
+}
+
+[data-frame="tiles"] :is(.tools, .above) {
+  --tools-at: 1.1rem;
+  --tools-foot: 1.55rem;
+}
+
+/* inside the turned corner */
+[data-frame="engraved"] :is(.tools, .above) {
+  --tools-at: 1.6rem;
+  --tools-foot: 2.45rem;
+}
+
+[data-body="gilt"] :is(.tools, .above) {
+  --tools-line: 45%; /* its line is only a pale imprint */
+  --tools-at: 0.9rem;
+  --tools-foot: 1.5rem;
+}
+
+/* The words end above the tools. A clear border and not padding: long text scrolls out of sight
+   over it, and it is there on both sides of the card, so nothing moves. */
+.above {
+  border-bottom: calc(var(--tools-at) + 2.75rem - var(--tools-foot)) solid transparent;
+  mask-origin: padding-box;
+  mask-clip: padding-box;
+}
+
+/* One line under the words and as wide as they are: the cog ends where they end, and on a phone the
+   seventh icon begins where they begin. The step comes from the width of this line, so another
+   card, another width or one icon fewer needs nothing of its own. */
+.tools {
+  position: absolute;
+  z-index: 4;
+  right: var(--text-side, 1rem);
+  bottom: var(--tools-at);
+  left: var(--text-side, 1rem);
+  display: flex;
+  justify-content: flex-end;
+  container-type: inline-size;
+  /* the line printed round the card, a little nearer to its ink */
+  color: color-mix(
+    in srgb,
+    var(--t-frame, rgb(var(--rc-c-old-gold))) var(--tools-line, 70%),
+    currentColor
+  );
+  pointer-events: none;
+}
+
+.tools > * {
+  --step: min(2.875rem, (100cqi - 1.25rem) / 6);
+}
+
+.tools :is(button, a) {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--step);
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-md);
+  background: none;
+  color: inherit;
+  opacity: 0.8;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* On narrow cards (42px step), widen closed cog/eye outward to 44px with zero overlap or shift. */
+.tools:not([data-open]) .cog::after,
+.tools:not([data-open]) .eye::after {
+  position: absolute;
+  content: "";
+}
+
+.tools:not([data-open]) .cog::after {
+  inset: 0 -2px 0 0;
+}
+
+.tools:not([data-open]) .eye::after {
+  inset: 0 0 0 -2px;
+}
+
+.tools .cog {
+  margin-right: calc((1.25rem - var(--step)) / 2); /* the icon ends the line, not its fingertip */
+  opacity: 0.5;
+}
+
+.tools .eye {
+  opacity: 0.32;
+  transition: opacity 200ms var(--rc-ease);
+}
+
+.tools[data-open] .eye {
+  opacity: 0.8;
+}
+
+.tools[data-open] .cog {
+  opacity: 1;
+}
+
+/* the way out: words in the ink of the card's small labels, at the other end of the line. On a
+   phone it stands in the row under the card instead (StudyStage) */
+.tools .end {
+  display: var(--card-end, grid);
+  position: absolute; /* the row keeps its place while it is hidden */
+  left: 0;
+  width: auto;
+  color: var(--t-label, currentColor);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  opacity: 1;
+}
+
+/* the opened row takes this place on a phone */
+@container (max-width: 25rem) {
+  .tools[data-open] .end {
+    visibility: hidden;
+  }
+}
+
+/* only their outline */
+:is(.cog, .eye) path[fill] {
+  display: none;
+}
+
+.row {
+  display: contents;
+}
+
+/* Each comes from its neighbour on the right and fades in, the nearest first. */
+.tools .row > * {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(100%);
+  transition:
+    transform 160ms var(--rc-ease),
+    opacity 120ms linear,
+    visibility 0s 160ms;
+}
+
+.tools[data-open] .row > * {
+  visibility: visible;
+  opacity: 0.8;
+  transform: none;
+  transition:
+    transform 280ms var(--rc-ease) calc(var(--nth) * 35ms),
+    opacity 220ms linear calc(var(--nth) * 35ms),
+    visibility 0s;
+}
+
+.row > :nth-last-child(1) {
+  --nth: 0;
+}
+.row > :nth-last-child(2) {
+  --nth: 1;
+}
+.row > :nth-last-child(3) {
+  --nth: 2;
+}
+.row > :nth-last-child(4) {
+  --nth: 3;
+}
+.row > :nth-last-child(5) {
+  --nth: 4;
+}
+
+.tools[data-open] .row > button:disabled {
+  opacity: 0.35;
+}
+
+.tools :is(button, a):focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -4px;
+}
+
+.tools :is(.cog, .eye):is(:focus-visible, :active),
+.tools[data-open] .row > :is(:focus-visible, :active) {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .tools .end:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .tools :is(.cog, .eye):hover,
+  .tools[data-open] .row > :not(:disabled):hover {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cog svg {
+    transition: rotate 260ms var(--rc-ease);
+  }
+
+  .cog[aria-expanded="true"] svg {
+    rotate: -60deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tools .row > *,
+  .tools[data-open] .row > * {
+    transform: none;
+    transition: none;
+  }
+
+  .tools .eye {
+    transition: none;
+  }
+}

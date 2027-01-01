@@ -1,0 +1,184 @@
+.summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  justify-items: center;
+  gap: var(--rc-space-3);
+  padding: var(--rc-space-6) var(--rc-space-4);
+  text-align: center;
+}
+
+/* the session's books, laid like a hand of cards: the most studied in front */
+.books {
+  display: flex;
+  max-width: calc(100% - var(--rc-space-4));
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--rc-space-3) 0 var(--rc-space-4);
+}
+
+.book {
+  z-index: 1;
+  width: 9.5rem;
+  min-width: 0;
+  animation: lay var(--rc-slow) var(--rc-ease) both;
+}
+
+.book:nth-child(2) {
+  z-index: 0;
+  order: -1;
+  width: 8rem;
+  margin-right: -2.5rem;
+  rotate: -7deg;
+  animation-delay: 90ms;
+}
+
+.book:nth-child(3) {
+  z-index: 0;
+  width: 8rem;
+  margin-left: -2.5rem;
+  rotate: 7deg;
+  animation-delay: 160ms;
+}
+
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem);
+  }
+}
+
+.title {
+  font-size: var(--rc-text-3xl);
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+.lead {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-prose);
+}
+
+.lead strong {
+  color: var(--rc-ink);
+}
+
+/* the study page's four boxes (ThemeRatings), here with their counts; solid, so no picture shows behind them */
+.tally {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rc-space-3);
+  width: min(100%, 37rem);
+  margin-top: var(--rc-space-3);
+}
+
+.tally > div {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-1) var(--rc-space-3);
+  border: 1px solid color-mix(in srgb, var(--r-tint) 45%, var(--rc-line));
+  border-radius: var(--rc-radius-sm);
+  background: color-mix(in srgb, var(--r-tint) var(--r-share, 62%), var(--rc-surface));
+}
+
+.tally [data-rating="again"] {
+  --r-tint: var(--rc-rate-again);
+}
+
+.tally [data-rating="hard"] {
+  --r-tint: var(--rc-rate-hard);
+}
+
+.tally [data-rating="good"] {
+  --r-tint: var(--rc-rate-good);
+}
+
+.tally [data-rating="easy"] {
+  --r-tint: var(--rc-rate-easy);
+}
+
+.tally [data-none] {
+  --r-share: 32%;
+}
+
+.tally dt {
+  font-weight: var(--rc-weight-medium);
+}
+
+.tally dd {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-2xl);
+  font-variant-numeric: lining-nums;
+  line-height: 1.1;
+}
+
+@container siteframe (max-width: 40rem) {
+  .tally {
+    gap: var(--rc-space-2);
+  }
+
+  .tally > div {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: var(--rc-space-2) var(--rc-space-1);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--rc-space-2);
+  margin-top: var(--rc-space-4);
+}
+
+/* narrow: the two next steps stack, both as wide as the wider one */
+@container siteframe (max-width: 22rem) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* a low window (a phone's browser with its bars showing): the book gives way, so the next step is
+   seen without scrolling */
+@media (max-height: 48rem) {
+  .summary {
+    padding-block: var(--rc-space-3);
+  }
+
+  .books {
+    --book: clamp(5.5rem, 9.5rem - (48rem - 100svh) * 0.3, 9.5rem);
+
+    padding: 0 0 var(--rc-space-2);
+  }
+
+  .book {
+    width: var(--book);
+  }
+
+  .book:nth-child(n + 2) {
+    width: calc(var(--book) * 0.84);
+  }
+
+  .tally {
+    margin-top: 0;
+  }
+
+  .actions {
+    margin-top: var(--rc-space-1);
+  }
+}
+
+@media (max-height: 40rem) {
+  .books {
+    display: none;
+  }
+}

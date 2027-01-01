@@ -1,0 +1,130 @@
+.dialog.dialog[data-size] {
+  /* outweighs Dialog's own size rule */
+  --dialog-width: 54rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--rc-space-6);
+  align-items: start;
+}
+
+/* the book stays in view while the pictures scroll under the dialog's sticky title */
+.preview {
+  position: sticky;
+  top: 5.5rem;
+  display: grid;
+  padding: var(--rc-space-2) 0 var(--rc-space-4);
+}
+
+/* Keep the book preview flat without 3D perspective transforms inside contain: paint sheets. */
+.book {
+  grid-area: 1 / 1;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.25rem, 1fr));
+  gap: var(--rc-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  contain: layout style;
+}
+
+.legend {
+  composes: srOnly from "../a11y.module.css";
+}
+
+.option {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-self: start;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-1);
+  border-radius: var(--rc-radius-md);
+  outline: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--rc-slow) var(--rc-ease),
+    outline-color var(--rc-slow) var(--rc-ease);
+}
+
+.option[data-selected] {
+  outline-color: var(--rc-ink);
+  background: var(--rc-sunk);
+}
+
+.option:has(:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: var(--rc-hover);
+  }
+}
+
+/* the native radio carries state and keys; the picture is its visible face */
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--rc-radius-sm);
+  object-fit: cover;
+  object-position: 50% 80%;
+}
+
+.name {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.option[data-selected] .name {
+  color: var(--rc-ink);
+}
+
+.error {
+  margin-right: auto;
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book {
+    animation: none;
+  }
+}
+
+@container siteframe (max-width: 40rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--rc-space-4);
+  }
+
+  .preview {
+    position: static;
+    justify-self: center;
+    width: 8.5rem;
+  }
+
+  .choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--rc-space-2);
+  }
+}

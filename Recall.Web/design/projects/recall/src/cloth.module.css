@@ -1,0 +1,82 @@
+/* Book cloth: one colour per painted scene, taken from the scene's own sky so the painting
+   runs into the cloth. Used by the covers and by the spine beside a study card. */
+.cloth {
+  --cloth: #6d2130;
+  --cloth-gilt: #ecc98a;
+  --cloth-ink: #fff3dc;
+  --page-edge: light-dark(#f4e8cf, #b7a585);
+  --page-line: light-dark(#d9c6a1, #8f7d5f);
+  --stamp: #fbf1dd;
+}
+
+.cloth[data-scene="ruin"] {
+  --cloth: #6d2130;
+}
+
+.cloth[data-scene="grove"] {
+  --cloth: #454a26;
+}
+
+.cloth[data-scene="hilltop"] {
+  --cloth: #2f4a63;
+}
+
+.cloth[data-scene="harbour"] {
+  --cloth: #5b3550;
+}
+
+.cloth[data-scene="aqueduct"] {
+  --cloth: #8a3f22;
+}
+
+.cloth[data-scene="observatory"] {
+  --cloth: #282f58;
+}
+
+.cloth[data-scene="library"] {
+  --cloth: #5a3520;
+}
+
+.cloth[data-scene="garden"] {
+  --cloth: #566039;
+}
+
+.cloth[data-scene="lighthouse"] {
+  --cloth: #1f5355;
+}
+
+.cloth[data-scene="theatre"] {
+  --cloth: #7a551b;
+}
+
+.cloth[data-scene="bridge"] {
+  --cloth: #33485a;
+}
+
+.cloth[data-scene="vineyard"] {
+  --cloth: #6b2f1f;
+}
+
+.cloth[data-scene="village"] {
+  --cloth: #1f4d74;
+}
+
+.cloth[data-scene="lavender"] {
+  --cloth: #4a3a63;
+}
+
+.cloth[data-scene="mountain"] {
+  --cloth: #2b5560;
+}
+
+.cloth[data-scene="cloister"] {
+  --cloth: #6b4a2c;
+}
+
+.cloth[data-scene="cosmos"] {
+  --cloth: #2b3157;
+}
+
+.cloth[data-scene="galaxy"] {
+  --cloth: #1f463f;
+}

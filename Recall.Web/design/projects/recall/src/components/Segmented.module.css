@@ -1,0 +1,120 @@
+/* the track hugs its options, even where a grid or column would stretch it */
+.group {
+  --fade: 1.75rem;
+
+  isolation: isolate;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-sunk);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* the end that hides options fades out (the track scrolls sideways) */
+.group[data-more="start"] {
+  mask-image: linear-gradient(to right, transparent, rgb(var(--rc-c-black)) var(--fade));
+}
+
+.group[data-more="end"] {
+  mask-image: linear-gradient(to left, transparent, rgb(var(--rc-c-black)) var(--fade));
+}
+
+.group[data-more="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    rgb(var(--rc-c-black)) var(--fade),
+    rgb(var(--rc-c-black)) calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+/* a track its owner stretches shares the room evenly */
+.option {
+  position: relative;
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-1);
+  min-width: var(--rc-target);
+  min-height: calc(var(--rc-target) - 8px);
+  padding: 0 var(--rc-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--rc-radius-pill);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  cursor: pointer;
+  transition:
+    color var(--rc-fast) var(--rc-ease),
+    transform var(--rc-fast) var(--rc-ease);
+}
+
+.option:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    color: var(--rc-ink);
+  }
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 0;
+}
+
+/* the same weight as the rest: a bolder word is wider and pushes its neighbours */
+.option[aria-checked="true"] {
+  color: var(--rc-ink);
+}
+
+/* the chosen pill is its own layer under the words, so it can slide (slide.js) */
+.option[aria-checked="true"]::before {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--rc-control-line);
+  border-radius: inherit;
+  background: var(--rc-surface);
+  box-shadow: var(--rc-shadow-sm);
+  content: "";
+}
+
+.group[data-size="sm"] .option {
+  min-height: var(--rc-target-sm);
+  min-width: var(--rc-target-sm);
+  padding: 0 var(--rc-space-2);
+  font-size: var(--rc-text-xs);
+}
+
+/* a fingertip: 44px options, 8px apart, in either size */
+@media (pointer: coarse) {
+  .group {
+    gap: var(--rc-space-2);
+  }
+
+  .option,
+  .group[data-size="sm"] .option {
+    min-width: var(--rc-target);
+    min-height: var(--rc-target);
+  }
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+}
+
+.icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}

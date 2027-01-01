@@ -3,18 +3,24 @@ using System.Security.Cryptography;
 namespace Recall.Api.Auth;
 
 /// <summary>
-/// PBKDF2 password hashing with a per-password salt. Good enough for a coursework
-/// project; ASP.NET Core's PasswordHasher does the same thing.
+/// PBKDF2-HMAC-SHA256 with a per-password salt, stored as "iterations.salt.key".
+/// 600 000 iterations is the OWASP 2023+ minimum; the stored count versions each
+/// hash, so older hashes still verify and are upgraded at the next login.
 /// </summary>
 public class PasswordHasher
 {
-    private const int Iterations = 100_000;
+    public const int Iterations = 600_000;
+    public const int MaxPasswordLength = 128;
+
+    public static string? CheckNew(string? password) =>
+        string.IsNullOrWhiteSpace(password) || password.Length < 8
+            ? "Password must be at least 8 characters."
+        : password.Length > MaxPasswordLength
+            ? $"Password must be at most {MaxPasswordLength} characters."
+        : null;
+
     private const int SaltSize = 16;
     private const int KeySize = 32;
-
-    // Verifying this for an unknown email keeps login timing close to a real
-    // account instead of returning immediately after the user lookup.
-    public static readonly string DummyHash = new PasswordHasher().Hash("not-a-real-password");
 
     public string Hash(string password)
     {
@@ -28,6 +34,18 @@ public class PasswordHasher
         );
         return $"{Iterations}.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(key)}";
     }
+
+    // Hash of a random password: verifying against it costs the same as a real check.
+    private readonly Lazy<string> missingUserHash = new(() =>
+        new PasswordHasher().Hash(Guid.NewGuid().ToString())
+    );
+
+    /// <summary>Same work as <see cref="Verify"/> for an unknown account, so timing does not
+    /// reveal it.</summary>
+    public void VerifyMissingUser(string password) => Verify(password, missingUserHash.Value);
+
+    public bool NeedsRehash(string stored) =>
+        !int.TryParse(stored.Split('.', 2)[0], out var iterations) || iterations < Iterations;
 
     public bool Verify(string password, string stored)
     {

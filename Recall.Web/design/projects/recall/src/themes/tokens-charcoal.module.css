@@ -1,0 +1,301 @@
+/* Dark Charcoal Bookcloth theme (charcoal-linen surface with matte gold accents) */
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] {
+  /* the colours its own parts share */
+  --ch-ink: #f3eee4;
+  --ch-ink-soft: #d6d0c5;
+  --ch-ink-faint: #a8a194;
+  --ch-gold-light: #f1da97;
+  --ch-gold: #c49b4a;
+  --ch-gold-warm: #e2c474;
+  --ch-gold-glint: #fff0be;
+  --rc-bg: light-dark(#f6efdf, #18191b);
+  --rc-surface: light-dark(#fffcf5, #222326);
+  --rc-sunk: light-dark(#efe7d5, #1d1e21);
+  --rc-sunk-strong: light-dark(#e3d8c1, #2c2d31);
+  --rc-ink: light-dark(#24211c, #f0ebe1);
+  --rc-ink-soft: light-dark(#635c51, #b0a99d);
+  --rc-line: light-dark(rgba(36, 33, 28, 0.14), rgba(236, 230, 219, 0.14));
+  --rc-control-line: light-dark(rgba(36, 33, 28, 0.28), rgba(236, 230, 219, 0.24));
+  --rc-hover: light-dark(#ede4d0, #2b2c30);
+  --rc-focus: light-dark(#8a6d33, #d4b678);
+  --rc-strong: light-dark(#3b3227, #c6a96c);
+  --rc-strong-hover: light-dark(#28221a, #d4b87d);
+  --rc-on-strong: light-dark(#fbf7ee, #1c160d);
+  --rc-leaf: light-dark(#ebe3d0, #2a2b2f);
+  --rc-leaf-hover: light-dark(#dfd4bc, #35363b);
+  --rc-leaf-ink: light-dark(#3b3227, #ebe4d6);
+  --rc-honey: light-dark(#f2e4c2, rgba(201, 171, 110, 0.24));
+  --rc-honey-hover: light-dark(#e8d4a6, rgba(201, 171, 110, 0.34));
+  --rc-honey-ink: light-dark(#2f220e, #eed8a8);
+  --rc-warning: light-dark(#f5ead2, rgba(188, 138, 56, 0.22));
+  --rc-warning-ink: light-dark(#6c4a12, #ebc477);
+  --rc-danger: light-dark(#f8dfd9, rgba(168, 62, 50, 0.26));
+  --rc-danger-ink: light-dark(#8b2c22, #f2a296);
+  --rc-danger-strong: light-dark(#8b2c22, #9e3f35);
+  --rc-on-danger-strong: light-dark(#fff9f7, #fdf3f1);
+  --rc-info: light-dark(#e1ebf3, rgba(96, 136, 174, 0.22));
+  --rc-info-ink: light-dark(#244b6d, #9fc2e4);
+  --t-paper: #f6efdf;
+  --t-paper-edge: #cfc4ae;
+  --t-frame: light-dark(rgba(150, 120, 62, 0.45), rgba(198, 169, 108, 0.45));
+  --t-label: light-dark(#7a6234, #c6a96c);
+  --t-head: light-dark(#24211c, #f0ebe1);
+  --t-figure: light-dark(#5b4620, #d4b678);
+  --t-bar: light-dark(#f6efdf, rgba(24, 25, 27, 0.92));
+  --t-scene: light-dark(#f6efdf, #18191b);
+  --t-cloth: light-dark(#ede5d4, #232427);
+  --t-owl: light-dark(#8a6d33, #c6a96c);
+  --t-panel: #18191b;
+  --t-panel-line: rgba(198, 169, 108, 0.35);
+  --rc-shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 250, 238, 0.04);
+  --rc-shadow-md: 0 14px 30px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.34);
+  --rc-shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.68), 0 6px 20px rgba(0, 0, 0, 0.44);
+  --charcoal-gold-leaf-soft: linear-gradient(
+    135deg,
+    rgba(126, 95, 37, 0.56) 0%,
+    rgba(241, 218, 151, 0.72) 22%,
+    rgba(196, 155, 74, 0.5) 45%,
+    rgba(255, 240, 190, 0.78) 63%,
+    rgba(120, 89, 32, 0.48) 84%,
+    rgba(226, 196, 116, 0.66) 100%
+  );
+  --charcoal-gold-btn: #c3a04e;
+  --charcoal-gold-btn-hover: #d0ae5e;
+  background-color: #141517;
+  background-image:
+    radial-gradient(
+      ellipse 82% 72% at 50% 42%,
+      rgba(18, 19, 22, 0.22) 0%,
+      rgba(10, 11, 13, 0.62) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(16, 17, 19, 0.36) 0%,
+      rgba(14, 15, 17, 0.2) 48%,
+      rgba(10, 11, 13, 0.46) 100%
+    ),
+    var(--pic-charcoal-bookcloth);
+  background-size: auto, auto, cover;
+  background-position: center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-attachment: scroll, scroll, scroll;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] ::selection {
+  background: rgba(226, 196, 116, 0.34);
+  color: #fff8e6;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  div[data-art]:not([data-art^="mix-"]),
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  section[data-art]:not([data-art="stairs"])
+  > div:first-child {
+  background-color: #141517;
+  background-image:
+    radial-gradient(
+      ellipse 82% 72% at 50% 42%,
+      rgba(18, 19, 22, 0.2) 0%,
+      rgba(10, 11, 13, 0.58) 100%
+    ),
+    var(--pic-charcoal-bookcloth);
+  background-size: auto, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: normal, normal;
+  opacity: 0.42;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] div[data-art] {
+  opacity: 1;
+}
+
+/* Flat matte old gold with near-black letters (no gradient) */
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+:is(button, a)[data-variant="strong"]:not(:disabled):not([aria-disabled="true"]) {
+  border-color: transparent;
+  background: var(--charcoal-gold-btn);
+  color: #17120a;
+  font-weight: 600;
+  box-shadow: none;
+  transition:
+    transform 240ms var(--rc-ease-settle),
+    background-color 220ms var(--rc-ease-settle);
+}
+
+@media (hover: hover) {
+  .look[data-palette][data-theme][data-dark][data-design="charcoal"]
+    :is(button, a)[data-variant="strong"]:not(:disabled):not([aria-disabled="true"]):hover {
+    background: var(--charcoal-gold-btn-hover);
+  }
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :is(button, a)[data-variant="strong"]:not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.98);
+}
+
+/* Shared button spring polish across Charcoal */
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+:is(button, a)[data-variant="quiet"] {
+  border-color: rgba(214, 186, 124, 0.42);
+  transition:
+    border-color 220ms var(--rc-ease-settle),
+    background-color 220ms var(--rc-ease-settle),
+    transform 220ms var(--rc-ease-settle);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :is(button, a)[data-variant="quiet"]:active {
+  transform: scale(0.98);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] button[data-shape="standing"] {
+  background: rgba(24, 25, 28, 0.94);
+  border-color: rgba(226, 196, 116, 0.52);
+  color: #edd9a6;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 240, 190, 0.14);
+  transition:
+    transform 260ms var(--rc-ease-settle),
+    border-color 220ms var(--rc-ease-settle),
+    background-color 220ms var(--rc-ease-settle);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  li[data-tone="neutral"]:not([data-skipped]) {
+  background: #222327;
+  color: #f3eee4;
+  border: 1px solid rgba(201, 171, 110, 0.42);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 250, 238, 0.06);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] li[data-tone="error"] {
+  background: #3a1f1c;
+  color: #fae8e5;
+  border: 1px solid rgba(212, 106, 92, 0.56);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 210, 200, 0.08);
+}
+
+/* Charcoal jewel-toned syntax highlighting (high contrast on #131416–#1d1e21 code wells) */
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+:global(:is(.hljs-comment, .hljs-quote)) {
+  color: #a39b8e;
+  font-style: italic;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :global(:is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type)) {
+  color: #8fc0f0;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :global(:is(.hljs-string, .hljs-regexp, .hljs-template-variable)) {
+  color: #9ad692;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :global(:is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable)) {
+  color: #edd08a;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :global(:is(.hljs-number, .hljs-literal, .hljs-symbol)) {
+  color: #f5b66c;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :global(:is(.hljs-title, .hljs-section, .hljs-name)) {
+  color: #f59d8f;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :global(:is(.hljs-punctuation, .hljs-operator, .hljs-params)) {
+  color: #d4cdc0;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :global(:is(.hljs-meta, .hljs-doctag)) {
+  color: #d2ace0;
+}
+
+/* Matte obsidian backing & brass hairline frames over textured bookcloth */
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] div:has(> table) {
+  background: rgba(20, 21, 24, 0.95);
+  border-color: rgba(226, 196, 116, 0.36);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 244, 206, 0.1);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] article[data-look="ruled"] {
+  background: rgba(20, 21, 24, 0.9);
+  border-bottom-color: rgba(201, 171, 110, 0.24);
+  padding-inline: 1rem;
+  border-radius: 6px;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :is(article[data-look="fanned"], article[data-look="tidy"]) {
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.62));
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] article[data-look="tidy"] > p {
+  display: table;
+  margin-inline: auto;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 171, 110, 0.22);
+  background: rgba(18, 19, 22, 0.92);
+  color: #e6dfd2;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] dialog:not([data-bare]) {
+  border-color: rgba(226, 196, 116, 0.62);
+  box-shadow:
+    0 28px 68px rgba(0, 0, 0, 0.74),
+    0 6px 20px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 244, 206, 0.12);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] [role="menu"] {
+  border-color: rgba(226, 196, 116, 0.34);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.64),
+    0 4px 12px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 244, 206, 0.08);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"] kbd {
+  border-color: rgba(226, 196, 116, 0.38);
+  background: #232428;
+  color: #ebe2cf;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.38);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  :is(label, [id$="-label"], [id$="-hint"], [id$="-count"]) {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+/* on the card's own paper the words are dark */
+.look[data-palette][data-theme][data-dark][data-design="charcoal"]
+  form[aria-label="Card"]
+  :is(label, [id$="-label"], [id$="-hint"], [id$="-count"]) {
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look[data-palette][data-theme][data-dark][data-design="charcoal"]
+    :is(button, a)[data-variant="strong"],
+  .look[data-palette][data-theme][data-dark][data-design="charcoal"]
+    :is(button, a)[data-variant="quiet"],
+  .look[data-palette][data-theme][data-dark][data-design="charcoal"] button[data-shape="standing"] {
+    transition: none;
+  }
+}

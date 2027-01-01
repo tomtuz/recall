@@ -1,0 +1,42 @@
+.end {
+  --line: linear-gradient(90deg, transparent, rgb(176 141 70 / 44%), transparent);
+
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+  pointer-events: none;
+}
+
+[data-design="olive"] .end {
+  display: flex;
+}
+
+.end::before,
+.end::after {
+  flex: 1;
+  max-width: 160px;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.art {
+  flex: none;
+  width: 72px;
+  aspect-ratio: 353 / 420;
+  background: center / contain no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.48;
+}
+
+[data-design="olive"] .art {
+  background-image: url("../assets/themes/ornament-quill-inkwell.webp");
+}
+
+[data-design="olive"] .art[data-art="astrolabe"] {
+  background-image: url("../assets/grounds/astrolabe-seal.webp");
+}

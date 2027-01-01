@@ -1,0 +1,297 @@
+/* what the bubble, the icon and the chat share; --d: the medallion's width, set by each */
+.mentor {
+  --mentor-paper: light-dark(rgb(var(--rc-c-milk)), #2b241d);
+  --mentor-edge: light-dark(#cdb78f, #7d6846);
+  --mentor-ink: light-dark(rgb(var(--rc-c-mentor-ink)), rgb(var(--rc-c-parchment)));
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* the medallion's own ground sets the mentor off from any page it lies on */
+.disc {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--d);
+  box-sizing: border-box;
+  border: 2px solid #c9a35c;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 30%,
+    color-mix(in oklab, var(--ground), white 26%),
+    var(--ground) 72%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rc-c-seal-shade) / 45%),
+    0 0 0 2px rgb(252 243 222 / 85%),
+    0 0.5rem 1.1rem -0.2rem rgb(var(--rc-c-umber-shade) / 55%);
+  transition: box-shadow 240ms var(--rc-ease);
+}
+
+.disc[data-near] {
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rc-c-seal-shade) / 45%),
+    0 0 0 2px rgb(255 250 238),
+    0 0 1.5rem 0.1rem rgb(233 184 92 / 55%),
+    0 0.7rem 1.3rem -0.2rem rgb(var(--rc-c-umber-shade) / 55%);
+}
+
+.disc[data-mood="concerned"] {
+  border-color: #d47a57;
+  box-shadow:
+    inset 0 0 0 1px rgb(48 16 8 / 48%),
+    0 0 0 2px rgb(255 240 232 / 90%),
+    0 0 1.35rem 0.08rem rgb(212 110 74 / 45%),
+    0 0.6rem 1.2rem -0.2rem rgb(var(--rc-c-umber-shade) / 55%);
+}
+
+.disc[data-mood="thinking"] {
+  border-color: #b7c2d4;
+  box-shadow:
+    inset 0 0 0 1px rgb(22 26 38 / 45%),
+    0 0 0 2px rgb(242 246 255 / 86%),
+    0 0 1.3rem 0.06rem rgb(160 184 220 / 42%),
+    0 0.6rem 1.2rem -0.2rem rgb(var(--rc-c-umber-shade) / 55%);
+}
+
+.disc[data-mood="checking"] {
+  border-color: #dfba6b;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rc-c-seal-shade) / 45%),
+    0 0 0 2px rgb(255 248 228 / 92%),
+    0 0 1.3rem 0.08rem rgb(224 186 102 / 46%),
+    0 0.6rem 1.2rem -0.2rem rgb(var(--rc-c-umber-shade) / 55%);
+}
+
+.disc[data-mood="pleased"] {
+  border-color: #f2cf78;
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--rc-c-seal-shade) / 40%),
+    0 0 0 2px rgb(255 252 238),
+    0 0 1.75rem 0.16rem rgb(246 206 106 / 68%),
+    0 0.7rem 1.3rem -0.2rem rgb(var(--rc-c-umber-shade) / 55%);
+}
+
+/* free above the medallion's middle, cut to its round below: the head stands out of it */
+.window {
+  --r: calc(var(--d) / 2 - 3px);
+
+  position: absolute;
+  inset: -0.9rem -1rem 3px;
+  mask:
+    linear-gradient(rgb(var(--rc-c-black)) 0 0) top / 100% calc(100% - var(--r) * 1.3) no-repeat,
+    radial-gradient(
+      circle var(--r) at 50% calc(100% - var(--r)),
+      rgb(var(--rc-c-black)) calc(100% - 0.5px),
+      transparent
+    );
+}
+
+.breath {
+  position: absolute;
+  bottom: calc(var(--d) * -0.19);
+  left: 50%;
+  width: calc(var(--d) * 1.46);
+  margin-left: calc(var(--d) * -0.73);
+  transform-origin: 50% 90%;
+}
+
+.bust {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 50% 88%;
+  transform: perspective(26rem) translate(calc(var(--look-x, 0) * 3%), calc(var(--look-y, 0) * 1%))
+    rotateX(calc(var(--look-y, 0) * -8deg)) rotateY(calc(var(--look-x, 0) * 17deg))
+    rotate(calc(var(--look-x, 0) * 4deg));
+  scale: 1;
+  translate: 0 0;
+  transition:
+    transform 180ms var(--rc-ease),
+    scale 280ms var(--spring),
+    translate 280ms var(--spring);
+}
+
+[data-near] .bust {
+  scale: 1.05;
+  translate: 0 -2.5%;
+}
+
+/* Expressive character postures for thinking, concerned, checking, and pleased states */
+[data-mood="thinking"] .bust {
+  scale: 1.02;
+  translate: -1.5% -1.5%;
+  rotate: -5deg;
+}
+
+[data-mood="concerned"] .bust {
+  scale: 0.985;
+  translate: 0 2%;
+  rotate: 4deg;
+  filter: saturate(0.92) contrast(1.03);
+}
+
+[data-mood="checking"] .bust {
+  scale: 1.04;
+  translate: -2% -1%;
+  rotate: -3.5deg;
+}
+
+[data-mood="pleased"] .bust {
+  scale: 1.06;
+  translate: 0 -3.5%;
+  filter: brightness(1.05) saturate(1.06);
+}
+
+.badge {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--mentor-edge);
+  border-radius: 50%;
+  background: var(--mentor-paper);
+  color: light-dark(#7d5324, #ecc87a);
+  box-shadow: 0 0.25rem 0.65rem -0.15rem rgb(var(--rc-c-umber-shade) / 48%);
+  pointer-events: none;
+  animation: badgePop 280ms var(--spring) both;
+}
+
+.badge[data-side="left"] {
+  right: auto;
+  left: -0.2rem;
+}
+
+.badge svg {
+  width: 0.88rem;
+  height: 0.88rem;
+}
+
+.badge[data-mood="concerned"] {
+  border-color: rgb(198 102 68 / 72%);
+  color: light-dark(#9a341c, #f5ad94);
+}
+
+.badge[data-mood="thinking"] {
+  border-color: rgb(140 162 198 / 65%);
+  color: light-dark(#3b5678, #bfd4f2);
+}
+
+.badge[data-mood="pleased"] {
+  border-color: rgb(224 182 88 / 80%);
+  color: light-dark(#946714, #f8da84);
+}
+
+/* only while it is about to say something: three dots, as if it were loading */
+.dots {
+  position: absolute;
+  top: -0.35rem;
+  left: calc(100% - 1.1rem);
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.42rem 0.5rem;
+  border: 1px solid var(--mentor-edge);
+  border-radius: var(--rc-radius-pill);
+  background: var(--mentor-paper);
+  box-shadow: 0 0.25rem 0.7rem -0.2rem rgb(var(--rc-c-umber-shade) / 45%);
+  opacity: 0;
+  scale: 0.3;
+  pointer-events: none;
+  transform-origin: 0 100%;
+  transition:
+    scale 260ms var(--spring),
+    opacity var(--rc-fast) var(--rc-ease);
+}
+
+.dots i {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: light-dark(#8a5a2c, #e0b568);
+}
+
+.dots[data-side="left"] {
+  right: calc(100% - 1.1rem);
+  left: auto;
+  transform-origin: 100% 100%;
+}
+
+.dots[data-on] {
+  opacity: 1;
+  scale: 1.28;
+}
+
+.dots[data-gone] {
+  opacity: 0;
+  scale: 1.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .breath {
+    animation: breathe 4.6s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  /* On touch phones the mentor icon is a 30px edge medallion where a 1.2% scale is sub-pixel
+     invisible but would wake the compositor/main thread every frame during card swipes. */
+  @media (pointer: coarse) {
+    .breath {
+      animation: none;
+      will-change: auto;
+    }
+  }
+
+  .dots[data-on] i {
+    animation: think 900ms ease-in-out infinite;
+  }
+
+  .dots[data-on] i:nth-child(2) {
+    animation-delay: 140ms;
+  }
+
+  .dots[data-on] i:nth-child(3) {
+    animation-delay: 280ms;
+  }
+
+  /* Pause background breathing/thinking loops while a modal dialog covers the page. */
+  .breath[data-paused],
+  .dots[data-paused] i {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.012, 1.022);
+  }
+}
+
+@keyframes badgePop {
+  from {
+    opacity: 0;
+    scale: 0.4;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes think {
+  0%,
+  60%,
+  100% {
+    opacity: 0.45;
+    transform: none;
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-0.24rem);
+  }
+}

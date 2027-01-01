@@ -1,0 +1,181 @@
+/* the page's main is the positioned box it fills */
+.scene {
+  --night: 0;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* a room or a chosen painting is the scene already; a study background picked by name still stands in front of it */
+:is([data-room], [data-ground]) .scene:not([data-art^="mix-"]) {
+  display: none;
+}
+
+.scene[data-art="harbour"] {
+  background-image: var(--pic-day-harbour);
+  background-position: 50% 100%;
+  background-size: cover;
+}
+
+.scene[data-art^="mix-"] {
+  background: var(--rc-bg) center bottom / cover no-repeat;
+}
+.scene[data-art="mix-temples"] {
+  background-image: var(--pic-day-temples), url("../assets/themes/bg-day-study-calm.webp");
+}
+.scene[data-art="mix-wine"] {
+  background-image: var(--pic-wine-desk-calm);
+}
+.scene[data-art="mix-charcoal"] {
+  background-image: var(--pic-charcoal-bookcloth-webp);
+}
+.scene[data-art="mix-olive"] {
+  background-image: var(--pic-olive-linen-webp);
+}
+
+/* Responsive colonnade backdrop anchored to the lower edge of the viewport. */
+.scene {
+  --pic-day-scene: image-set(
+    url("../assets/grounds/day-scene-2560.avif") type("image/avif"),
+    url("../assets/grounds/day-scene-2560.webp") type("image/webp")
+  );
+  --pic-night-scene: image-set(
+    url("../assets/grounds/night-scene-2560.avif") type("image/avif"),
+    url("../assets/grounds/night-scene-2560.webp") type("image/webp")
+  );
+}
+@media (max-width: 1600px) and (max-resolution: 1.1dppx) {
+  .scene {
+    --pic-day-scene: image-set(
+      url("../assets/grounds/day-scene-1600.avif") type("image/avif"),
+      url("../assets/grounds/day-scene-1600.webp") type("image/webp")
+    );
+    --pic-night-scene: image-set(
+      url("../assets/grounds/night-scene-1600.avif") type("image/avif"),
+      url("../assets/grounds/night-scene-1600.webp") type("image/webp")
+    );
+  }
+}
+@media (min-width: 2561px), (min-width: 1601px) and (min-resolution: 1.2dppx) {
+  .scene {
+    --pic-day-scene: image-set(
+      url("../assets/grounds/day-scene-3840.avif") type("image/avif"),
+      url("../assets/grounds/day-scene-2560.webp") type("image/webp")
+    );
+    --pic-night-scene: image-set(
+      url("../assets/grounds/night-scene-3840.avif") type("image/avif"),
+      url("../assets/grounds/night-scene-2560.webp") type("image/webp")
+    );
+  }
+}
+@media (max-aspect-ratio: 1) {
+  .scene {
+    --pic-day-scene: image-set(
+      url("../assets/grounds/day-scene-tablet.avif") type("image/avif"),
+      url("../assets/grounds/day-scene-tablet.webp") type("image/webp")
+    );
+    --pic-night-scene: image-set(
+      url("../assets/grounds/night-scene-tablet.avif") type("image/avif"),
+      url("../assets/grounds/night-scene-tablet.webp") type("image/webp")
+    );
+  }
+}
+@media (max-width: 40rem) {
+  .scene {
+    --pic-day-scene: image-set(
+      url("../assets/grounds/day-scene-phone.avif") type("image/avif"),
+      url("../assets/grounds/day-scene-phone.webp") type("image/webp")
+    );
+    --pic-night-scene: image-set(
+      url("../assets/grounds/night-scene-phone.avif") type("image/avif"),
+      url("../assets/grounds/night-scene-phone.webp") type("image/webp")
+    );
+  }
+}
+
+.scene[data-art="temples"] {
+  background-color: var(--t-scene);
+  background-image: var(--pic-day-roses);
+  background-position: 50% 100%;
+  background-size: max(100%, 88rem) auto;
+}
+
+[data-design="day"] .scene[data-art="temples"] {
+  background: var(--t-scene) var(--pic-day-scene) 50% 100% / cover no-repeat;
+}
+
+.scene[data-art="mix-night"],
+[data-design="night"] .scene[data-art="temples"] {
+  background: var(--t-scene) var(--pic-night-scene) 50% 100% / cover no-repeat;
+}
+
+[data-design="wine"] .scene[data-art="temples"] {
+  background-image: var(--pic-day-temples), var(--pic-wine-desk-calm);
+  background-position:
+    50% 100%,
+    center;
+  background-repeat: no-repeat, no-repeat;
+  background-size:
+    max(100%, 88rem) auto,
+    cover;
+}
+
+.scene:is([data-art="land"], [data-art="sides"]) {
+  inset: auto 0 0;
+  height: clamp(9rem, 23cqi, 27rem);
+  background: var(--t-land) 78% 0 / cover no-repeat;
+  mask-image: linear-gradient(rgb(var(--rc-c-black)) 58%, transparent);
+}
+
+.scene[data-art="sides"] {
+  max-height: 34%;
+  mask-image: linear-gradient(
+    90deg,
+    rgb(var(--rc-c-black)) 18%,
+    transparent 34% 66%,
+    rgb(var(--rc-c-black)) 82%
+  );
+}
+
+@container siteframe (max-width: 63.99rem) {
+  .scene[data-art="sides"] {
+    display: none;
+  }
+}
+
+.scene[data-art="linen"] {
+  background-color: var(--t-cloth);
+  background-image: var(--pic-linen);
+  background-repeat: repeat;
+  background-size: 24rem;
+  background-blend-mode: multiply;
+}
+
+[data-design="night"] .scene[data-art="linen"] {
+  background-image: none;
+}
+
+[data-design="olive"] .scene[data-art="linen"] {
+  background-image: var(--pic-olive-linen);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: normal;
+}
+
+/* the phone copy of a strip is the middle 40/88 of the strip */
+@media (max-width: 40rem) {
+  .scene[data-art="temples"] {
+    background-size: 40rem auto;
+  }
+
+  [data-design="wine"] .scene[data-art="temples"] {
+    background-size:
+      40rem auto,
+      cover;
+  }
+}

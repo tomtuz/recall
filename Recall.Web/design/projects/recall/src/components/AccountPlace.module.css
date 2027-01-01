@@ -1,0 +1,16 @@
+.place {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: calc(2rem + 2 * var(--rc-space-2) + 2px);
+  min-width: var(--rc-target);
+  min-height: var(--rc-target);
+}
+
+.place::before {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentcolor 9%, transparent);
+  content: "";
+}

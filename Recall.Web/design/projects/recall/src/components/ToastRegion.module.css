@@ -1,0 +1,232 @@
+.region {
+  position: fixed;
+  top: calc(var(--rc-appbar-h, 4rem) + var(--rc-space-3) + env(safe-area-inset-top, 0px));
+  right: var(--rc-gutter);
+  z-index: var(--rc-z-toast);
+  pointer-events: none;
+  max-width: min(24rem, calc(100vw - 2 * var(--rc-gutter)));
+}
+
+/* over a window they stand on the page's bar, which rests: the window's own buttons stay free */
+dialog .region {
+  top: calc(env(safe-area-inset-top, 0px) + 0.375rem);
+}
+
+/* preview: the toasts in the flow and kept, so the gallery shows each kind */
+.region[data-preview] {
+  position: static;
+  max-width: none;
+}
+
+/* a phone held upright: what can be undone is undone with the thumb, above the page's foot */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  /* what is only told stands right below the page's bar: the bar's buttons stay free */
+  .region:not([data-preview]) {
+    top: calc(var(--rc-appbar-h, 4rem) + env(safe-area-inset-top, 0px) + 0.375rem);
+  }
+
+  /* a window's title is up there: its notes stand above its foot, and above the keyboard */
+  dialog .region:not([data-preview]) {
+    top: calc(var(--keyboard-top, 0px) + var(--keyboard-height, 100dvh) - 10.25rem);
+    right: var(--rc-gutter);
+  }
+
+  /* a small window (log in, confirm) stands low and has fields there: its notes stand over it */
+  dialog[data-size="sm"] .region:not([data-preview]) {
+    top: calc(var(--keyboard-top, 0px) + env(safe-area-inset-top, 0px) + 0.375rem);
+  }
+
+  .region[data-act]:not([data-preview]) {
+    top: auto;
+    right: var(--rc-gutter);
+    bottom: calc(7.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* a skipped card: one small line over the card's upper edge, clear of its words */
+  .region[data-act="skipped"]:not([data-preview]) {
+    top: calc(env(safe-area-inset-top, 0px) + 0.25rem);
+    right: var(--rc-space-4);
+    bottom: auto;
+  }
+
+  /* the bar shows who came in: only a screen reader says it as well */
+  .region:not([data-preview]) .toast[data-tone="hello"] {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .region:not([data-preview]) .toast[data-tone="hello"] .close {
+    display: none;
+  }
+}
+
+.list {
+  display: grid;
+  justify-items: end;
+  gap: var(--rc-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* all in one place, as on a wheel; only an error keeps a line of its own */
+.region:not([data-preview]) .toast:not([data-tone="error"]) {
+  grid-area: 1 / 1;
+}
+
+.region[data-preview] .list {
+  position: static;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  width: min(100%, 28rem);
+  min-height: var(--rc-target);
+  padding: var(--rc-space-1) var(--rc-space-1) var(--rc-space-1) var(--rc-space-3);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-ink);
+  color: var(--rc-bg);
+  box-shadow: var(--rc-shadow-lg);
+  font-size: var(--rc-text-sm);
+  pointer-events: auto;
+  animation: pop var(--rc-slow) var(--rc-ease);
+}
+
+.toast[data-leaving] {
+  pointer-events: none;
+  animation: leave var(--rc-fast) var(--rc-ease) forwards;
+}
+
+.toast[data-leaving="down"] {
+  animation: down 180ms ease-in forwards;
+}
+
+@keyframes down {
+  to {
+    opacity: 0;
+    transform: translateY(80%) scale(0.92);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+
+.toast[data-tone="error"] {
+  background: var(--rc-danger-strong);
+  color: var(--rc-on-danger-strong);
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.action {
+  flex: none;
+  min-height: var(--rc-target-sm);
+  padding: 0 var(--rc-space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: inherit;
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-bold);
+  cursor: pointer;
+}
+
+.action:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* a fingertip needs 44px (Dismiss has its hit area) */
+@media (pointer: coarse) {
+  .action {
+    min-height: var(--rc-target);
+  }
+}
+
+.close {
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .close:hover {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    color: inherit;
+  }
+}
+
+.close:focus-visible {
+  outline-color: currentColor;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-80%) scale(0.92);
+  }
+}
+
+/* a skipped card: a quiet word, there and gone without moving */
+.toast[data-skipped] {
+  gap: 0.45rem;
+  width: auto;
+  min-height: 1.6rem;
+  padding: 0 0.7rem;
+  border-radius: var(--rc-radius-pill);
+  background: color-mix(in srgb, var(--rc-surface) 72%, transparent);
+  box-shadow: none;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  animation: appear 240ms ease-out;
+}
+
+.toast[data-skipped][data-leaving] {
+  animation: vanish 400ms ease-in forwards;
+}
+
+.toast[data-skipped] :is(.icon, .close) {
+  display: none;
+}
+
+/* the finger's part is larger than the word */
+.toast[data-skipped] .action {
+  position: relative;
+  min-height: 1.6rem;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  font-weight: var(--rc-weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.toast[data-skipped] .action::after {
+  position: absolute;
+  inset: -0.7rem -0.7rem -0.7rem -0.45rem;
+  content: "";
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vanish {
+  to {
+    opacity: 0;
+  }
+}

@@ -1,6 +1,12 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 
-const baseURL = 'http://localhost:15080';
+// The ports of this folder, if it has its own; what the environment already says stays.
+const own = join(__dirname, '../../.env');
+if (existsSync(own)) process.loadEnvFile(own);
+const baseURL =
+  process.env.RECALL_API_URL ?? `http://localhost:${process.env.RECALL_API_PORT ?? 25080}`;
 
 export default defineConfig({
   testDir: './specs',
@@ -12,10 +18,11 @@ export default defineConfig({
   use: { baseURL, trace: 'off' },
   webServer: {
     cwd: __dirname,
-    command: 'dotnet run --project ../../Recall.Api --urls http://localhost:15080',
+    command: `dotnet run --project ../../Recall.Api --urls ${baseURL}`,
     url: `${baseURL}/api/v1/courses?pageSize=1`,
     timeout: 120_000,
-    reuseExistingServer: !process.env.CI, // locally, test an API that is already running
+    // Locally, test an API that is already running; RECALL_REUSE_API=1 says so in CI too.
+    reuseExistingServer: !process.env.CI || process.env.RECALL_REUSE_API === '1',
     env: { ASPNETCORE_ENVIRONMENT: 'Development' },
   },
 });

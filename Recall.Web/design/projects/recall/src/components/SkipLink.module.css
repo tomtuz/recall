@@ -1,0 +1,20 @@
+.skip {
+  position: absolute;
+  top: var(--rc-space-2);
+  left: var(--rc-space-2);
+  z-index: calc(var(--rc-z-bar) + 1);
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
+
+.skip[data-preview] {
+  position: static;
+  transform: none;
+}

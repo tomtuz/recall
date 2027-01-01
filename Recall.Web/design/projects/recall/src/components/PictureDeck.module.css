@@ -1,0 +1,274 @@
+.deck {
+  --glide: 450ms cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  padding: 0.6rem;
+  border-radius: var(--rc-radius-stack);
+  background: var(--t-paper);
+  /* the cards behind it, squared up, seen at the lower right */
+  box-shadow:
+    0 0 0 1px var(--t-paper-edge),
+    3px 3px 0 0 var(--t-paper),
+    3px 3px 0 1px var(--t-paper-edge),
+    6px 6px 0 0 var(--t-paper),
+    6px 6px 0 1px var(--t-paper-edge),
+    0.6rem 1.2rem 1.4rem -0.3rem rgb(60 28 8 / 42%);
+  color: var(--rc-ink);
+  color-scheme: light;
+}
+
+.frame {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--rc-radius-chip);
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+
+.picture[data-scene="ruin"] {
+  object-position: 50% 50%;
+}
+
+.picture[data-scene="grove"] {
+  object-position: 50% 58%;
+}
+
+.picture[data-scene="hilltop"] {
+  object-position: 50% 28%;
+}
+
+.picture[data-scene="harbour"] {
+  object-position: 50% 54%;
+}
+
+.picture[data-scene="aqueduct"] {
+  object-position: 50% 46%;
+}
+
+.picture[data-scene="observatory"] {
+  object-position: 50% 24%;
+}
+
+.picture[data-scene="library"] {
+  object-position: 50% 76%;
+}
+
+.picture[data-scene="garden"] {
+  object-position: 50% 78%;
+}
+
+.picture[data-scene="lighthouse"] {
+  object-position: 50% 40%;
+}
+
+.picture[data-scene="theatre"] {
+  object-position: 50% 80%;
+}
+
+.picture[data-scene="bridge"] {
+  object-position: 50% 70%;
+}
+
+.picture[data-scene="vineyard"] {
+  object-position: 50% 53%;
+}
+
+.picture[data-scene="village"] {
+  object-position: 50% 28%;
+}
+
+.picture[data-scene="lavender"] {
+  object-position: 50% 32%;
+}
+
+.picture[data-scene="mountain"] {
+  object-position: 50% 42%;
+}
+
+.picture[data-scene="cloister"] {
+  object-position: 50% 55%;
+}
+
+.picture[data-scene="cosmos"] {
+  object-position: 50% 40%;
+}
+
+.picture[data-scene="galaxy"] {
+  object-position: 50% 26%;
+}
+
+.name {
+  margin: var(--rc-space-2) 0 var(--rc-space-1);
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-card-sm);
+  font-weight: 450;
+  line-height: 1.2;
+}
+
+.name a {
+  color: var(--t-head);
+  text-decoration: none;
+}
+
+/* reaches below, so the lifted deck never slips from under the pointer */
+.name a::after {
+  position: absolute;
+  inset: 0 0 -0.4rem;
+  content: "";
+}
+
+.name a:focus-visible {
+  outline: none;
+}
+
+.deck:has(.name a:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 4px;
+}
+
+.due {
+  justify-self: start;
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--rc-radius-chip);
+  background: #f8e3cb;
+  color: #7c3a17;
+  font-size: var(--rc-text-xs);
+}
+
+.due[data-none] {
+  background: var(--rc-sunk);
+  color: var(--rc-ink-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck {
+    transition:
+      translate var(--glide),
+      box-shadow var(--glide);
+  }
+
+  .deck:has(.name a:focus-visible) {
+    translate: 0 -0.35rem;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .deck:hover {
+    translate: 0 -0.35rem;
+    box-shadow:
+      0 0 0 1px var(--t-paper-edge),
+      3px 3px 0 0 var(--t-paper),
+      3px 3px 0 1px var(--t-paper-edge),
+      6px 6px 0 0 var(--t-paper),
+      6px 6px 0 1px var(--t-paper-edge),
+      0.6rem 1.8rem 2rem -0.5rem rgb(60 28 8 / 40%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck:has(.name a:active) {
+    translate: 0 -0.1rem;
+  }
+}
+
+/* the deck lies fanned and the name stands under it, on the page */
+.deck[data-look="open"] {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color-scheme: inherit;
+}
+
+.deck[data-look="open"] .frame {
+  position: relative;
+  overflow: visible;
+  padding: 0.22rem;
+  border-radius: 0.45rem;
+  background: var(--t-paper);
+  box-shadow: 0 0 0 1px var(--t-paper-edge);
+}
+
+.deck[data-look="open"] .frame::before,
+.deck[data-look="open"] .frame::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--t-paper) 90%, #a08a62);
+  box-shadow: 0 0 1.5px 0.6px var(--t-paper-edge);
+  content: "";
+  transform: rotate(-1.7deg);
+}
+
+.deck[data-look="open"] .frame::after {
+  transform: rotate(1.2deg) translate(0.1rem, 0.1rem);
+}
+
+.deck[data-look="open"] .picture {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--rc-radius-chip);
+}
+
+.deck[data-look="open"] .name {
+  margin-top: var(--rc-space-3);
+}
+
+.foot {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .deck[data-look="open"]:hover {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .deck[data-look="open"] .frame::before,
+  .deck[data-look="open"] .frame::after {
+    transition: transform var(--glide);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .deck[data-look="open"]:hover .frame::before {
+    transform: rotate(-3.4deg);
+  }
+
+  .deck[data-look="open"]:hover .frame::after {
+    transform: rotate(2.6deg) translate(0.15rem, 0.1rem);
+  }
+}
+
+/* a phone screen full of decks: the pictures share its height */
+@container siteframe (max-width: 40rem) {
+  [data-screens] .deck {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  [data-screens] .frame {
+    min-height: 0;
+  }
+
+  /* one line or two: the pictures of a row stay equally tall */
+  [data-screens] .name {
+    min-height: 2lh;
+  }
+
+  [data-screens] .deck .picture {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}

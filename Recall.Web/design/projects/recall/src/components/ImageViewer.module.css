@@ -1,0 +1,164 @@
+/* Dark in every theme, like any photo viewer: the picture's own colours read best on it. */
+.viewer {
+  container: image-viewer / inline-size;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: calc(var(--rc-target) + var(--rc-space-4)) var(--rc-space-4) var(--rc-space-5);
+  border: 0;
+  background: #0e0d0b;
+  color: rgb(var(--rc-c-viewer-ink));
+  overscroll-behavior: contain;
+}
+
+/* drawn in place (the gallery): the same dark stage at a fixed height inside its pane */
+.viewer[data-inline] {
+  position: relative;
+  height: 22rem;
+  border-radius: var(--rc-radius-md);
+}
+
+/* the picture in the middle of all the room above its description and the zoom bar */
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-3);
+  animation: appear var(--rc-fast) var(--rc-ease);
+}
+
+.viewer::backdrop {
+  background: transparent;
+}
+
+.viewer:focus-visible {
+  outline: none;
+}
+
+.stage {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  align-self: stretch;
+  min-height: 0;
+  touch-action: none; /* fingers zoom and move the picture, not the page */
+}
+
+/* Natural size, scaled down to the screen if it is larger: the whole picture, never cropped. */
+.img {
+  display: block;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--rc-radius-md);
+  object-fit: contain;
+  cursor: zoom-in;
+  user-select: none;
+}
+
+.stage[data-zoomed] .img {
+  cursor: grab;
+}
+
+.stage[data-zoomed] .img:active {
+  cursor: grabbing;
+}
+
+.caption {
+  flex: none;
+  max-width: 40rem;
+  overflow-wrap: anywhere;
+  color: rgb(var(--rc-c-viewer-ink) / 88%);
+  font-size: var(--rc-text-sm);
+  text-align: center;
+}
+
+/* above a zoomed picture, which may cover the whole stage */
+.bar,
+.caption {
+  position: relative;
+  z-index: 1;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--rc-radius-pill);
+  background: #2b2a27;
+}
+
+.bar button,
+.close {
+  display: grid;
+  place-items: center;
+  min-width: var(--rc-target);
+  height: var(--rc-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-pill);
+  background: transparent;
+  color: rgb(var(--rc-c-white));
+  font: inherit;
+  font-size: var(--rc-text-sm);
+  cursor: pointer;
+}
+
+.bar button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.count,
+.scale {
+  color: rgb(var(--rc-c-viewer-ink));
+  font-size: var(--rc-text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Keep paging and zoom on separate rows when a single row would squeeze the count. */
+@container image-viewer (max-width: 19rem) {
+  .bar:has(.count) {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-items: center;
+    border-radius: var(--rc-radius-md);
+  }
+}
+
+.bar .scale {
+  min-width: 3.75rem;
+}
+
+.close {
+  position: absolute;
+  z-index: 1;
+  top: var(--rc-space-3);
+  right: var(--rc-space-3);
+  width: var(--rc-target);
+  background: #2b2a27;
+}
+
+@media (hover: hover) {
+  .bar button:hover:not(:disabled),
+  .close:hover {
+    background: #45433e;
+  }
+}
+
+:is(.bar button, .close):focus-visible {
+  outline: 3px solid rgb(var(--rc-c-white));
+  outline-offset: 2px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

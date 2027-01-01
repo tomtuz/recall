@@ -1,0 +1,11 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-3);
+}
+
+.search {
+  width: min(100%, 16rem);
+  margin-inline-start: auto; /* it ends where the list does */
+}

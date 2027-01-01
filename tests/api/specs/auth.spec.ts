@@ -8,8 +8,9 @@ test('auth: register, login, rotate refresh cookie and reject token replay', asy
     200,
   );
 
-  // Login populated this request context's cookie jar; no token body is needed.
-  const refresh = await request.post('/api/v1/auth/refresh');
+  // Login populated this request context's cookie jar; the CSRF header proves same-site intent.
+  const csrf = { 'X-CSRF-Token': session.csrfToken };
+  const refresh = await request.post('/api/v1/auth/refresh', { headers: csrf });
   expect(refresh.status()).toBe(200);
   const rotated = await refresh.json();
   expect(rotated.refreshToken).toBe('');
@@ -29,7 +30,11 @@ test('auth: register, login, rotate refresh cookie and reject token replay', asy
   });
   expect(replay.status()).toBe(401);
   expect((await replay.json()).errors[0].code).toBe('REFRESH_TOKEN_REUSED');
-  expect((await request.post('/api/v1/auth/refresh')).status()).toBe(401);
+  expect(
+    (
+      await request.post('/api/v1/auth/refresh', { headers: { 'X-CSRF-Token': rotated.csrfToken } })
+    ).status(),
+  ).toBe(401);
 });
 
 test('auth: invalid registration is 400 and unknown login is 401', async ({ request }) => {

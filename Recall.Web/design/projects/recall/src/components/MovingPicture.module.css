@@ -1,0 +1,147 @@
+/* As high as the card's words leave it (useCardFit.ts); elsewhere a guess from the window. */
+.moving {
+  --high: var(--picture-high, clamp(12rem, 100dvh - 43rem, 20rem));
+  display: block;
+  width: min(100cqi, var(--high) * 480 / 280);
+  max-width: 100%;
+  margin-top: var(--rc-space-3);
+}
+
+/* The answer's moving picture starts as the question's own: one picture, not two under each other. */
+[data-prompt]:has(~ [data-answer] .moving) figure,
+section:has([data-answer] .moving) [data-prompt] figure {
+  display: none;
+}
+
+[data-picture-beside] .moving {
+  margin-top: 0;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 480 / 280;
+  overflow: hidden;
+  border-radius: var(--rc-radius-md);
+  background: #0f1a33;
+}
+
+.still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the words inside a scene are placed for this letter, whatever the theme writes with */
+.stage {
+  position: absolute;
+  inset: 0;
+  font-family: "Recall Sans", "Segoe UI", sans-serif;
+  opacity: 0;
+  transition: opacity var(--rc-fast) var(--rc-ease);
+}
+
+.moving[data-ready] .stage {
+  opacity: 1;
+}
+
+.stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.controls {
+  display: flex;
+  gap: var(--rc-space-3);
+  align-items: center;
+  min-height: 2.75rem; /* its place is kept from the start: the card is measured before it plays */
+  margin-top: var(--rc-space-2);
+  opacity: 0;
+  transition: opacity var(--rc-fast) var(--rc-ease);
+}
+
+.moving[data-ready] .controls {
+  opacity: 1;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-pill);
+  background: transparent;
+  color: var(--rc-ink);
+  cursor: pointer;
+}
+
+/* it stands: the way to start it is the first thing to see */
+.play[data-stands] {
+  border-color: transparent;
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+}
+
+@media (hover: hover) {
+  .play:not([data-stands]):hover {
+    background: var(--rc-hover);
+  }
+}
+
+.play:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.drag {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr auto;
+  min-width: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  line-height: 1.3;
+}
+
+.value {
+  color: var(--rc-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--rc-weight-medium);
+}
+
+.drag input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--rc-strong);
+  cursor: pointer;
+}
+
+.drag input:focus-visible {
+  border-radius: var(--rc-radius-sm);
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .controls {
+    min-height: 3.25rem;
+  }
+
+  .drag input {
+    height: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .controls {
+    transition: none;
+  }
+}

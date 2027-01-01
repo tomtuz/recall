@@ -2,14 +2,17 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Recall.Api.Common;
 using Recall.Api.Courses;
-using Recall.Api.Data;
+using Recall.Api.Pictures;
 using Recall.Api.Topics;
 
 namespace Recall.Api.Cards;
 
+/// <summary>Cards of a topic: list, read, change, import, and the hierarchical list through the
+/// course.</summary>
 public class CardsController(RecallDbContext db) : ApiControllerBase
 {
     [HttpGet("topics/{topicId:int}/cards")]
+    [AccountBudget("Search", 120, "tag")]
     [ProducesResponseType<ListResponse<CardDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
@@ -19,20 +22,29 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
         int? pageSize,
         string? state,
         string? tag,
-        bool? due
+        bool? due,
+        CancellationToken ct
     )
     {
-        var topic = await FindTopicAsync(topicId);
+        var topic = await FindTopicAsync(topicId, ct);
         if (topic is null || !topic.Course.IsVisibleTo(User))
             return NotFoundError("Topic", topicId);
 
-        var stateError = Validation.CheckCardState(state, out var parsedState);
-        if (stateError != null)
-            return ValidationError("state", stateError);
-
+        if (Validation.CheckCardState(state, out var parsedState) is { } badState)
+            return ValidationError("state", badState);
+        // State and due date are the owner's progress; filtering by them would reveal it.
+        var owner = User.OwnsCourse(topic.Course);
+        if (!owner && state is not null)
+            return ValidationError("state", "Review-state filters apply only to your own courses.");
+        if (!owner && due is not null)
+            return ValidationError("due", "Due-date filters apply only to your own courses.");
+        if (PageRequest.Validate(page, pageSize) is { } badPage)
+            return ValidationError(badPage.Field, badPage.Message);
+        var paging = PageRequest.From(page, pageSize);
         var query = db.Cards.Include(c => c.Topic).Where(c => c.TopicId == topicId);
-        if (parsedState is { } stateFilter)
-            query = query.Where(c => c.State == stateFilter);
+
+        if (parsedState is { } wanted)
+            query = query.Where(c => c.State == wanted);
         if (!string.IsNullOrWhiteSpace(tag))
             query = query.Where(c => c.Tags.ToLower().Contains(tag.ToLower()));
         if (due == true)
@@ -40,29 +52,25 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
         else if (due == false)
             query = query.Where(c => c.DueAt == null || c.DueAt > DateTime.UtcNow);
 
-        if (PageRequest.Validate(page, pageSize) is { } badPage)
-            return ValidationError(badPage.Field, badPage.Message);
-
-        var paging = PageRequest.From(page, pageSize);
         query = query.OrderBy(c => c.Id);
-        var total = await query.CountAsync();
-        var items = await query.Skip(paging.Offset).Take(paging.Size).ToListAsync();
+        var total = await query.CountAsync(ct);
+        var items = await query.Skip(paging.Offset).Take(paging.Size).ToListAsync(ct);
 
-        // Keep the active filters in the paging links so "next" never drops them.
-        var filters = "";
+        // Preserve active filters in pagination links so "next" never drops them.
+        var cardFilters = "";
         if (state is not null)
-            filters += $"&state={Uri.EscapeDataString(state)}";
+            cardFilters += $"&state={Uri.EscapeDataString(state)}";
         if (!string.IsNullOrWhiteSpace(tag))
-            filters += $"&tag={Uri.EscapeDataString(tag)}";
+            cardFilters += $"&tag={Uri.EscapeDataString(tag)}";
         if (due is not null)
-            filters += $"&due={due.Value.ToString().ToLowerInvariant()}";
+            cardFilters += $"&due={due.Value.ToString().ToLowerInvariant()}";
 
         return Ok(
             paging.ToResponse(
-                [.. items.Select(c => c.ToDto())],
+                [.. items.Select(c => c.ToDto(owner))],
                 total,
                 $"/api/v1/topics/{topicId}/cards",
-                filters,
+                cardFilters,
                 createHref: $"/api/v1/topics/{topicId}/cards"
             )
         );
@@ -75,12 +83,17 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Create(int topicId, CardCreateRequest req)
+    public async Task<IActionResult> Create(
+        int topicId,
+        CardCreateRequest req,
+        CancellationToken ct
+    )
     {
-        if (CurrentUserId is null)
+        var userId = CurrentUserId;
+        if (userId is null)
             return UnauthorizedError();
 
-        var topic = await FindTopicAsync(topicId);
+        var topic = await FindTopicAsync(topicId, ct);
         if (topic is null)
             return NotFoundError("Topic", topicId);
         if (!topic.Course.IsEditableBy(User))
@@ -92,20 +105,36 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
 
         var card = NewCard(topic, req.Question, req.Answer, req.Hint, req.Difficulty, req.Tags);
         db.Cards.Add(card);
-        await db.SaveChangesAsync();
+        var quota = new PictureQuota(
+            db,
+            topic.Course.OwnerId,
+            HttpContext.RequestServices.GetRequiredService<IConfiguration>()
+        );
+        await using var pictures = await quota.BeginAsync(ct);
+        await PictureAccess.AttachAsync(
+            db,
+            userId.Value,
+            topic.Course,
+            [card.Question, card.Answer, card.Hint],
+            ct
+        );
+        db.MarkAdminChange(User, topic.Course);
+        await db.SaveChangesAsync(ct);
 
-        return Created($"/api/v1/cards/{card.Id}", card.ToDto());
+        if (!await quota.AcceptAsync(pictures, ct))
+            return PictureQuota.Full();
+        return Created($"/api/v1/cards/{card.Id}", card.ToDto(User.OwnsCourse(topic.Course)));
     }
 
     [HttpGet("cards/{id:int}")]
     [ProducesResponseType<CardDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Get(int id)
+    public async Task<IActionResult> Get(int id, CancellationToken ct)
     {
-        var card = await FindCardAsync(id);
+        var card = await FindCardAsync(id, ct);
         if (card is null || !card.Topic.Course.IsVisibleTo(User))
             return NotFoundError("Card", id);
-        return Ok(card.ToDto());
+        return Ok(card.ToDto(User.OwnsCourse(card.Topic.Course)));
     }
 
     [HttpPatch("cards/{id:int}")]
@@ -115,27 +144,62 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Update(int id, CardUpdateRequest req)
+    public async Task<IActionResult> Update(int id, CardUpdateRequest req, CancellationToken ct)
     {
-        if (CurrentUserId is null)
+        var userId = CurrentUserId;
+        if (userId is null)
             return UnauthorizedError();
 
-        var card = await FindCardAsync(id);
+        // A move and a review lock the same card. Check the source only after the previous writer commits.
+        await using var move = req.TopicId is null
+            ? null
+            : await db.Database.BeginTransactionAsync(ct);
+        if (move != null)
+            await db.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT 1 FROM \"Cards\" WHERE \"Id\" = {id} FOR UPDATE",
+                ct
+            );
+        var card = await FindCardAsync(id, ct);
         if (card is null)
             return NotFoundError("Card", id);
-        if (!card.Topic.Course.IsEditableBy(User))
-            return Deny(card.Topic.Course, "Card", id);
+        var course = card.Topic.Course;
+        if (!course.IsEditableBy(User))
+            return Deny(course, "Card", id);
 
-        var difficultyError = Validation.CheckDifficulty(req.Difficulty);
-        if (difficultyError != null)
-            return ValidationError("Difficulty", difficultyError);
-        var error =
+        var diffError = Validation.CheckDifficulty(req.Difficulty);
+        if (diffError != null)
+            return ValidationError("Difficulty", diffError);
+        var patchError =
             Validation.CheckOptionalTitle(req.Question, 500, "Question")
             ?? Validation.CheckOptionalTitle(req.Answer, 1000, "Answer")
             ?? Validation.CheckOptionalText(req.Hint, 500, "Hint")
             ?? Validation.CheckOptionalText(req.Tags, 200, "Tags");
-        if (error != null)
-            return ValidationError("Body", error);
+        if (patchError != null)
+            return ValidationError("Body", patchError);
+
+        if (
+            req.TopicId.HasValue != req.FromTopicId.HasValue
+            || req.TopicId is <= 0
+            || req.FromTopicId is <= 0
+        )
+            return ValidationError(
+                "TopicId",
+                "A move needs the current and destination topic IDs."
+            );
+        if (req.TopicId is int target)
+        {
+            if (card.TopicId != req.FromTopicId)
+                return ConflictError(
+                    "This card has already moved. Open it again in its new topic."
+                );
+            var topic = await db.Topics.SingleOrDefaultAsync(
+                t => t.CourseId == course.Id && t.Id == target,
+                ct
+            );
+            if (topic is null)
+                return NotFoundError("Topic", target);
+            card.Topic = topic;
+        }
 
         if (req.Question is not null)
             card.Question = req.Question.Trim();
@@ -147,10 +211,28 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
             card.Tags = req.Tags.Trim();
         if (req.Difficulty is not null)
             card.Difficulty = req.Difficulty.Value;
-        card.UpdatedAt = DateTime.UtcNow;
+        db.ChangeTracker.DetectChanges();
+        if (db.Entry(card).State == EntityState.Modified)
+            card.UpdatedAt = DateTime.UtcNow;
 
-        await db.SaveChangesAsync();
-        return Ok(card.ToDto());
+        var quota = new PictureQuota(
+            db,
+            course.OwnerId,
+            HttpContext.RequestServices.GetRequiredService<IConfiguration>()
+        );
+        await using var pictures = await quota.BeginAsync(ct);
+        await PictureAccess.AttachAsync(
+            db,
+            userId.Value,
+            course,
+            [req.Question, req.Answer, req.Hint],
+            ct
+        );
+        db.MarkAdminChange(User, course);
+        await db.SaveChangesAsync(ct);
+        if (!await quota.AcceptAsync(pictures ?? move, ct))
+            return PictureQuota.Full();
+        return Ok(card.ToDto(User.OwnsCourse(course)));
     }
 
     [HttpDelete("cards/{id:int}")]
@@ -159,23 +241,23 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
     {
         if (CurrentUserId is null)
             return UnauthorizedError();
 
-        var card = await FindCardAsync(id);
+        var card = await FindCardAsync(id, ct);
         if (card is null)
             return NotFoundError("Card", id);
         if (!card.Topic.Course.IsEditableBy(User))
             return Deny(card.Topic.Course, "Card", id);
 
         db.Cards.Remove(card);
-        await db.SaveChangesAsync();
+        db.MarkAdminChange(User, card.Topic.Course);
+        await db.SaveChangesAsync(ct);
         return NoContent();
     }
 
-    /// <summary>The hierarchical read: cards of one topic, addressed through its course.</summary>
     [HttpGet("courses/{courseId:int}/topics/{topicId:int}/cards")]
     [ProducesResponseType<ListResponse<CardDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
@@ -183,29 +265,34 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
         int courseId,
         int topicId,
         int? page,
-        int? pageSize
+        int? pageSize,
+        CancellationToken ct
     )
     {
         // Scope the course first so private courses are indistinguishable from missing ones.
-        if (!await db.Courses.VisibleTo(User).AnyAsync(c => c.Id == courseId))
+        var course = await db
+            .Courses.VisibleTo(User)
+            .FirstOrDefaultAsync(c => c.Id == courseId, ct);
+        if (course is null)
             return NotFoundError("Course", courseId);
-        if (!await db.Topics.AnyAsync(t => t.Id == topicId && t.CourseId == courseId))
+
+        if (!await db.Topics.AnyAsync(t => t.Id == topicId && t.CourseId == courseId, ct))
             return NotFoundError("Topic", topicId);
 
         if (PageRequest.Validate(page, pageSize) is { } badPage)
             return ValidationError(badPage.Field, badPage.Message);
-
         var paging = PageRequest.From(page, pageSize);
         var query = db
             .Cards.Include(c => c.Topic)
             .Where(c => c.TopicId == topicId)
             .OrderBy(c => c.Id);
-        var total = await query.CountAsync();
-        var items = await query.Skip(paging.Offset).Take(paging.Size).ToListAsync();
+        var total = await query.CountAsync(ct);
+        var items = await query.Skip(paging.Offset).Take(paging.Size).ToListAsync(ct);
 
+        var owner = User.OwnsCourse(course);
         return Ok(
             paging.ToResponse(
-                [.. items.Select(c => c.ToDto())],
+                [.. items.Select(c => c.ToDto(owner))],
                 total,
                 $"/api/v1/courses/{courseId}/topics/{topicId}/cards",
                 withFirst: true
@@ -217,31 +304,38 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
     [HttpGet("courses/{courseId:int}/topics/{topicId:int}/cards/{id:int}")]
     [ProducesResponseType<CardDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetInCourse(int courseId, int topicId, int id)
+    public async Task<IActionResult> GetInCourse(
+        int courseId,
+        int topicId,
+        int id,
+        CancellationToken ct
+    )
     {
-        if (!await db.Courses.VisibleTo(User).AnyAsync(c => c.Id == courseId))
+        if (!await db.Courses.VisibleTo(User).AnyAsync(c => c.Id == courseId, ct))
             return NotFoundError("Course", courseId);
-        if (!await db.Topics.AnyAsync(t => t.Id == topicId && t.CourseId == courseId))
+        if (!await db.Topics.AnyAsync(t => t.Id == topicId && t.CourseId == courseId, ct))
             return NotFoundError("Topic", topicId);
-        var card = await FindCardAsync(id);
+        var card = await FindCardAsync(id, ct);
         if (card is null || card.TopicId != topicId)
             return NotFoundError("Card", id);
-        return Ok(card.ToDto());
+        return Ok(card.ToDto(User.OwnsCourse(card.Topic.Course)));
     }
 
     [HttpPost("topics/{id:int}/cards/import")]
+    [AccountBudget("Import", 90)]
     [ProducesResponseType<CardImportDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Import(int id, CardImportRequest req)
+    public async Task<IActionResult> Import(int id, CardImportRequest req, CancellationToken ct)
     {
-        if (CurrentUserId is null)
+        var userId = CurrentUserId;
+        if (userId is null)
             return UnauthorizedError();
 
-        var topic = await FindTopicAsync(id);
+        var topic = await FindTopicAsync(id, ct);
         if (topic is null)
             return NotFoundError("Topic", id);
         if (!topic.Course.IsEditableBy(User))
@@ -252,12 +346,11 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
         if (req.Cards.Count > Validation.MaxImportCards)
             return ValidationError(
                 "Cards",
-                $"At most {Validation.MaxImportCards} cards can be imported at once."
+                $"At most {Validation.MaxImportCards} cards per import."
             );
 
-        // Validate every row first: one bad row rejects the whole import, listing each error.
         var errors = new List<ErrorDetail>();
-        var cards = new List<Card>();
+        var valid = new List<Card>();
         for (var i = 0; i < req.Cards.Count; i++)
         {
             var row = req.Cards[i];
@@ -276,32 +369,52 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
                 row.Tags
             );
             if (rowError != null)
+            {
                 errors.Add(new ErrorDetail("ROW_INVALID", $"Row {i + 1}: {rowError}"));
-            else
-                cards.Add(
-                    NewCard(topic, row.Question, row.Answer, row.Hint, row.Difficulty, row.Tags)
-                );
+                continue;
+            }
+            valid.Add(NewCard(topic, row.Question, row.Answer, row.Hint, row.Difficulty, row.Tags));
         }
+
         if (errors.Count > 0)
             return BadRequest(new ErrorResponse(errors));
 
-        db.Cards.AddRange(cards);
-        await db.SaveChangesAsync();
+        db.Cards.AddRange(valid);
+        var quota = new PictureQuota(
+            db,
+            topic.Course.OwnerId,
+            HttpContext.RequestServices.GetRequiredService<IConfiguration>()
+        );
+        await using var pictures = await quota.BeginAsync(ct);
+        await PictureAccess.AttachAsync(
+            db,
+            userId.Value,
+            topic.Course,
+            valid.SelectMany(c => new[] { c.Question, c.Answer, c.Hint }),
+            ct
+        );
+        db.MarkAdminChange(User, topic.Course);
+        await db.SaveChangesAsync(ct);
 
+        if (!await quota.AcceptAsync(pictures, ct))
+            return PictureQuota.Full();
         return Created(
             $"/api/v1/topics/{id}/cards",
-            new CardImportDto(cards.Count, [.. cards.Select(c => c.ToDto())])
+            new CardImportDto(
+                valid.Count,
+                valid.Select(c => c.ToDto(User.OwnsCourse(topic.Course))).ToList()
+            )
         );
     }
 
-    private Task<Topic?> FindTopicAsync(int id) =>
-        db.Topics.Include(t => t.Course).FirstOrDefaultAsync(t => t.Id == id);
+    private Task<Topic?> FindTopicAsync(int id, CancellationToken ct) =>
+        db.Topics.Include(t => t.Course).FirstOrDefaultAsync(t => t.Id == id, ct);
 
-    private Task<Card?> FindCardAsync(int id) =>
+    private Task<Card?> FindCardAsync(int id, CancellationToken ct) =>
         db
             .Cards.Include(c => c.Topic)
                 .ThenInclude(t => t.Course)
-            .FirstOrDefaultAsync(c => c.Id == id);
+            .FirstOrDefaultAsync(c => c.Id == id, ct);
 
     private static string? CheckNewCard(
         string? question,
@@ -332,7 +445,7 @@ public class CardsController(RecallDbContext db) : ApiControllerBase
             Topic = topic,
             Question = question.Trim(),
             Answer = answer.Trim(),
-            Hint = hint?.Trim(),
+            Hint = string.IsNullOrWhiteSpace(hint) ? null : hint.Trim(),
             Difficulty = difficulty ?? 3,
             Tags = tags?.Trim() ?? "",
             CreatedAt = now,

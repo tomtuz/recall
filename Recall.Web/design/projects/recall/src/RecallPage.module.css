@@ -1,0 +1,85 @@
+.page {
+  position: relative;
+  height: 100dvh; /* the page is the window: what is longer scrolls in a part of it */
+  display: flex;
+  flex-direction: column;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); /* a phone on its side */
+  overflow: clip;
+}
+
+.page[data-room] {
+  isolation: isolate;
+}
+
+/* as tall as its screen, at most what the bar leaves; the landscape stands in what is left */
+.main {
+  --rc-appbar-h: 0px; /* in here nothing lies under the bar */
+
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.column {
+  /* the window's width with wide sides: pictures may leave the column, they are cut at the window */
+  padding: var(--rc-space-5) calc(max(0px, (100% - var(--rc-page-max)) / 2) + var(--rc-gutter))
+    var(--rc-space-4);
+}
+
+.main[data-view="study"] {
+  flex: 1;
+}
+
+.main[data-view="study"] .column {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.sceneRegion {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* the land begins under the books' shadows */
+.main[data-view="welcome"] ~ footer {
+  margin-top: calc(-1 * var(--rc-space-5));
+}
+
+.main:focus-visible {
+  outline: none;
+}
+
+/* holds a screen's place while its chunk arrives (rarely seen: rich screens prefetch on idle) */
+.arriving {
+  display: grid;
+  place-items: center;
+  min-height: 60dvh;
+}
+
+@container siteframe (min-width: 48rem) {
+  .column {
+    padding-top: var(--rc-space-6);
+  }
+}
+
+@container siteframe (max-width: 47.99rem) {
+  .main[data-view="study"] .column {
+    padding-block: 0 var(--rc-space-3);
+  }
+}
+
+/* Very wide frames (2400px+): a wider column for the page and its app bar, so the screens use
+   more of a QHD window; reading measures stay with the components. The attribute sits on the
+   theme's own element and lifts this above the theme's default. */
+@container siteframe (min-width: 150rem) {
+  .page[data-theme] {
+    --rc-page-max: 86rem;
+  }
+}

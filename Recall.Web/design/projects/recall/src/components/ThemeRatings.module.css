@@ -1,0 +1,293 @@
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rc-space-3);
+  width: min(100%, var(--own-card-w, var(--study-paper-width, 37rem)));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transition: opacity 160ms var(--rc-ease);
+}
+
+.ratings[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--rc-fast) var(--rc-ease),
+    visibility 0s var(--rc-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ratings,
+  .ratings[data-hidden] {
+    transition: none;
+  }
+}
+
+.legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rating {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  min-height: 3.5rem;
+  align-content: center;
+  padding: var(--rc-space-1) 2.6rem var(--rc-space-1) var(--rc-space-3);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-sm);
+  background: color-mix(in srgb, var(--rc-surface) 94%, transparent);
+  color: var(--rc-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background var(--rc-fast) var(--rc-ease),
+    filter var(--rc-fast) var(--rc-ease),
+    transform var(--rc-fast) var(--rc-ease);
+}
+
+.rating[data-rating="again"] {
+  --mark: #c75c46;
+}
+
+.rating[data-rating="hard"] {
+  --mark: #d89b44;
+}
+
+.rating[data-rating="good"] {
+  --mark: #7da16b;
+}
+
+.rating[data-rating="easy"] {
+  --mark: #7fa2b8;
+}
+
+.name {
+  font-weight: var(--rc-weight-medium);
+}
+
+.when {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+.key {
+  position: absolute;
+  top: 50%;
+  right: var(--rc-space-3);
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--rc-radius-key);
+  background: var(--rc-sunk-strong);
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-xs);
+  translate: 0 -50%;
+}
+
+.ratings[data-look="colours"] .when {
+  color: inherit;
+}
+
+/* Keep the choices neutral until the learner has graded the card. */
+:where(.ratings:not([data-look="colours"])) .rating[data-pending] {
+  border-color: transparent;
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+}
+
+:where(.ratings:not([data-look="colours"])) .rating[data-pending] .when {
+  color: inherit;
+}
+
+.rating[data-pending] .key {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .rating:hover:where(:enabled) {
+    background: var(--rc-hover);
+  }
+}
+
+.rating:active,
+.rating[data-pending] {
+  transform: translateY(2px);
+}
+
+.rating:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.ratings[data-look="pills"] {
+  padding-bottom: 1.6rem;
+}
+
+.ratings[data-look="pills"] .rating {
+  justify-items: center;
+  padding-inline: var(--rc-space-2);
+  border-color: var(--t-paper-edge);
+  border-radius: var(--rc-radius-pill);
+  box-shadow: 0 0.4rem 0.8rem -0.5rem color-mix(in srgb, var(--rc-shadow-ink) 50%, transparent);
+}
+
+.ratings[data-look="pills"] .key {
+  top: calc(100% + 0.25rem);
+  right: auto;
+  left: 50%;
+  background: none;
+  color: var(--rc-ink-soft);
+  font-weight: var(--rc-weight-medium);
+  translate: -50%;
+}
+
+.ratings[data-look="colours"] .rating {
+  justify-items: center;
+  padding-inline: var(--rc-space-2);
+  border-color: transparent;
+}
+
+.ratings[data-look="colours"] .key {
+  display: none;
+}
+
+/* dark glass in every theme: made to stand on a wall */
+.ratings:is([data-look="dots"], [data-look="hairline"]) .rating {
+  border-color: rgb(var(--rc-c-gold) / 20%);
+  border-radius: var(--rc-radius-tile);
+  background: rgb(var(--rc-c-panel-night) / 88%);
+  color: rgb(var(--rc-c-parchment));
+  color-scheme: dark;
+}
+
+.ratings:is([data-look="dots"], [data-look="hairline"]) .when {
+  color: #bdab91;
+}
+
+.ratings:is([data-look="dots"], [data-look="hairline"]) .key {
+  border: 1px solid rgb(var(--rc-c-gold) / 24%);
+  background: none;
+  color: #bdab91;
+}
+
+:is([data-design="olive"], [data-design="charcoal"], [data-design="night"])
+  .ratings[data-look="pills"]
+  .key {
+  color: #f4ecdc;
+  text-shadow: 0 1px 3px rgb(var(--rc-c-black) / 78%);
+}
+
+.ratings[data-look="colours"] .rating[data-rating="again"] {
+  background: #dc9a8e;
+  color: #3d120c;
+}
+
+.ratings[data-look="colours"] .rating[data-rating="hard"] {
+  background: #e6b765;
+  color: #3a2504;
+}
+
+.ratings[data-look="colours"] .rating[data-rating="good"] {
+  background: #afbf82;
+  color: #232d0a;
+}
+
+.ratings[data-look="colours"] .rating[data-rating="easy"] {
+  background: #98b8b0;
+  color: #10302a;
+}
+
+.ratings:is([data-look="dots"], [data-look="hairline"]) .rating[data-pending] {
+  border-color: rgb(var(--rc-c-gold));
+}
+
+.ratings[data-look="dots"] .name::before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--mark);
+  vertical-align: 0.1em;
+  content: "";
+}
+
+.ratings[data-look="hairline"] .rating {
+  border-top: 2px solid var(--mark);
+}
+
+@media (hover: hover) {
+  .ratings:is([data-look="dots"], [data-look="hairline"]) .rating:hover:enabled {
+    border-color: rgb(var(--rc-c-gold) / 52%);
+    background: rgb(var(--rc-c-night-raised) / 94%);
+  }
+
+  .ratings[data-look="hairline"] .rating:hover:enabled {
+    border-top-color: var(--mark);
+  }
+}
+
+@media (hover: hover) {
+  .ratings[data-look="colours"] .rating:hover {
+    filter: brightness(1.05);
+  }
+}
+
+/* on a phone one slim row in parts, like the buttons before it (StudyFoot) */
+@container siteframe (max-width: 40rem) {
+  .ratings,
+  .ratings[data-look="pills"] {
+    gap: 0;
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid var(--rc-line);
+    border-radius: var(--foot-round, 0.9rem);
+    background: var(--rc-surface);
+    overflow: hidden;
+  }
+
+  .ratings[data-look] .rating {
+    gap: 0;
+    justify-items: center;
+    min-height: calc(var(--foot-high, 3rem) - 2px);
+    padding: 0 var(--rc-space-1);
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+    line-height: 1.25;
+  }
+
+  .ratings[data-look] .rating + .rating {
+    border-left: 1px solid var(--rc-line);
+  }
+
+  .rating:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .rating:active,
+  .rating[data-pending] {
+    transform: none;
+  }
+
+  .ratings[data-look] .key {
+    display: none;
+  }
+}
+
+/* a finger has no keys: the ratings name none there, on a tablet either */
+@media (hover: none), (pointer: coarse) {
+  .ratings .key {
+    display: none;
+  }
+}

@@ -1,0 +1,43 @@
+/* the four rating tones (one colour strength each), each with its deep ink: berry,
+   apricot, green, teal */
+.face {
+  --face-tint: var(--rc-rate-good);
+  --face-ink: var(--rc-rate-good-ink);
+
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--face-size, 2.25rem);
+  height: var(--face-size, 2.25rem);
+  border-radius: 50%;
+  background: var(--face-tint);
+  color: var(--face-ink);
+  /* a faint rim keeps a pale disc round on the paper */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--face-ink) 16%, transparent);
+}
+
+.face svg {
+  width: 78%;
+  height: 78%;
+}
+
+.face[data-rating="again"] {
+  --face-tint: var(--rc-rate-again);
+  --face-ink: var(--rc-rate-again-ink);
+}
+
+.face[data-rating="hard"] {
+  --face-tint: var(--rc-rate-hard);
+  --face-ink: var(--rc-rate-hard-ink);
+}
+
+.face[data-rating="easy"] {
+  --face-tint: var(--rc-rate-easy);
+  --face-ink: var(--rc-rate-easy-ink);
+}
+
+@media (forced-colors: active) {
+  .face {
+    border: 1px solid CanvasText;
+  }
+}

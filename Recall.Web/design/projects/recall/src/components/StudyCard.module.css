@@ -1,0 +1,350 @@
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, auto) auto;
+  gap: var(--rc-space-4);
+  width: min(100%, var(--own-card-w, 100%));
+  min-width: 0;
+}
+
+/* the sheet, and under it the edges of the ones still to come */
+.sheet {
+  --text-side: var(--rc-space-4);
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-4);
+  min-height: 17rem;
+  padding: var(--rc-space-4) var(--rc-space-4) var(--rc-space-5);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-surface);
+  box-shadow:
+    0 0.32rem 0 -1px var(--rc-surface),
+    0 0.32rem 0 0 var(--rc-line),
+    0 0.64rem 0 -1px var(--rc-surface),
+    0 0.64rem 0 0 var(--rc-line),
+    var(--rc-shadow-lg);
+}
+
+/* Study screen: as tall as its text wants, never taller than the window leaves */
+.card[data-fit] {
+  --study-image-limit: clamp(5rem, 100dvh - 40rem, 8rem);
+  flex: 1 1 auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  max-height: 42rem;
+}
+
+.card[data-fit] .sheet {
+  min-height: 0;
+}
+
+/* Keep the grades and the swipe track outside the tuned surface. */
+[data-surface] .card[data-fit] .sheet {
+  --rc-ink: var(--pg-ink);
+  --rc-ink-soft: var(--pg-muted);
+  --rc-brass-ink: var(--pg-accent);
+  --rc-focus: var(--pg-ink);
+  --rc-surface: var(--pg-surface);
+  --rc-line: var(--pg-edge);
+  color-scheme: light;
+  color: var(--pg-ink);
+  background: var(--pg-paint);
+  background-blend-mode: soft-light;
+}
+
+[data-surface-dark] .card[data-fit] .sheet {
+  color-scheme: dark;
+}
+
+[data-radius] .card[data-fit] .sheet {
+  border-radius: var(--pg-radius);
+}
+
+[data-shadow] .card[data-fit] .sheet {
+  box-shadow: var(--pg-shadow);
+}
+
+[data-pad] .card[data-fit] .sheet {
+  padding: var(--pg-pad);
+}
+
+@container siteframe (min-width: 48rem) {
+  .card[data-fit] .question {
+    font-size: min(var(--rc-text-2xl), 2rem * var(--rc-type));
+  }
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.topic {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.position {
+  flex: none;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-4);
+  align-content: start; /* the question keeps its place when the answer comes */
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* a longer text fades out before the card's foot */
+.body[data-more] {
+  mask-image: linear-gradient(
+    rgb(var(--rc-c-black)) calc(100% - 4rem),
+    transparent calc(100% - 0.25rem)
+  );
+}
+
+.question {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-2xl);
+  font-variation-settings: "SOFT" 100;
+  font-weight: var(--rc-weight-serif);
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+
+/* the question's paragraphs are headings to read: balanced and set tight, not in the prose
+   box's wrapping and 1.55 line height */
+.question :global(p) {
+  line-height: 1.16;
+  text-wrap: balance;
+}
+
+.revealed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-3);
+}
+
+/* Make the answer and grades readable together. */
+.revealed > * {
+  animation: reveal var(--fade, 125ms) var(--rc-ease) var(--answer-wait, 75ms) backwards;
+}
+
+.answerLabel::after {
+  transform-origin: left;
+}
+
+/* "Answer" at the start of a fine gilt rule between question and answer */
+.answerLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-3);
+  color: var(--rc-brass-ink, var(--rc-ink-soft));
+  font-size: var(--rc-text-md);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.answerLabel::after {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--rc-brass, var(--rc-line)), transparent);
+  content: "";
+}
+
+.answerLabel:focus-visible {
+  outline: none;
+}
+
+.answer {
+  max-width: var(--rc-measure);
+  width: 100%;
+  font-size: var(--rc-text-lg);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* the hint is card Markdown too (a formula, say): its label sits on the text's first line */
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--rc-space-2);
+  max-width: var(--rc-measure);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.hint > span {
+  font-style: italic;
+}
+
+/* one place for "Show answer" and then the ratings: the same height, so the sheet stays put */
+.cta,
+.foot {
+  grid-area: 2 / 1;
+  display: grid;
+  align-content: start;
+  gap: var(--rc-space-2);
+  min-height: 7.25rem;
+  padding-top: var(--rc-space-3);
+}
+
+.cta {
+  justify-items: center;
+}
+
+.foot {
+  animation: reveal 150ms var(--rc-ease) backwards;
+}
+
+.foot[inert] {
+  visibility: hidden;
+  animation: none;
+}
+
+.skip,
+.cta > .settings {
+  display: none;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-1);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+@media (pointer: coarse) {
+  .key {
+    display: none;
+  }
+}
+
+/* A phone gives the whole window to the card; the button spans it, under the thumb. */
+@container siteframe (max-width: 47.99rem) {
+  .card[data-fit] {
+    gap: var(--rc-space-3);
+    max-height: none;
+  }
+
+  .card[data-fit] .question {
+    font-size: var(--rc-text-xl);
+  }
+
+  .cta {
+    justify-items: stretch;
+  }
+}
+
+@container siteframe (min-width: 48rem) {
+  .sheet {
+    gap: var(--rc-space-5);
+    padding: var(--rc-space-5) var(--rc-space-6) var(--rc-space-6);
+  }
+}
+
+/* a phone held upright: the words of useTabs.ts */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .cta[data-skip] {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--rc-space-3);
+  }
+
+  .cta > .skip {
+    display: inline-flex;
+    grid-area: 1 / 1;
+  }
+
+  .cta[data-settings] {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .cta[data-settings] > .skip {
+    grid-area: 1 / 2;
+  }
+
+  .cta > .settings {
+    display: inline-grid;
+    grid-area: 1 / 1;
+    width: 3.25rem;
+    height: 100%;
+    border-radius: var(--rc-radius-md);
+    color: var(--rc-ink);
+  }
+
+  .foot,
+  .cta {
+    min-height: 6.5rem;
+  }
+
+  /* a second tap of an eager thumb must not rate the card it has just turned */
+  .foot:not([inert]) > * {
+    animation: wait 320ms;
+  }
+}
+
+@keyframes wait {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+/* no ratings come in its place */
+.cta[data-alone] {
+  min-height: 0;
+  padding-top: var(--rc-space-1);
+}
+
+/* a phone lying down */
+@media (max-height: 30rem) {
+  .card[data-fit] {
+    gap: var(--rc-space-2);
+  }
+
+  .card[data-fit] .sheet {
+    gap: var(--rc-space-2);
+    padding-block: var(--rc-space-3);
+  }
+
+  .card[data-fit] .question {
+    font-size: var(--rc-text-xl);
+  }
+
+  .card[data-fit] :is(.cta, .foot) {
+    min-height: 4.5rem;
+    padding-top: var(--rc-space-2);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealed > *,
+  .foot {
+    animation: none;
+  }
+}

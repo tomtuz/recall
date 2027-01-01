@@ -1,0 +1,115 @@
+.page {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.specialRoom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--rc-space-4);
+  padding: var(--rc-space-4) var(--rc-gutter);
+}
+.material {
+  --editor-limit: none;
+  width: 100%;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  position: relative;
+  color-scheme: dark;
+}
+.specialRoom > fieldset {
+  flex: none;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: min(100%, 40rem);
+  align-content: center;
+  justify-content: center;
+  gap: var(--rc-space-5);
+  padding: var(--rc-space-5) var(--rc-gutter);
+}
+
+/* Night plain editor wears the calm bookcloth backdrop without altering Study's gilt linen */
+[data-design="night"] .page [data-art="linen"] {
+  background-color: var(--t-cloth);
+  background-image: var(--pic-night-study-calm);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-blend-mode: normal;
+}
+
+/* the card says what the page is */
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--rc-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-2);
+  padding-bottom: 1.35rem;
+}
+
+.note {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  text-align: center;
+}
+
+/* Keep the actions at the card's right edge alongside the six paper choices. */
+@container siteframe (min-width: 48rem) {
+  :is([data-design="night"], [data-design="day"]) .room {
+    grid-template-columns: min(100%, clamp(46rem, 36cqi, 56rem));
+    gap: var(--rc-space-4);
+    padding-block: var(--rc-space-4);
+  }
+
+  :is([data-design="night"], [data-design="day"]) .foot > fieldset {
+    flex: 1 1 22rem;
+    max-width: 28rem;
+  }
+
+  :is([data-design="night"], [data-design="day"]) .actions {
+    margin-left: auto;
+  }
+}
+
+@container siteframe (max-width: 40rem) {
+  .specialRoom,
+  .room {
+    padding-bottom: 5rem;
+  }
+  .room {
+    align-content: start;
+    gap: var(--rc-space-4);
+    padding-top: var(--rc-space-4);
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-bottom: 0;
+  }
+}

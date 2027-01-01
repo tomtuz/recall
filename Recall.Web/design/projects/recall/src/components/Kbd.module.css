@@ -1,0 +1,24 @@
+/* a little room either side, so the "+" or "–" between two keys never touches a cap */
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  margin-inline: 0.125rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--rc-line);
+  border-bottom-width: 2px;
+  border-radius: var(--rc-radius-key);
+  background: var(--rc-surface);
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  line-height: 1;
+}
+
+/* a finger has no keys: a button never names one there */
+@media (pointer: coarse) {
+  :where(button) .kbd {
+    display: none;
+  }
+}

@@ -1,0 +1,97 @@
+.narrow {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 860px);
+  margin: 0 auto;
+  padding: clamp(0.9rem, 2.2vw, 1.5rem) clamp(1rem, 3vw, 1.5rem);
+}
+
+.narrowCard {
+  max-height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.narrowInner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.narrowScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(1.35rem, 3vw, 2.1rem);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(154, 130, 82, 0.52) transparent;
+}
+
+.narrowScroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.narrowScroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.narrowScroll::-webkit-scrollbar-thumb {
+  background: rgba(154, 130, 82, 0.45);
+  border-radius: var(--rc-radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+@media (hover: hover) {
+  .narrowScroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(142, 108, 43, 0.72);
+    background-clip: padding-box;
+  }
+}
+
+.narrowBody {
+  flex: 0 0 auto;
+}
+
+/* a page with a list of its own: the sheet stands, the list scrolls in it (a window too low for
+   that scrolls the whole page as before) */
+.narrowBody:has([data-sheet-end]) {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.narrowBody:has([data-sheet-end]) > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.narrowBody:has([data-sheet-end]) + [data-sheet-end] {
+  display: none;
+}
+
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .narrow {
+    padding-inline: 0.75rem;
+  }
+
+  .narrowCard:has(.narrowBody [data-sheet-end]) {
+    flex: 1 1 auto;
+  }
+
+  .narrowScroll {
+    padding: 1rem;
+  }
+}

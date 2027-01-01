@@ -1,0 +1,36 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-2) var(--rc-space-3);
+  min-width: 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.search {
+  flex: 1 1 100%;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  white-space: nowrap;
+}
+
+/* a phone: the state choice fills the rest of its row, so it ends flush with the search */
+@container siteframe (max-width: 34rem) {
+  .state {
+    flex: 1 1 auto;
+  }
+}
+
+@container siteframe (min-width: 48rem) {
+  .search {
+    flex: 0 1 20rem;
+  }
+}

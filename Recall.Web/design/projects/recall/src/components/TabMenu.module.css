@@ -1,0 +1,83 @@
+/* one place of the bottom row (TabBar), as wide and high as the pages beside it */
+.cell {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  color: var(--tab-ink);
+}
+
+.cell[data-current] {
+  color: var(--tab-on);
+}
+
+.cell[data-current]::before {
+  position: absolute;
+  inset: -1px 28% auto;
+  height: 2px;
+  border-radius: 0 0 var(--rc-radius-line) var(--rc-radius-line);
+  background: var(--tab-mark);
+  translate: var(--pull, 0) 0;
+  content: "";
+}
+
+/* a line to the pages: a swipe turns those only, never to the menu */
+.cell::after {
+  position: absolute;
+  inset: 0.75rem auto 0.75rem 0;
+  width: 1px;
+  background: var(--rc-control-line);
+  content: "";
+}
+
+/* the menu's own wrapper takes the whole place */
+.cell > div {
+  display: grid;
+}
+
+.cell button.button {
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cell button.button:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -4px;
+  border-radius: var(--rc-radius-sm);
+}
+
+.face {
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  font-size: var(--rc-text-tab);
+  line-height: 1.3;
+}
+
+.face svg {
+  width: 22px;
+  height: 22px;
+  transition: scale 140ms ease-out;
+}
+
+.button:active .face svg {
+  scale: 0.9;
+}
+
+.button[aria-expanded="true"] {
+  color: var(--tab-on);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face svg {
+    transition: none;
+  }
+}

@@ -1,0 +1,66 @@
+/* Frame the study card directly inside the dialog without an embedded page shell. */
+.dialog.dialog[data-size] {
+  --dialog-width: 46rem;
+}
+
+.stage {
+  --card-fill: 100%;
+  --card-room: 100%;
+  --study-image-limit: clamp(5rem, 100dvh - 28rem, 18rem);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: clip;
+  contain: paint;
+}
+
+.face {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  justify-items: center;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0.25rem 0.25rem 0.5rem;
+  box-sizing: border-box;
+}
+
+.face article {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.face article[data-fit] {
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--rc-space-2);
+}
+
+.dialog[data-inline] .stage {
+  height: min(34rem, 70dvh);
+}
+
+/* Bounded viewport container for the previewed card. */
+.card {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  overflow: clip;
+  container: siteframe / inline-size;
+  contain: paint;
+}
+
+.card > [data-study-preview],
+.card > [data-study-preview] > [data-palette] {
+  min-height: 0;
+  height: 100%;
+}

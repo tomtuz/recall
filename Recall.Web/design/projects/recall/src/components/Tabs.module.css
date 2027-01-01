@@ -1,0 +1,215 @@
+.tabs {
+  --tab-pad: var(--rc-space-3);
+  display: grid;
+  min-width: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-3);
+  min-width: 0;
+}
+
+.list {
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  gap: var(--rc-space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.end {
+  flex: none;
+}
+
+/* Tabs fit the bar rather than scroll out of it: they may shrink, and only the label gives
+   way (ellipsis, as a last resort); the count and the error dot always stay in view. */
+.tab {
+  position: relative;
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-width: 0;
+  min-height: var(--rc-target);
+  padding: 0 var(--tab-pad);
+  border: 0;
+  background: transparent;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  cursor: pointer;
+  transition: color var(--rc-fast) var(--rc-ease);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--rc-ink);
+  }
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -3px;
+  border-radius: var(--rc-radius-sm);
+}
+
+/* the same weight as the rest: a bolder word is wider and pushes its neighbours */
+.tab[aria-selected="true"] {
+  color: var(--rc-ink);
+}
+
+.count {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.4rem;
+  padding: 0 var(--rc-space-1);
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-sunk);
+  color: var(--rc-ink);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  font-weight: 500;
+  transition:
+    background-color var(--rc-fast) var(--rc-ease),
+    color var(--rc-fast) var(--rc-ease),
+    box-shadow var(--rc-fast) var(--rc-ease);
+}
+
+.tab[aria-selected="true"] .count {
+  background: var(--rc-honey);
+  color: var(--rc-honey-ink);
+}
+
+.marker {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--rc-danger-ink);
+}
+
+/* underline: page-level sections */
+.tabs[data-variant="underline"] .bar {
+  border-bottom: 1px solid var(--rc-line);
+}
+
+/* the first label and its underline start on the column's edge, like the heading and search
+   above; the tab's own padding (its focus ring) reaches into the page gutter */
+.tabs[data-variant="underline"] .list {
+  margin-inline-start: calc(-1 * var(--tab-pad));
+}
+
+.tabs[data-variant="underline"] .tab[aria-selected="true"]::after {
+  position: absolute;
+  right: var(--tab-pad);
+  bottom: -1px;
+  left: var(--tab-pad);
+  height: 2px;
+  border-radius: var(--rc-radius-line);
+  background: var(--rc-ink);
+  content: "";
+}
+
+.tabs[data-variant="underline"] .panel {
+  padding-top: var(--rc-space-5);
+}
+
+/* window: document-style tabs on a sunk strip */
+.tabs[data-variant="window"] .bar {
+  padding: var(--rc-space-1);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-sunk);
+}
+
+.tabs[data-variant="window"] .tab {
+  min-height: var(--rc-target-sm);
+  border-radius: calc(var(--rc-radius-sm) - 2px);
+}
+
+/* the selected tab is paper on the strip; in dark paper is darker than the strip, so a ring
+   marks it */
+.tabs[data-variant="window"] .tab[aria-selected="true"]::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  content: "";
+  background: var(--rc-surface);
+  box-shadow:
+    var(--rc-shadow-sm),
+    inset 0 0 0 1px light-dark(transparent, var(--rc-control-line));
+}
+
+/* an inactive count would vanish into the strip (the same sunk tone): paper with an edge */
+.tabs[data-variant="window"] .tab[aria-selected="false"] .count {
+  background: var(--rc-surface);
+  box-shadow: inset 0 0 0 1px var(--rc-line);
+}
+
+.tabs[data-variant="window"] .panel {
+  padding-top: var(--rc-space-4);
+}
+
+/* a newly chosen panel's content fades in, the first one is simply there; the panel stays put */
+.panel[data-turned] > * {
+  animation: arrive var(--rc-slow) var(--rc-ease);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.panel:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 4px;
+}
+
+/* phone: tighter tabs, so three with counts fit a 290px bar before any label shortens; the
+   window strip's few tabs share it, each growing from its own width (no label shortens sooner) */
+@container siteframe (max-width: 33.99rem) {
+  .tabs {
+    --tab-pad: calc(var(--rc-space-2) - 2px);
+  }
+
+  .list {
+    gap: 0;
+  }
+
+  .tab {
+    gap: var(--rc-space-1);
+  }
+
+  /* only on a touch screen: narrow desktop frames keep the desktop look */
+  @media (pointer: coarse) {
+    .tabs[data-variant="window"] .tab {
+      flex-grow: 1;
+      justify-content: center;
+    }
+  }
+}
+
+/* touch: the window strip's tabs reach the full target height too */
+@media (pointer: coarse) {
+  .tabs[data-variant="window"] .tab {
+    min-height: var(--rc-target);
+  }
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}

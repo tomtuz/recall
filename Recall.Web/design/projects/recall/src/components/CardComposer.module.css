@@ -1,0 +1,21 @@
+.composer {
+  scroll-margin-top: 6rem;
+}
+
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  white-space: nowrap;
+}
+
+.live {
+  composes: srOnly from "../a11y.module.css";
+}
+
+/* Key hints only help people with a keyboard; touch layouts keep the button. */
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}

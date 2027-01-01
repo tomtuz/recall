@@ -1,0 +1,129 @@
+/* The next line of the list it adds to (TopicRow): the same number column, title and end. At rest
+   it is an empty dashed slot; pointed at or typed into, it becomes a sheet of paper. */
+.form {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--rc-space-3);
+  min-height: 3.75rem;
+  margin-inline: calc(-1 * var(--rc-space-3));
+  margin-top: var(--rc-space-3);
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border: 1px dashed color-mix(in srgb, var(--rc-control-line) 70%, transparent);
+  border-radius: var(--rc-radius-md);
+  background: transparent;
+  transition:
+    background var(--rc-slow) var(--rc-ease),
+    border-color var(--rc-slow) var(--rc-ease),
+    box-shadow var(--rc-slow) var(--rc-ease);
+}
+
+/* the whole slot is the field: a click anywhere in it starts the name */
+.field {
+  display: grid;
+  place-items: center;
+  cursor: text;
+}
+
+.field::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--rc-leaf);
+  color: var(--rc-leaf-ink);
+  transition:
+    background var(--rc-slow) var(--rc-ease),
+    color var(--rc-slow) var(--rc-ease),
+    rotate var(--rc-slow) var(--rc-ease);
+}
+
+.input {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: var(--rc-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rc-ink);
+  font-family: var(--rc-serif);
+  font-size: max(1rem, var(--rc-text-lg));
+  font-variation-settings: "SOFT" 100;
+  font-weight: var(--rc-weight-serif);
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--rc-ink-soft);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline: none; /* the slot around it shows the focus */
+}
+
+.add {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  translate: 0.4rem 0;
+  pointer-events: none;
+  transition:
+    opacity var(--rc-slow) var(--rc-ease),
+    translate var(--rc-slow) var(--rc-ease);
+}
+
+.form[data-ready] .add {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .form:hover {
+    border-color: var(--rc-control-line);
+    background: color-mix(in srgb, var(--rc-surface) 60%, transparent);
+  }
+}
+
+.form:has(.input:focus) {
+  border-color: var(--rc-focus);
+  border-style: solid;
+  background: var(--rc-surface);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--rc-focus) 24%, transparent),
+    var(--rc-shadow-sm);
+}
+
+.form:has(.input:focus) .plus {
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+  rotate: 90deg;
+}
+
+.form[data-wrong] {
+  border-color: var(--rc-danger-ink);
+  border-style: solid;
+}
+
+.error {
+  grid-column: 2 / -1;
+  padding-bottom: var(--rc-space-1);
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-medium);
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}

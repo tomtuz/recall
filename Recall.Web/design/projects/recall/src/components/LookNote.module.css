@@ -1,0 +1,60 @@
+.note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(7rem, auto);
+  align-items: center;
+  gap: var(--rc-space-3);
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  min-height: 3.75rem;
+  margin-inline: auto;
+  padding: var(--rc-space-2);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+}
+
+/* the first card has none before it */
+.note :disabled {
+  opacity: 0.35;
+}
+
+.place {
+  display: grid;
+  font-size: var(--rc-text-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--rc-weight-medium);
+  line-height: 1.35;
+}
+
+.what {
+  overflow: hidden;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* as slim as the row it takes the place of (StudyFoot) */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .note {
+    min-height: 3rem;
+    padding: 0;
+    border: 1px solid var(--rc-line);
+    border-radius: var(--foot-round, 0.9rem);
+    overflow: hidden;
+  }
+
+  .note > button {
+    min-height: calc(3rem - 2px);
+    border-radius: 0;
+  }
+
+  .note > :focus-visible {
+    outline-offset: -4px;
+  }
+
+  .note[data-hidden] {
+    visibility: hidden;
+  }
+}

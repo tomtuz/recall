@@ -1,0 +1,20 @@
+/* a gold disc as high as the administrator's shield */
+.star {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 0.92em;
+  height: 0.92em;
+  border-radius: 50%;
+  background: var(--rc-brass, var(--rc-honey-ink));
+  color: var(--rc-surface);
+}
+
+/* under a finger the whole row answers */
+@media (hover: none) {
+  .star {
+    pointer-events: none;
+  }
+}

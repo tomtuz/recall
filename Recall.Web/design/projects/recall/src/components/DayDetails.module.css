@@ -1,0 +1,208 @@
+.day {
+  display: grid;
+  align-content: start;
+  gap: var(--rc-space-5);
+}
+
+/* a tone: the colour of its share, and paper and ink of its mark */
+.day [data-tone] {
+  --tone: light-dark(
+    var(--rc-rate-good-ink),
+    color-mix(in srgb, var(--rc-rate-good) 75%, var(--rc-rate-good-ink))
+  );
+  --paper: var(--rc-rate-good);
+  --ink: var(--rc-rate-good-ink);
+}
+
+.day [data-tone="again"] {
+  --tone: light-dark(
+    var(--rc-rate-again-ink),
+    color-mix(in srgb, var(--rc-rate-again) 75%, var(--rc-rate-again-ink))
+  );
+  --paper: var(--rc-rate-again);
+  --ink: var(--rc-rate-again-ink);
+}
+
+.day [data-tone="hard"] {
+  --tone: light-dark(
+    var(--rc-rate-hard-ink),
+    color-mix(in srgb, var(--rc-rate-hard) 75%, var(--rc-rate-hard-ink))
+  );
+  --paper: var(--rc-rate-hard);
+  --ink: var(--rc-rate-hard-ink);
+}
+
+.day [data-tone="easy"] {
+  --tone: light-dark(
+    var(--rc-rate-easy-ink),
+    color-mix(in srgb, var(--rc-rate-easy) 75%, var(--rc-rate-easy-ink))
+  );
+  --paper: var(--rc-rate-easy);
+  --ink: var(--rc-rate-easy-ink);
+}
+
+.day [data-tone="review"] {
+  --tone: color-mix(in srgb, var(--rc-ink) 40%, var(--rc-surface));
+  --paper: color-mix(in srgb, var(--rc-ink) 9%, var(--rc-surface));
+  --ink: var(--rc-ink);
+}
+
+.day [data-tone="new"] {
+  --tone: var(--rc-strong);
+  --paper: color-mix(in srgb, var(--rc-strong) 24%, var(--rc-surface));
+  --ink: var(--rc-ink);
+}
+
+.parts {
+  display: grid;
+  gap: var(--rc-space-3);
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.7rem;
+  overflow: hidden;
+  border-radius: var(--rc-radius-sheet);
+}
+
+.bar > span {
+  flex: 1 1 0;
+  min-width: 0.4rem;
+  background: var(--tone);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-1) var(--rc-space-5);
+  margin: 0;
+  padding: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  list-style: none;
+}
+
+.legend li::before {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.45rem;
+  border-radius: var(--rc-radius-bar);
+  background: var(--tone);
+  content: "";
+}
+
+.legend b {
+  color: var(--rc-ink);
+  font-weight: var(--rc-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  display: flex;
+  overflow-wrap: anywhere;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rc-space-4);
+  margin: 0;
+  padding-bottom: var(--rc-space-2);
+  border-bottom: 1px solid var(--rc-line);
+  color: var(--t-head, var(--rc-ink));
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-card-lg);
+  font-weight: 430;
+  line-height: 1.25;
+}
+
+.count {
+  flex: none;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-sm);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--rc-space-1) var(--rc-space-4);
+  min-height: 2.6rem;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--rc-line) 60%, transparent);
+  /* a line out of sight is not drawn */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 2.6rem;
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  max-width: 9.5rem;
+}
+
+.mark {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--rc-radius-sheet);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-medium);
+}
+
+.time {
+  margin-left: 0.2rem;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+/* one at each side, always there: stepping through the days moves neither */
+.steps {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rc-space-3);
+  container-type: inline-size;
+}
+
+@container (max-width: 18rem) {
+  .steps > button {
+    gap: var(--rc-space-1);
+    padding-inline: var(--rc-space-1);
+    white-space: normal;
+  }
+}
+
+.steps .after {
+  flex-direction: row-reverse;
+}

@@ -1,0 +1,50 @@
+/* the twin of the line in the folded header (FoldingBar); the finger's part reaches out of it */
+.grip {
+  position: absolute;
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: calc(50% - 4rem);
+  z-index: var(--rc-z-bar); /* under the menu that opens from the row, which comes after it */
+  display: none;
+  width: 8rem;
+  height: 1.5rem; /* the least for a finger; more would lie over Show answer */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rc-ink);
+  touch-action: none;
+}
+
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .grip {
+    display: block;
+  }
+}
+
+.grip[data-preview] {
+  position: relative;
+  display: block;
+}
+
+.grip::before {
+  position: absolute;
+  bottom: 0.5rem;
+  left: calc(50% - 1.125rem);
+  width: 2.25rem;
+  height: 0.25rem;
+  border-radius: var(--rc-radius-sheet);
+  background: color-mix(in srgb, currentColor 46%, transparent);
+  content: "";
+}
+
+.grip:active::before {
+  background: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.grip:focus-visible {
+  outline: none;
+}
+
+.grip:focus-visible::before {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}

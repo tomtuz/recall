@@ -1,0 +1,98 @@
+.group,
+.stars {
+  --star: 1rem;
+  --hit: calc(var(--star) + 0.85rem);
+}
+
+.group[data-size="lg"],
+.stars[data-size="lg"] {
+  --star: 1.4rem;
+}
+
+/* a narrow form: the caption wraps under the stars, and the stars give up their spacing
+   before they push the form wider */
+.group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--rc-space-2);
+  min-width: 0;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--rc-honey-ink);
+}
+
+/* the first star's glyph starts at the edge, like the read-only row, not its button's */
+.group > .stars {
+  min-width: 0;
+  margin-inline-start: calc((var(--star) - var(--hit)) / 2);
+}
+
+/* Filled vs outlined: shape, not only colour, carries the value. */
+.star {
+  display: block;
+  width: var(--star);
+  height: var(--star);
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.star[data-on="false"] {
+  fill: none;
+  color: var(--rc-control-line);
+}
+
+.hit {
+  display: grid;
+  place-items: center;
+  width: var(--hit);
+  height: var(--rc-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .hit:hover {
+    background: var(--rc-hover);
+  }
+}
+
+.hit:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -2px;
+}
+
+.caption {
+  min-width: 4.5rem;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+/* touch: each star is at least a 40px target, side by side; the glyphs keep their size */
+@media (pointer: coarse) {
+  .group,
+  .stars {
+    --hit: max(calc(var(--star) + 0.85rem), 2.5rem);
+  }
+
+  .group > .stars {
+    gap: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .group,
+  .stars {
+    --hit: var(--rc-target);
+  }
+}

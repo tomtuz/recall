@@ -1,0 +1,145 @@
+/* 3px horizontal padding fits all twelve desktop toolbar controls onto a single row cleanly. */
+.bar {
+  container: toolbar / inline-size;
+  position: sticky; /* a long answer scrolls under its tools */
+  top: var(--dialog-head, 0);
+  z-index: 2;
+  padding: var(--rc-space-1) 3px;
+  border-bottom: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-sm) var(--rc-radius-sm) 0 0;
+  background: var(--rc-surface);
+}
+
+/* Wraps only between groups, and each half (text formatting · insert) stays whole while it
+   fits: a narrow box gets two rows of six that start on the same edge, never a leftover tool. */
+.tools,
+.half {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--rc-space-2);
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Too narrow for all twelve in a row (484px): one grid of six columns, so the two rows line up
+   (the style menus are wider than the other tools). A phone spreads the six columns over the
+   bar, then takes four (below six fingertip tools 8px apart), so the rows stay even. */
+@container toolbar (max-width: 30.2rem) {
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(6, auto);
+    justify-content: start;
+    place-items: center;
+    gap: 2px var(--rc-space-2);
+  }
+
+  .half,
+  .group {
+    display: contents;
+  }
+}
+
+@container toolbar (max-width: 20rem) {
+  .tools {
+    justify-content: space-between;
+    column-gap: 0;
+  }
+}
+
+@container toolbar (max-width: 17.4rem) {
+  .tools {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: var(--rc-target-sm);
+  height: var(--rc-target-sm);
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tool:hover:not(:disabled) {
+    background: var(--rc-hover);
+    color: var(--rc-ink);
+  }
+}
+
+.tool[aria-pressed="true"] {
+  background: var(--rc-sunk-strong);
+  color: var(--rc-ink);
+}
+
+.tool:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -1px;
+}
+
+.tool:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* a fingertip needs 40px and 8px between tools */
+@media (pointer: coarse) {
+  .tool {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* 44px to touch, 40px to see */
+  .tool {
+    position: relative;
+  }
+
+  .tool::before {
+    position: absolute;
+    inset: -2px;
+    content: "";
+  }
+
+  .tools,
+  .half {
+    row-gap: var(--rc-space-2);
+  }
+
+  .group {
+    gap: var(--rc-space-2);
+  }
+}
+
+/* a phone: one row over the whole width, the tools side by side like the keys under them */
+.bar[data-compact] {
+  padding: 2px;
+}
+
+.bar[data-compact] .tools {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0;
+  justify-content: flex-start;
+}
+
+.bar[data-compact] .tools > * {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 3.25rem;
+}
+
+.bar[data-compact] .tool::before {
+  inset-inline: 0; /* they stand side by side */
+}
+
+.bar[data-compact] .tools > :last-child {
+  margin-left: auto;
+}

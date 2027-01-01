@@ -1,0 +1,122 @@
+.field {
+  display: grid;
+  gap: var(--rc-space-2);
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rc-space-2);
+}
+
+.label {
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+.required {
+  color: var(--rc-danger-ink);
+}
+
+.optional {
+  color: var(--rc-ink-soft);
+  font-weight: 400;
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--rc-target);
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  /* 16px minimum stops iOS zooming on focus */
+  font-size: var(--rc-text-field);
+  line-height: var(--rc-leading);
+  /* a value or placeholder wider than a narrow field ends in … instead of a cut letter */
+  text-overflow: ellipsis;
+  transition:
+    border-color var(--rc-fast) var(--rc-ease),
+    box-shadow var(--rc-fast) var(--rc-ease);
+}
+
+.control::placeholder {
+  color: var(--rc-ink-soft);
+}
+
+@media (hover: hover) {
+  .control:hover {
+    border-color: var(--rc-ink-soft);
+  }
+}
+
+.control:focus-visible {
+  outline: none;
+  border-color: var(--rc-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc-focus) 35%, transparent);
+}
+
+.control[aria-invalid="true"] {
+  border-color: var(--rc-danger-ink);
+  box-shadow: inset 0 0 0 1px var(--rc-danger-ink);
+}
+
+.control[aria-invalid="true"]:focus-visible {
+  outline: 2px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.control:disabled,
+.control[readonly] {
+  background: var(--rc-sunk);
+  color: var(--rc-ink-soft);
+}
+
+.control[data-kind="textarea"] {
+  resize: vertical;
+  field-sizing: content;
+  min-height: 5.5rem;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  min-height: 1.2rem;
+}
+
+.hint,
+.error,
+.count {
+  font-size: var(--rc-text-xs);
+  line-height: 1.4;
+}
+
+.hint {
+  color: var(--rc-ink-soft);
+}
+
+.error {
+  color: var(--rc-danger-ink);
+  font-weight: var(--rc-weight-medium);
+}
+
+.count {
+  flex: none;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+}
+
+.count[data-over="true"] {
+  color: var(--rc-danger-ink);
+  font-weight: var(--rc-weight-bold);
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}

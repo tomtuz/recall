@@ -1,0 +1,56 @@
+/* Painted Books for the shared pages: the colours are the learner's own (light or dark, the palette,
+   books.module.css), so everything here is taken from them. Nothing of Recall's own names is set. */
+.look {
+  --t-gold-leaf: linear-gradient(
+    135deg,
+    #7e5f25 0%,
+    #f1da97 22%,
+    #c49b4a 45%,
+    #fff0be 63%,
+    #785920 84%,
+    #e2c474 100%
+  );
+  --t-terracotta: var(--rc-strong);
+  --t-gold: #dcae58;
+  --t-paper: light-dark(#fffaf0, #f7efdf);
+  --t-paper-edge: light-dark(#dccbb0, #cfc0a8);
+  --t-frame: light-dark(#a9772a, #c9a865);
+  --t-label: light-dark(#7d5414, #e0bd7d);
+  --t-head: var(--rc-ink);
+  --t-figure: light-dark(var(--rc-strong), var(--rc-ink));
+  --t-bar: var(--rc-bg);
+  --t-scene: var(--rc-bg);
+  --t-cloth: var(--rc-bg);
+  --t-owl: var(--rc-ink);
+  --t-split: clamp(20rem, 36cqi, 34rem);
+  --t-bay: clamp(20rem, 65.9dvh, 42cqi);
+  --t-panel: var(--rc-bg);
+  --t-panel-line: var(--rc-line);
+  --t-land: url("../assets/books/land-day-2400.webp");
+}
+
+.look[data-theme="dark"] {
+  --t-land: url("../assets/books/land-night-2400.webp");
+}
+
+@media (prefers-color-scheme: dark) {
+  .look[data-theme="system"] {
+    --t-land: url("../assets/books/land-night-2400.webp");
+  }
+}
+
+@media (max-width: 48rem) {
+  .look {
+    --t-land: var(--pic-land-day);
+  }
+
+  .look[data-theme="dark"] {
+    --t-land: var(--pic-land-night);
+  }
+}
+
+@media (max-width: 48rem) and (prefers-color-scheme: dark) {
+  .look[data-theme="system"] {
+    --t-land: var(--pic-land-night);
+  }
+}

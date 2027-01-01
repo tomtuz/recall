@@ -1,0 +1,5 @@
+.problem {
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}

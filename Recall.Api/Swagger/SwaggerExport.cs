@@ -5,9 +5,10 @@ using Swashbuckle.AspNetCore.Swagger;
 
 namespace Recall.Api.Swagger;
 
-/// <summary>`--export-openapi &lt;dir&gt;` writes api-spec.json/yaml and exits without a database.</summary>
 public static class SwaggerExport
 {
+    /// <summary>"--export-openapi FOLDER" writes the contract instead of starting the
+    /// server.</summary>
     public static bool IsRequested(string[] args)
     {
         var requested = args.Length == 2 && args[0] == "--export-openapi";
@@ -17,7 +18,7 @@ public static class SwaggerExport
     }
 
     /// <summary>Export never uses persistent keys, including the key-ring warmup service.</summary>
-    public static void UseEphemeralDataProtection(this IServiceCollection services)
+    public static void UseEphemeralKeys(this IServiceCollection services)
     {
         services.AddDataProtection().UseEphemeralDataProtectionProvider();
         var keyWarmup = services.FirstOrDefault(service =>
@@ -30,7 +31,7 @@ public static class SwaggerExport
 
     public static async Task WriteAsync(WebApplication app, string directory)
     {
-        // Starting initializes endpoint discovery; no database work runs in export mode.
+        // Starting builds the list of routes; no database work runs in export mode.
         app.Urls.Clear();
         app.Urls.Add("http://127.0.0.1:0");
         await app.StartAsync();

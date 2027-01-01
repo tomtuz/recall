@@ -22,42 +22,50 @@ test('ownership: a private course is 404 to another user for reads and writes al
   try {
     const { headers } = await registerAndLogin(outsider);
     const path = `/api/v1/courses/${course.id}`;
-    const attempts: [string, Promise<APIResponse>][] = [
-      ['GET course', outsider.get(path, { headers })],
-      ['PATCH course', outsider.patch(path, { headers, data: { title: 'Not allowed' } })],
-      ['DELETE course', outsider.delete(path, { headers })],
-      ['POST topic', outsider.post(`${path}/topics`, { headers, data: { title: 'Not allowed' } })],
+    const attempts: [string, () => Promise<APIResponse>][] = [
+      ['GET course', () => outsider.get(path, { headers })],
+      ['PATCH course', () => outsider.patch(path, { headers, data: { title: 'Not allowed' } })],
+      ['DELETE course', () => outsider.delete(path, { headers })],
+      [
+        'POST topic',
+        () => outsider.post(`${path}/topics`, { headers, data: { title: 'Not allowed' } }),
+      ],
       [
         'PATCH topic',
-        outsider.patch(`/api/v1/topics/${topic.id}`, { headers, data: { title: 'Not allowed' } }),
+        () =>
+          outsider.patch(`/api/v1/topics/${topic.id}`, { headers, data: { title: 'Not allowed' } }),
       ],
-      ['DELETE topic', outsider.delete(`/api/v1/topics/${topic.id}`, { headers })],
+      ['DELETE topic', () => outsider.delete(`/api/v1/topics/${topic.id}`, { headers })],
       [
         'POST card',
-        outsider.post(`/api/v1/topics/${topic.id}/cards`, {
-          headers,
-          data: { question: 'Q', answer: 'A' },
-        }),
+        () =>
+          outsider.post(`/api/v1/topics/${topic.id}/cards`, {
+            headers,
+            data: { question: 'Q', answer: 'A' },
+          }),
       ],
       [
         'import cards',
-        outsider.post(`/api/v1/topics/${topic.id}/cards/import`, {
-          headers,
-          data: { cards: [{ question: 'Q', answer: 'A' }] },
-        }),
+        () =>
+          outsider.post(`/api/v1/topics/${topic.id}/cards/import`, {
+            headers,
+            data: { cards: [{ question: 'Q', answer: 'A' }] },
+          }),
       ],
       [
         'PATCH card',
-        outsider.patch(`/api/v1/cards/${card.id}`, { headers, data: { answer: 'Not allowed' } }),
+        () =>
+          outsider.patch(`/api/v1/cards/${card.id}`, { headers, data: { answer: 'Not allowed' } }),
       ],
-      ['DELETE card', outsider.delete(`/api/v1/cards/${card.id}`, { headers })],
+      ['DELETE card', () => outsider.delete(`/api/v1/cards/${card.id}`, { headers })],
       [
         'review card',
-        outsider.post(`/api/v1/cards/${card.id}/review`, { headers, data: { rating: 'good' } }),
+        () =>
+          outsider.post(`/api/v1/cards/${card.id}/review`, { headers, data: { rating: 'good' } }),
       ],
     ];
-    for (const [name, pending] of attempts) {
-      const response = await pending;
+    for (const [name, attempt] of attempts) {
+      const response = await attempt();
       expect(response.status(), name).toBe(404);
       expect((await response.json()).errors[0].code, name).toBe('NOT_FOUND');
     }
@@ -119,10 +127,7 @@ test('validation: invalid course, topic and card bodies return 400', async ({
   resources,
 }) => {
   const headers = resources.headers;
-  const invalidCourse = await request.post('/api/v1/courses', {
-    headers,
-    data: { code: '', title: '' },
-  });
+  const invalidCourse = await request.post('/api/v1/courses', { headers, data: { title: '' } });
   expect(invalidCourse.status()).toBe(400);
   expect((await invalidCourse.json()).errors[0].code).toBe('VALIDATION_ERROR');
   const course = await resources.create('/api/v1/courses', courseData(), 'courses');

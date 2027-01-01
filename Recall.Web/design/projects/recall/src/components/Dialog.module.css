@@ -1,0 +1,272 @@
+.dialog {
+  --dialog-width: 34rem;
+
+  width: min(var(--dialog-width), 100% - 2 * var(--rc-space-4));
+  max-width: none;
+  max-height: calc(
+    100dvh -
+    2 *
+    var(--rc-space-4) -
+    env(safe-area-inset-top, 0px) -
+    env(safe-area-inset-bottom, 0px)
+  );
+  padding: 0;
+  /* a border, never an outline: an outline is drawn after everything in the window, so any
+     change inside drew the whole window and its shadow anew. The sheet scrolls, not this, so
+     no scrolled text shows through the line. The controls inside show the keyboard's ring. */
+  border: 1px solid var(--rc-line);
+  outline: none;
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-shadow-lg);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* one flat colour, there at once: fading it would draw the whole window anew on every frame */
+.dialog::backdrop {
+  /* ::backdrop inherits custom properties in current engines; the fallback covers older ones */
+  background: var(--rc-scrim, rgb(32 26 16 / 48%));
+}
+
+/* a closed dialog's picture, fading where it stood (Dialog.jsx; no ::backdrop fade) */
+.ghost {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-height: none;
+  pointer-events: none;
+  animation: sink var(--rc-fast) var(--rc-ease) forwards;
+}
+
+/* the page is bright again at once; only the window fades, and nothing in it starts anew */
+.ghost::backdrop {
+  display: none;
+}
+
+/* pulled down by its title row: it goes on the way it went */
+.ghost[data-pulled] {
+  animation: slide 200ms ease-in forwards;
+}
+
+.ghost * {
+  /* biome-ignore lint/complexity/noImportantStyles: over every part's own animation */
+  animation: none !important;
+}
+
+@keyframes slide {
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0.4rem, 0);
+  }
+}
+
+.dialog[open] {
+  animation: rise 120ms var(--rc-ease);
+}
+
+/* drawn in place (DialogInline): in the flow at its own width, no motion; it keeps the
+   modal's viewport cap, so a long dialog scrolls inside as it would when open */
+.dialog[data-inline] {
+  position: static;
+  margin: 0 auto;
+  animation: none;
+}
+
+.dialog[data-size="sm"] {
+  --dialog-width: 26rem;
+}
+
+.dialog[data-size="lg"] {
+  --dialog-width: 46rem;
+}
+
+/* The inner sheet owns scrolling + paint containment so transforming the outer <dialog>
+   (open rise or mobile drag) never invalidates or re-rasterizes scroll tiles on WebView.
+   Inheriting the dialog's background keeps the layer opaque and prevents 1-frame bleed-through. */
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  max-height: inherit;
+  min-height: 0;
+  background: inherit;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  contain: paint;
+  /* the sticky head's and foot's heights, measured by Dialog */
+  scroll-padding-block: var(--dialog-head, 0px) var(--dialog-foot, 0px);
+}
+
+/* A stuck head or foot covers what scrolls under it: z-index 2 keeps raised body marks below it,
+   while menus (3 and up) open over it. At fractional device pixel ratios (e.g. 2.8125), a sticky bar
+   can stop a device pixel short of the scroller edge; a 1px surface shadow closes that sliver. */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  padding: var(--rc-space-4) var(--rc-space-3) var(--rc-space-3) var(--rc-space-5);
+  background: var(--rc-surface);
+  box-shadow: 0 -1px 0 var(--rc-surface);
+}
+
+/* a title alone stands level with the button that closes the window */
+.head:not(:has(.description)) {
+  align-items: center;
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}
+
+.head[data-hidden="true"] {
+  justify-content: flex-end;
+  padding-bottom: 0;
+}
+
+.titles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-top: var(--rc-space-2);
+}
+
+.head:not(:has(.description)) .titles {
+  padding-top: 0;
+}
+
+.title {
+  font-size: var(--rc-text-xl);
+}
+
+.description {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.body {
+  padding: var(--rc-space-2) var(--rc-space-5) var(--rc-space-5);
+}
+
+/* the stuck foot covers what scrolls under it as the head does (above), its shadow below it */
+.foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-3) var(--rc-space-5);
+  border-top: 1px solid var(--rc-line);
+  background: var(--rc-surface);
+  box-shadow: 0 1px 0 var(--rc-surface);
+}
+
+@container siteframe (max-width: 30rem) {
+  .body {
+    padding-inline: var(--rc-space-4);
+  }
+
+  /* the cross itself ends where the fields end */
+  .head {
+    padding-inline: var(--rc-space-4) var(--rc-space-1);
+  }
+
+  .foot {
+    padding-inline: var(--rc-space-4);
+  }
+}
+
+/* a phone held upright (the words of useTabs.ts): a window stands low, its buttons near the thumb */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .dialog:modal {
+    margin-bottom: calc(var(--rc-space-3) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* the title row is a handle (useSheetDrag.ts) */
+  .dialog:modal .head {
+    touch-action: none;
+    user-select: none;
+  }
+
+  .dialog:modal .head::before {
+    position: absolute;
+    top: 0.4rem;
+    left: calc(50% - 1.1rem);
+    width: 2.2rem;
+    height: 0.25rem;
+    border-radius: var(--rc-radius-sheet);
+    background: color-mix(in srgb, var(--rc-ink-soft) 45%, transparent);
+    content: "";
+  }
+}
+
+/* one height for every card, so nothing jumps between two of them or when an answer comes */
+.dialog[data-fill] {
+  height: min(44rem, 100dvh - 2 * var(--rc-space-4));
+}
+
+.dialog[data-fill]:modal {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog[data-fill] > .sheet {
+  flex: 1 1 0;
+  height: 100%;
+  /* at least as tall as what is in it, or the foot would scroll away with a long card */
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+}
+
+.dialog[data-fill="fit"] > .sheet {
+  flex: 1 1 0;
+  height: 100%;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow-y: hidden;
+}
+
+.dialog[data-fill] .body {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .dialog[data-fill]:modal {
+    width: calc(100% - 2 * var(--rc-space-2));
+    height: calc(
+      100dvh -
+      2 *
+      var(--rc-space-2) -
+      env(safe-area-inset-top, 0px) -
+      env(safe-area-inset-bottom, 0px)
+    );
+    max-height: none;
+    margin-bottom: calc(var(--rc-space-2) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* only moved, never faded or scaled: its picture is drawn once */
+@keyframes rise {
+  from {
+    transform: translate3d(0, 0.6rem, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}

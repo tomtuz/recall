@@ -1,0 +1,183 @@
+/* wide enough for six icons a row beside the preview */
+.dialog.dialog[data-size] {
+  /* outweighs Dialog's own size rule */
+  --dialog-width: 54rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: var(--rc-space-5);
+  align-items: start;
+}
+
+/* the choice stays in view while the list scrolls under the dialog's sticky title */
+.preview {
+  position: sticky;
+  top: 6.5rem;
+  display: grid;
+  justify-items: center;
+  gap: var(--rc-space-3);
+  padding: var(--rc-space-4) var(--rc-space-3);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-sunk);
+  text-align: center;
+}
+
+/* Keep the preview seal flat without 3D perspective transforms inside contain: paint sheets,
+   which evicted IconDialog's compositor surface for a frame on Android WebView. */
+
+.preview figcaption {
+  display: grid;
+  gap: 2px;
+}
+
+.preview strong {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-lg);
+  font-weight: var(--rc-weight-serif);
+}
+
+.preview span {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+/* the list is its own container: its width sets the grids' column count */
+.choices {
+  container: iconlist / inline-size;
+  display: grid;
+  gap: var(--rc-space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  composes: srOnly from "../a11y.module.css";
+}
+
+.group {
+  display: grid;
+  gap: var(--rc-space-2);
+  contain: layout style;
+}
+
+.heading {
+  padding: 0 0 var(--rc-space-1);
+  border-bottom: 1px solid var(--rc-line);
+  color: var(--rc-ink);
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-md);
+  font-weight: var(--rc-weight-serif);
+  text-align: left;
+}
+
+/* 2, 4 or 6 columns, each tile at least 78px. Long labels have soft hyphens;
+   subject groups may end with an incomplete row. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rc-space-1);
+}
+
+@container iconlist (min-width: 20.25rem) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container iconlist (min-width: 30.5rem) {
+  .grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.option {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-2) var(--rc-space-1);
+  border: 2px solid transparent;
+  border-radius: var(--rc-radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--rc-fast) var(--rc-ease),
+    border-color var(--rc-fast) var(--rc-ease);
+}
+
+.option > span:first-of-type {
+  transition: scale 260ms var(--rc-ease);
+}
+
+.option[data-selected] > span:first-of-type {
+  scale: 1.08;
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: var(--rc-hover);
+  }
+
+  .option:hover > span:first-of-type {
+    scale: 1.08;
+  }
+}
+
+.option[data-selected] {
+  border-color: var(--rc-ink);
+  background: var(--rc-sunk);
+}
+
+.option:has(:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 1px;
+}
+
+/* the native radio carries state and keys; the tile is its visible face */
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* a long word breaks at its soft hyphen (IconDialog.jsx); one without breaks inside the tile
+   rather than through its border */
+.name {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: color var(--rc-fast) var(--rc-ease);
+}
+
+.option[data-selected] .name {
+  color: var(--rc-ink);
+}
+
+.error {
+  margin-right: auto;
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-sm);
+}
+
+@container siteframe (max-width: 36rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--rc-space-4);
+  }
+
+  .preview {
+    position: static;
+    grid-template-columns: auto 1fr;
+    justify-items: start;
+    align-items: center;
+    text-align: left;
+  }
+}

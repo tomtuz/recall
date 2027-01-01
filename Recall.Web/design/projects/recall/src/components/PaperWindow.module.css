@@ -1,0 +1,72 @@
+.window {
+  --pw-inset: var(--rc-space-4); /* one text edge for the strip, the body and the status */
+
+  display: grid;
+  min-width: 0;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-surface);
+  box-shadow: var(--rc-shadow-md);
+}
+
+.window[data-tone="flat"] {
+  box-shadow: none;
+}
+
+.window:focus-within {
+  border-color: var(--rc-control-line);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-width: 0;
+  padding: var(--rc-space-2) var(--pw-inset) 0;
+}
+
+.body {
+  min-width: 0;
+  padding: var(--rc-space-3) var(--pw-inset) var(--rc-space-4);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-2) var(--rc-space-3);
+  /* the status starts at the body's text edge; actions keep clear of the rounded corner */
+  padding: var(--rc-space-3) var(--rc-space-3) var(--rc-space-3) var(--pw-inset);
+  border-top: 1px solid var(--rc-line);
+  border-radius: 0 0 var(--rc-radius-lg) var(--rc-radius-lg);
+  background: color-mix(in srgb, var(--rc-sunk) 60%, var(--rc-surface));
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-1) var(--rc-space-3);
+  min-width: 0;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-2);
+  margin-left: auto;
+}
+
+@container siteframe (min-width: 48rem) {
+  .window {
+    --pw-inset: var(--rc-space-5);
+  }
+
+  .body {
+    padding: var(--rc-space-4) var(--pw-inset) var(--rc-space-5);
+  }
+}

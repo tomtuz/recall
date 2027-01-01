@@ -1,0 +1,286 @@
+.menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-2);
+  min-width: var(--rc-target);
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink);
+  cursor: pointer;
+  transition: background var(--rc-fast) var(--rc-ease);
+}
+
+.trigger[aria-expanded="true"] {
+  background: var(--rc-hover);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    background: var(--rc-hover);
+  }
+}
+
+.trigger:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.trigger[data-variant="quiet"] {
+  border-color: var(--rc-control-line);
+}
+
+.trigger svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* as in Button: the empty side of the arrow comes off */
+.trigger[data-variant="quiet"] > svg[data-chevron="down"]:last-child {
+  margin-inline-end: -0.3rem;
+}
+
+.list {
+  position: absolute;
+  top: calc(100% + var(--rc-space-1));
+  z-index: var(--rc-z-bar);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: max-content;
+  min-width: 12rem;
+  max-width: 21rem; /* a long title takes a second line, never the menu's edge */
+  padding: var(--rc-space-1);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  box-shadow: var(--rc-shadow-md);
+  transform-origin: top right;
+  animation: drop var(--rc-fast) var(--rc-ease);
+  scroll-margin-block: var(
+    --rc-space-2
+  ); /* scrolled into view off the screen's edge (usePopupPlace) */
+}
+
+/* preview (the gallery): the list in the flow under its button, so menus can sit side by side */
+.menu[data-preview] {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.list[data-preview] {
+  position: static;
+  margin-top: var(--rc-space-1);
+  animation: none;
+}
+
+.list[data-align="end"] {
+  right: 0;
+}
+
+.list[data-align="start"] {
+  left: 0;
+  transform-origin: top left;
+}
+
+/* no room below its button (usePopupPlace) */
+.list[data-side="above"] {
+  top: auto;
+  bottom: calc(100% + var(--rc-space-1));
+  transform-origin: bottom;
+
+  --from: 0.25rem; /* it comes up from its button, not down */
+}
+
+/* right of its button and level with its foot: what stands above the button stays readable */
+.list[data-align="beside"] {
+  top: auto;
+  bottom: 0;
+  left: calc(100% + var(--rc-space-1));
+  transform-origin: bottom left;
+}
+
+.list[data-leaving] {
+  pointer-events: none;
+  animation: lift var(--rc-fast) var(--rc-ease) forwards;
+}
+
+@keyframes lift {
+  to {
+    opacity: 0;
+    transform: translateY(var(--from, -0.25rem)) scale(0.97);
+  }
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-3);
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  line-height: 1.3;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--rc-fast) var(--rc-ease);
+}
+
+.item:focus-visible {
+  background: var(--rc-hover);
+  outline: none;
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--rc-hover);
+    outline: none;
+  }
+}
+
+.item:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--rc-focus);
+}
+
+.item[aria-current="page"] {
+  font-weight: var(--rc-weight-bold);
+}
+
+.label {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.check {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.separator {
+  height: 1px;
+  margin: var(--rc-space-1) var(--rc-space-2);
+  padding: 0;
+  border: 0;
+  background: var(--rc-line);
+}
+
+/* A row of icon choices (the theme): its name on the left, the choices as one small pill. */
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-1) 0 var(--rc-space-3);
+}
+
+.groupLabel {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.options {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+}
+
+.option {
+  display: grid;
+  place-items: center;
+  width: var(--rc-target-sm);
+  height: var(--rc-target-sm);
+  border: 0;
+  border-radius: var(--rc-radius-pill);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  cursor: pointer;
+  transition:
+    background var(--rc-fast) var(--rc-ease),
+    color var(--rc-fast) var(--rc-ease);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: var(--rc-hover);
+    color: var(--rc-ink);
+  }
+}
+
+.option[aria-checked="true"] {
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+}
+
+@media (hover: hover) {
+  .option[aria-checked="true"]:hover {
+    background: var(--rc-strong-hover);
+  }
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 1px;
+}
+
+.option svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+/* a fingertip: 44px choices, 8px apart */
+@media (pointer: coarse) {
+  .options {
+    gap: var(--rc-space-2);
+  }
+
+  .option {
+    width: var(--rc-target);
+    height: var(--rc-target);
+  }
+}
+
+.item[data-tone="danger"] {
+  color: var(--rc-danger-ink);
+}
+
+.icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  color: var(--rc-ink-soft);
+}
+
+.item[data-tone="danger"] .icon {
+  color: inherit;
+}
+
+.icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, -0.25rem)) scale(0.97);
+  }
+}

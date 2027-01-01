@@ -1,9 +1,9 @@
-"""Defense rehearsal: the "break it" requests a lecturer may try against a running API.
+"""Malformed and edge-case requests against a running API.
 
 Each case sends one malformed or edge-case request and expects one exact status code
 (never a 5xx). The probe works on a course/topic/card it creates and deletes itself.
 Exit 1 if any request returns a different code. Requires the Development seed users.
-Usage: python labs/lab1/defense_probe.py  (API must be running on http://localhost:15080)
+Usage: python labs/lab1/defense_probe.py  (API: $RECALL_API_URL, default http://localhost:25080)
 """
 
 import base64
@@ -13,7 +13,9 @@ import urllib.error
 import urllib.request
 import uuid
 
-BASE = "http://localhost:15080/api/v1"
+from address import API_URL
+
+BASE = API_URL + "/api/v1"
 
 
 def send(method, path, body=None, raw=None, token=None, ctype="application/json"):
@@ -162,10 +164,10 @@ def main():
             400,
         ),
         (
-            "import over 200 cards",
+            "import over 500 cards",
             "POST",
             f"/topics/{topic}/cards/import",
-            {"body": {"cards": [{"question": "Q", "answer": "A"}] * 201}, "token": tok},
+            {"body": {"cards": [{"question": "Q", "answer": "A"}] * 501}, "token": tok},
             400,
         ),
         (

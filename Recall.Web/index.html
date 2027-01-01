@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Recall</title>
+    <meta name="description" content="Learn with picture cards that come back at the right time." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Browsers send cookies with the manifest only when asked to. -->
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Recall" />
+    <meta property="og:title" content="Recall" />
+    <meta property="og:description" content="Learn with picture cards that come back at the right time." />
+    <meta property="og:image" content="/share.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Recall owl beside the word recall" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fffcf5" />
+    <meta name="color-scheme" content="light" />
+    <style>
+      /* the mark of the design's Opening.tsx, before any script of the app has come */
+      [data-opening] { --gilt: light-dark(#b9472a, #dcae58); --track: light-dark(rgb(42 26 20 / 14%), rgb(245 234 214 / 14%)); position: fixed; inset: 0; display: grid; place-items: center; }
+      .ring {
+        position: relative;
+        display: block;
+        width: 3.5rem;
+        height: 3.5rem;
+      }
+      .ring::before,
+      .ring::after {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        content: "";
+      }
+      .ring::before {
+        box-shadow: inset 0 0 0 1px var(--track);
+      }
+      .ring::after {
+        background:
+          radial-gradient(circle at 50% 1.25px, var(--gilt) 1.25px, transparent 1.75px),
+          conic-gradient(transparent 25%, var(--gilt));
+        mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+        animation: turn 1.5s linear infinite;
+      }
+      .mark {
+        animation: come 240ms 200ms both ease-out;
+      }
+      @keyframes come {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes turn {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) { .ring::after { animation-play-state: paused; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div data-opening role="status" aria-label="Loading Recall"><span class="mark"><span class="ring"></span></span></div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,122 @@
+.frame {
+  --line: var(--t-frame, rgb(var(--rc-c-old-gold)));
+
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.frame::before {
+  position: absolute;
+  inset: 0.85rem;
+  border-radius: var(--rc-radius-sm);
+  content: "";
+}
+
+.frame[data-style="framed"]::before {
+  border: 1.5px solid var(--line);
+}
+
+.frame[data-style="olive"] {
+  color-scheme: light;
+  background: rgb(var(--rc-c-card-face)) var(--pic-paper-cotton) center / 12rem;
+  box-shadow: inset 0 0 0 1px rgb(var(--rc-c-card-edge));
+}
+.frame[data-style="olive"]::before {
+  border: 2px solid #aa8741;
+  outline: 1px solid #786331;
+  outline-offset: -4px;
+}
+[data-surface] .frame[data-style="olive"] {
+  background: none;
+}
+.frame[data-small][data-style="olive"]::before {
+  outline-offset: -3px;
+}
+
+.frame[data-style="engraved"]::before {
+  inset: 0.85rem;
+  border: 1.5px solid var(--line);
+  border-radius: 1.5rem;
+  outline: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+  outline-offset: -0.46rem;
+}
+
+.corner {
+  position: absolute;
+  width: 3rem;
+  height: 3rem;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.4;
+}
+
+.corner circle {
+  fill: var(--line);
+  stroke: none;
+}
+
+.corner[data-at="tl"] {
+  top: 0.775rem;
+  left: 0.775rem;
+}
+
+.corner[data-at="tr"] {
+  top: 0.775rem;
+  right: 0.775rem;
+  rotate: 90deg;
+}
+
+.corner[data-at="br"] {
+  right: 0.775rem;
+  bottom: 0.775rem;
+  rotate: 180deg;
+}
+
+.corner[data-at="bl"] {
+  bottom: 0.775rem;
+  left: 0.775rem;
+  rotate: 270deg;
+}
+
+.frame[data-style="linen"] {
+  background: var(--pic-linen) 0 0 / 16rem;
+  mix-blend-mode: multiply;
+}
+
+.frame[data-style="linen"]::before {
+  inset: 0.7rem;
+  border: 1.5px dashed color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+/* a painted meander, a row of tiles round the card */
+.frame[data-style="tiles"]::before {
+  inset: 0.45rem;
+  border: 0.9rem solid transparent;
+  border-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23b98a55' stroke-width='1.6'%3E%3Cpath d='M1 1h46v46H1zM15 15h18v18H15z'/%3E%3Cpath d='M4 4h8v8H4zM36 4h8v8h-8zM4 36h8v8H4zM36 36h8v8h-8z' fill='%23b98a55' fill-opacity='.35'/%3E%3Cpath d='M18 12V4h12v8h-7V8h3M18 36v8h12v-8h-7v4h3M12 18H4v12h8v-7H8v3M36 18h8v12h-8v-7h4v3'/%3E%3C/svg%3E")
+    15 / 0.9rem / 0 round;
+  border-radius: 0;
+}
+
+.frame[data-small]::before {
+  inset: 0.28rem;
+  border-width: 1px;
+  border-radius: var(--rc-radius-bar);
+}
+
+.frame[data-small][data-style="engraved"]::before {
+  border-radius: var(--rc-radius-note);
+  outline-offset: -0.2rem;
+}
+
+.frame[data-small] .corner {
+  display: none;
+}
+
+.frame[data-small][data-style="tiles"]::before {
+  inset: 0.15rem;
+  border-width: 0.5rem;
+  border-image-width: 0.5rem;
+}

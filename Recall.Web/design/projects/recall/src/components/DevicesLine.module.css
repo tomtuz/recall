@@ -1,0 +1,6 @@
+.line {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  font-variant-numeric: tabular-nums;
+}

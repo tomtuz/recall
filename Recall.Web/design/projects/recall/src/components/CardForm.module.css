@@ -1,0 +1,125 @@
+.form {
+  display: grid;
+  gap: var(--rc-space-3);
+  min-width: 0;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+}
+
+.pair {
+  display: grid;
+  gap: var(--rc-space-3);
+}
+
+/* The card's tools sit in the corner, on the labels' line, so they move nothing. */
+.tools {
+  position: absolute;
+  top: calc(-1 * var(--rc-space-1));
+  right: 0;
+  z-index: 1;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  width: fit-content;
+  max-width: 100%;
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-2) 0 var(--rc-space-1);
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    background: var(--rc-hover);
+  }
+}
+
+.toggle:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 0;
+}
+
+.chevron {
+  flex: none;
+  transform: rotate(-90deg);
+  transition: transform var(--rc-fast) var(--rc-ease);
+}
+
+.toggle[aria-expanded="true"] .chevron {
+  transform: none;
+}
+
+.summary {
+  min-width: 0; /* ellipsis instead of widening a narrow form */
+  overflow: hidden;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details {
+  display: grid;
+  gap: var(--rc-space-4);
+  padding: var(--rc-space-3) 0 0;
+  border-top: 1px dashed var(--rc-line);
+}
+
+.details[hidden] {
+  display: none;
+}
+
+.row {
+  display: grid;
+  gap: var(--rc-space-4);
+}
+
+.difficulty {
+  display: grid;
+  align-content: start;
+  gap: var(--rc-space-1);
+}
+
+.label {
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+@container siteframe (min-width: 48rem) {
+  .form[data-layout="split"] .pair {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* touch: the toolbar's tools grow to 40px, so the labels' line starts 8px lower and the card's
+   tools, left where they were, stand 8px clear of the field's top-right tool */
+@media (pointer: coarse) {
+  .stage {
+    padding-top: var(--rc-space-2);
+  }
+}
+
+/* a fingertip's 8px to the toolbar under them */
+@media (pointer: coarse) {
+  .tools {
+    top: calc(-1 * var(--rc-space-1) - 3px);
+  }
+}

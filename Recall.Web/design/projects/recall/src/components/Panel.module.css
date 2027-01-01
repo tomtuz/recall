@@ -1,0 +1,61 @@
+.panel {
+  display: grid;
+  gap: var(--rc-space-4);
+  min-width: 0;
+  padding: var(--rc-space-4);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-surface);
+}
+
+.panel[data-tone="sand"] {
+  border-color: transparent;
+  background: var(--rc-sunk);
+}
+
+.panel[data-tone="admin"] {
+  border-style: dashed;
+  border-color: var(--rc-control-line);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--rc-space-2) var(--rc-space-3);
+}
+
+/* one line of title stands level with the button beside it */
+.head:not(:has(.note)) {
+  align-items: center;
+}
+
+.titles {
+  display: grid;
+  gap: var(--rc-space-1);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--rc-text-xl);
+}
+
+.note {
+  max-width: var(--rc-measure);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  text-wrap: balance; /* a note is a line or two; never a full line over one stray word */
+}
+
+.body {
+  display: grid;
+  gap: var(--rc-space-4);
+  min-width: 0;
+}
+
+@container siteframe (min-width: 48rem) {
+  .panel {
+    padding: var(--rc-space-5);
+  }
+}

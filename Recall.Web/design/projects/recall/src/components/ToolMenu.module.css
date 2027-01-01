@@ -1,0 +1,249 @@
+.root {
+  position: relative;
+  display: inline-flex;
+}
+
+.trigger {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: var(--rc-target-sm);
+  padding: 0 var(--rc-space-1);
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  cursor: pointer;
+}
+
+/* 44px high to touch, 40px to see */
+@media (pointer: coarse) {
+  .trigger {
+    position: relative;
+  }
+
+  .trigger::before {
+    position: absolute;
+    inset: -2px 0;
+    content: "";
+  }
+}
+
+.trigger[data-active] {
+  background: var(--rc-sunk-strong);
+  color: var(--rc-ink);
+}
+
+.trigger[aria-expanded="true"] {
+  background: var(--rc-hover);
+  color: var(--rc-ink);
+}
+
+@media (hover: hover) {
+  .trigger:hover:not(:disabled) {
+    background: var(--rc-hover);
+    color: var(--rc-ink);
+  }
+}
+
+.trigger:focus-visible,
+.item:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -1px;
+}
+
+.trigger:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--rc-space-1);
+  min-width: 11rem;
+  padding: var(--rc-space-1);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  box-shadow: var(--rc-shadow-md);
+  scroll-margin-block: var(
+    --rc-space-2
+  ); /* scrolled into view off the screen's edge (usePopupPlace) */
+}
+
+.menu[data-end] {
+  right: 0;
+  left: auto;
+}
+
+/* no room below its button (usePopupPlace, which also shifts or caps it to stay on screen) */
+.menu[data-side="above"] {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.group {
+  display: grid;
+}
+
+.group:not([data-row]) {
+  padding-top: var(--rc-space-1);
+}
+
+.group + .group {
+  border-top: 1px solid var(--rc-line);
+}
+
+.note {
+  max-width: 15rem;
+  margin: 0;
+  padding: var(--rc-space-1) var(--rc-space-2);
+  border-top: 1px solid var(--rc-line);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.heading {
+  padding: 2px var(--rc-space-2);
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-height: var(--rc-target-sm);
+  padding: 0 var(--rc-space-2) 0 var(--rc-space-1);
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink);
+  font: inherit;
+  white-space: nowrap;
+  font-size: var(--rc-text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .item:hover {
+    background: var(--rc-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .trigger {
+    min-width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .item {
+    min-height: 2.5rem;
+  }
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1rem;
+}
+
+/* no tick in front: the words start under the heading */
+.item[role="menuitem"] {
+  padding-left: var(--rc-space-2);
+}
+
+.item:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* the shortcut at the end of the row, quiet; a screen keyboard has none */
+.keys {
+  margin-left: auto;
+  padding-left: var(--rc-space-3);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}
+
+/* each choice is shown in its own style, so the menu previews the result */
+.text[data-sample="heading"] {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-lg);
+}
+
+.text[data-sample="subheading"] {
+  font-weight: var(--rc-weight-bold);
+}
+
+.text[data-sample="small"] {
+  font-size: var(--rc-text-xs);
+}
+
+.text[data-sample="large"] {
+  font-size: var(--rc-text-lg);
+}
+
+.text[data-sample="serif"] {
+  font-family: var(--rc-serif);
+}
+
+/* a group as one line of keys: its name, then the keys sharing the width */
+.menu:has(> [data-row]) {
+  width: min(20rem, 100vw - 2rem);
+}
+
+.group[data-row] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-left: 2.9rem;
+}
+
+.group[data-row] > .heading {
+  width: 2.9rem;
+  margin-left: -2.9rem;
+  padding: 0 0 0 var(--rc-space-1);
+  font-family: var(--rc-sans);
+}
+
+.group[data-row] > .item {
+  flex: 1 1 2.4rem;
+  justify-content: center;
+  min-width: 2.4rem;
+  padding: 0 2px;
+  color: var(--rc-ink-soft);
+}
+
+.group[data-row] > .item[aria-checked="true"] {
+  background: var(--rc-sunk-strong);
+  color: var(--rc-ink);
+}
+
+/* two keys (undo, redo) do not stretch over the whole line */
+.group[data-row] > .item[role="menuitem"] {
+  max-width: 3.5rem;
+}
+
+.group[data-row] + .group[data-row] {
+  padding-top: 0;
+  border-top: 0;
+}

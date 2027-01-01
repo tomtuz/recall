@@ -1,0 +1,228 @@
+/* Phone-sized picture sources selected by viewport media queries (no UA sniffing).
+   Custom properties that no rendered element references fetch nothing. */
+.pictures {
+  --pic-olive-linen: image-set(
+    url("./assets/themes/bg-olive-linen-sunlit.avif") type("image/avif"),
+    url("./assets/themes/bg-olive-linen-sunlit.webp") type("image/webp")
+  );
+  --pic-olive-linen-webp: url("./assets/themes/bg-olive-linen-sunlit.webp");
+  --pic-charcoal-bookcloth: image-set(
+    url("./assets/themes/bg-charcoal-bookcloth-lit.avif") type("image/avif"),
+    url("./assets/themes/bg-charcoal-bookcloth-lit.webp") type("image/webp")
+  );
+  --pic-charcoal-bookcloth-webp: url("./assets/themes/bg-charcoal-bookcloth-lit.webp");
+  /* page backgrounds, cut by tools/ground_pictures.py */
+  --pic-colonnade-front: image-set(
+    url("./assets/grounds/colonnade-2560.avif") type("image/avif"),
+    url("./assets/grounds/colonnade-2560.webp") type("image/webp")
+  );
+  --pic-gouache-harbour: url("./assets/grounds/gouache-harbour-2560.avif");
+  --pic-nocturne: url("./assets/grounds/nocturne-2560.avif");
+  --pic-oil-terrace: url("./assets/grounds/oil-terrace-2560.avif");
+  --pic-pomegranate: url("./assets/grounds/pomegranate-2560.avif");
+  --pic-olive-stairs: url("./assets/grounds/olive-stairs-2560.avif");
+  --pic-night-study-calm: image-set(
+    url("./assets/grounds/night-wall-2560.avif") type("image/avif"),
+    url("./assets/grounds/night-wall-2560.webp") type("image/webp")
+  );
+  --pic-plaster-arch: url("./assets/grounds/plaster-arch-2560.avif");
+  --pic-plaster: url("./assets/grounds/plaster-2560.avif");
+  --pic-travertine: url("./assets/grounds/travertine-2560.avif");
+  --pic-stone-steps: url("./assets/grounds/stone-steps-2560.avif");
+  --pic-day-harbour: image-set(
+    url("./assets/grounds/day-harbour-2560.avif") type("image/avif"),
+    url("./assets/grounds/day-harbour-2560.webp") type("image/webp")
+  );
+  --pic-day-terrace-page: image-set(
+    url("./assets/grounds/day-terrace-2560.avif") type("image/avif"),
+    url("./assets/grounds/day-terrace-2560.webp") type("image/webp")
+  );
+  --pic-day-acropolis: url("./assets/grounds/day-acropolis-2560.avif");
+  --pic-day-delphi: url("./assets/grounds/day-delphi-2560.avif");
+  --pic-day-theatre: url("./assets/grounds/day-theatre-2560.avif");
+  --pic-day-portico: url("./assets/grounds/day-portico-2560.avif");
+  --pic-day-leaves: url("./assets/grounds/day-leaves-2560.avif");
+  --pic-wine-desk-calm: url("./assets/grounds/day-arch-2560.avif");
+  --pic-day-bay-calm: url("./assets/grounds/day-bay-2560.avif");
+  --pic-night-shore: image-set(
+    url("./assets/grounds/night-shore.avif") type("image/avif"),
+    url("./assets/grounds/night-shore.webp") type("image/webp")
+  );
+  --pic-day-temples: url("./assets/grounds/day-temples.webp");
+  --pic-day-roses: image-set(
+    url("./assets/grounds/day-roses.avif") type("image/avif"),
+    url("./assets/grounds/day-roses.webp") type("image/webp")
+  );
+  --pic-night-arcade: image-set(
+    url("./assets/themes/night-arcade.avif") type("image/avif"),
+    url("./assets/themes/night-arcade.webp") type("image/webp")
+  );
+  --pic-day-bay-panel: image-set(
+    url("./assets/themes/day-bay.avif") type("image/avif"),
+    url("./assets/themes/day-bay.webp") type("image/webp")
+  );
+  --pic-day-terrace: var(--pic-day-terrace-page);
+  --pic-wine-ruin-panel: image-set(
+    url("./assets/themes/wine-ruin.avif") type("image/avif"),
+    url("./assets/themes/wine-ruin.webp") type("image/webp")
+  );
+  --pic-charcoal-stairs-panel: url("./assets/themes/charcoal-stairs.webp");
+  --pic-wine-coast-left: url("./assets/themes/wine-coast-left.webp");
+  --pic-wine-coast-right: url("./assets/themes/wine-coast-right.webp");
+  --pic-paper-cotton: url("./assets/themes/paper-cotton.webp");
+  --pic-linen: image-set(
+    url("./assets/themes/linen.avif") type("image/avif"),
+    url("./assets/themes/linen.webp") type("image/webp")
+  );
+  --pic-weave: image-set(
+    url("./assets/themes/phone/weave.avif") type("image/avif"),
+    url("./assets/books/weave.webp") type("image/webp")
+  );
+  --pic-land-day: url("./assets/books/land-day-1200.webp");
+  --pic-land-night: url("./assets/books/land-night-1200.webp");
+}
+
+@media (max-width: 1600px) and (max-resolution: 1.1dppx) {
+  .pictures {
+    --pic-colonnade-front: image-set(
+      url("./assets/grounds/colonnade-1600.avif") type("image/avif"),
+      url("./assets/grounds/colonnade-1600.webp") type("image/webp")
+    );
+    --pic-gouache-harbour: url("./assets/grounds/gouache-harbour-1600.avif");
+    --pic-nocturne: url("./assets/grounds/nocturne-1600.avif");
+    --pic-oil-terrace: url("./assets/grounds/oil-terrace-1600.avif");
+    --pic-pomegranate: url("./assets/grounds/pomegranate-1600.avif");
+    --pic-olive-stairs: url("./assets/grounds/olive-stairs-1600.avif");
+    --pic-night-study-calm: image-set(
+      url("./assets/grounds/night-wall-1600.avif") type("image/avif"),
+      url("./assets/grounds/night-wall-1600.webp") type("image/webp")
+    );
+    --pic-plaster-arch: url("./assets/grounds/plaster-arch-1600.avif");
+    --pic-plaster: url("./assets/grounds/plaster-1600.avif");
+    --pic-travertine: url("./assets/grounds/travertine-1600.avif");
+    --pic-stone-steps: url("./assets/grounds/stone-steps-1600.avif");
+    --pic-day-harbour: image-set(
+      url("./assets/grounds/day-harbour-1600.avif") type("image/avif"),
+      url("./assets/grounds/day-harbour-1600.webp") type("image/webp")
+    );
+    --pic-day-terrace-page: image-set(
+      url("./assets/grounds/day-terrace-1600.avif") type("image/avif"),
+      url("./assets/grounds/day-terrace-1600.webp") type("image/webp")
+    );
+    --pic-day-acropolis: url("./assets/grounds/day-acropolis-1600.avif");
+    --pic-day-delphi: url("./assets/grounds/day-delphi-1600.avif");
+    --pic-day-theatre: url("./assets/grounds/day-theatre-1600.avif");
+    --pic-day-portico: url("./assets/grounds/day-portico-1600.avif");
+    --pic-day-leaves: url("./assets/grounds/day-leaves-1600.avif");
+    --pic-wine-desk-calm: url("./assets/grounds/day-arch-1600.avif");
+    --pic-day-bay-calm: url("./assets/grounds/day-bay-1600.avif");
+  }
+}
+
+/* Portrait phones: backgrounds cut to what an upright phone shows, at its full density */
+@media (max-width: 40rem) and (max-aspect-ratio: 5 / 8) {
+  .pictures {
+    --pic-colonnade-front: image-set(
+      url("./assets/grounds/colonnade-phone.avif") type("image/avif"),
+      url("./assets/grounds/colonnade-phone.webp") type("image/webp")
+    );
+    --pic-gouache-harbour: url("./assets/grounds/gouache-harbour-phone.avif");
+    --pic-nocturne: url("./assets/grounds/nocturne-phone.avif");
+    --pic-oil-terrace: url("./assets/grounds/oil-terrace-phone.avif");
+    --pic-pomegranate: url("./assets/grounds/pomegranate-phone.avif");
+    --pic-olive-stairs: url("./assets/grounds/olive-stairs-phone.avif");
+    --pic-night-study-calm: image-set(
+      url("./assets/grounds/night-wall-phone.avif") type("image/avif"),
+      url("./assets/grounds/night-wall-phone.webp") type("image/webp")
+    );
+    --pic-plaster-arch: url("./assets/grounds/plaster-arch-phone.avif");
+    --pic-plaster: url("./assets/grounds/plaster-phone.avif");
+    --pic-travertine: url("./assets/grounds/travertine-phone.avif");
+    --pic-stone-steps: url("./assets/grounds/stone-steps-phone.avif");
+    --pic-day-harbour: image-set(
+      url("./assets/grounds/day-harbour-phone.avif") type("image/avif"),
+      url("./assets/grounds/day-harbour-phone.webp") type("image/webp")
+    );
+    --pic-day-terrace-page: image-set(
+      url("./assets/grounds/day-terrace-phone.avif") type("image/avif"),
+      url("./assets/grounds/day-terrace-phone.webp") type("image/webp")
+    );
+    --pic-day-acropolis: url("./assets/grounds/day-acropolis-phone.avif");
+    --pic-day-delphi: url("./assets/grounds/day-delphi-phone.avif");
+    --pic-day-theatre: url("./assets/grounds/day-theatre-phone.avif");
+    --pic-day-portico: url("./assets/grounds/day-portico-phone.avif");
+    --pic-day-leaves: url("./assets/grounds/day-leaves-phone.avif");
+    --pic-wine-desk-calm: url("./assets/grounds/day-arch-phone.avif");
+    --pic-day-bay-calm: url("./assets/grounds/day-bay-phone.avif");
+    --pic-olive-linen: image-set(
+      url("./assets/themes/phone/bg-olive-linen-sunlit.avif") type("image/avif"),
+      url("./assets/themes/bg-olive-linen-sunlit.webp") type("image/webp")
+    );
+    --pic-olive-linen-webp: image-set(
+      url("./assets/themes/phone/bg-olive-linen-sunlit.avif") type("image/avif"),
+      url("./assets/themes/bg-olive-linen-sunlit.webp") type("image/webp")
+    );
+    --pic-charcoal-bookcloth: image-set(
+      url("./assets/themes/phone/bg-charcoal-bookcloth-lit.avif") type("image/avif"),
+      url("./assets/themes/bg-charcoal-bookcloth-lit.webp") type("image/webp")
+    );
+    --pic-charcoal-bookcloth-webp: image-set(
+      url("./assets/themes/phone/bg-charcoal-bookcloth-lit.avif") type("image/avif"),
+      url("./assets/themes/bg-charcoal-bookcloth-lit.webp") type("image/webp")
+    );
+  }
+}
+
+/* Narrow viewports: cropped bottom strips, panel art, repeating textures */
+@media (max-width: 40rem) {
+  .pictures {
+    --pic-night-shore: image-set(
+      url("./assets/grounds/night-shore-phone.avif") type("image/avif"),
+      url("./assets/grounds/night-shore-phone.webp") type("image/webp")
+    );
+    --pic-day-temples: url("./assets/grounds/day-temples-phone.webp");
+    --pic-day-roses: image-set(
+      url("./assets/grounds/day-roses-phone.avif") type("image/avif"),
+      url("./assets/grounds/day-roses-phone.webp") type("image/webp")
+    );
+    --pic-night-arcade: image-set(
+      url("./assets/themes/phone/night-arcade-panel.avif") type("image/avif"),
+      url("./assets/themes/night-arcade.webp") type("image/webp")
+    );
+    --pic-day-bay-panel: image-set(
+      url("./assets/themes/phone/day-bay-panel.avif") type("image/avif"),
+      url("./assets/themes/day-bay.webp") type("image/webp")
+    );
+    --pic-day-terrace: image-set(
+      url("./assets/themes/phone/day-terrace-panel.avif") type("image/avif"),
+      url("./assets/themes/day-terrace.webp") type("image/webp")
+    );
+    --pic-wine-ruin-panel: image-set(
+      url("./assets/themes/phone/wine-ruin-panel.avif") type("image/avif"),
+      url("./assets/themes/wine-ruin.webp") type("image/webp")
+    );
+    --pic-charcoal-stairs-panel: image-set(
+      url("./assets/themes/phone/charcoal-stairs-panel.avif") type("image/avif"),
+      url("./assets/themes/charcoal-stairs.webp") type("image/webp")
+    );
+    --pic-paper-cotton: url("./assets/themes/phone/paper-cotton.webp");
+    --pic-linen: image-set(
+      url("./assets/grounds/linen-phone.avif") type("image/avif"),
+      url("./assets/grounds/linen-phone.webp") type("image/webp")
+    );
+    --pic-weave: image-set(
+      url("./assets/themes/phone/weave.avif") type("image/avif"),
+      url("./assets/books/weave.webp") type("image/webp")
+    );
+    --pic-land-day: url("./assets/themes/phone/land-day-1080.webp");
+    --pic-land-night: url("./assets/themes/phone/land-night-1080.webp");
+  }
+}
+
+/* Tall phones draw wine coast shores at 62% of 9.5rem = 94px (264px at 2.81x) */
+@media (max-width: 40rem) and (min-height: 45.01rem) {
+  .pictures {
+    --pic-wine-coast-left: url("./assets/themes/phone/wine-coast-left.webp");
+    --pic-wine-coast-right: url("./assets/themes/phone/wine-coast-right.webp");
+  }
+}

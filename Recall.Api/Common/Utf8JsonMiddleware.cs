@@ -7,13 +7,12 @@ namespace Recall.Api.Common;
 /// declares another charset gets 415 before model binding, which would otherwise
 /// throw on unknown names (500) or silently transcode utf-16 / latin-1.
 /// </summary>
-public static partial class Utf8JsonMiddleware
+public static class Utf8JsonMiddleware
 {
-    [GeneratedRegex(
+    private static readonly Regex CharsetParameter = new(
         @"(?:^|;)\s*charset\s*=\s*(?<value>""[^""]*""|[^;]*)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
-    )]
-    private static partial Regex CharsetParameter();
+    );
 
     public static IApplicationBuilder UseUtf8JsonBodies(this IApplicationBuilder app) =>
         app.Use(
@@ -28,14 +27,11 @@ public static partial class Utf8JsonMiddleware
                     ) && DeclaresNonUtf8Charset(context.Request.ContentType)
                 )
                 {
-                    context.Response.StatusCode = StatusCodes.Status415UnsupportedMediaType;
-                    await context.Response.WriteAsJsonAsync(
-                        new ErrorResponse([
-                            new ErrorDetail(
-                                "UNSUPPORTED_MEDIA_TYPE",
-                                "Request bodies must be UTF-8 encoded JSON."
-                            ),
-                        ])
+                    await ApiErrors.WriteAsync(
+                        context,
+                        StatusCodes.Status415UnsupportedMediaType,
+                        "UNSUPPORTED_MEDIA_TYPE",
+                        "Request bodies must be UTF-8 encoded JSON."
                     );
                     return;
                 }
@@ -52,9 +48,7 @@ public static partial class Utf8JsonMiddleware
     {
         if (string.IsNullOrWhiteSpace(contentType))
             return false;
-        var matches = CharsetParameter().Matches(contentType);
-        if (matches.Count == 0)
-            return false;
+        var matches = CharsetParameter.Matches(contentType);
         return matches.Any(match =>
             !match.Groups["value"].Value.Trim().Equals("utf-8", StringComparison.OrdinalIgnoreCase)
         );

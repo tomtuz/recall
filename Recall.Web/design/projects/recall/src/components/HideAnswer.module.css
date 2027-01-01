@@ -1,0 +1,34 @@
+/* where the line with "Answer" begins, at its far end; a whole fingertip, half of it over the line */
+.hide {
+  position: absolute;
+  right: -0.6rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--rc-target);
+  height: var(--rc-target);
+  margin-top: calc(0.6em - var(--rc-target) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  opacity: 0.62;
+  cursor: pointer;
+}
+
+:has(> .hide) {
+  position: relative;
+}
+
+.hide:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -4px;
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .hide:hover {
+    opacity: 1;
+  }
+}

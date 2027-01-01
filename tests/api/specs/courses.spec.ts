@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { courseData, type Entity, expect, test } from '../fixtures';
 
 test('courses: create, read, update and delete', async ({ request, resources }) => {
-  const data = courseData();
-  const course = await resources.create('/api/v1/courses', data, 'courses');
+  const { code: sentCode, ...data } = courseData();
+  const course = await resources.create('/api/v1/courses', { code: sentCode, ...data }, 'courses');
   const path = `/api/v1/courses/${course.id}`;
   const headers = resources.headers;
   const read = await request.get(path, { headers });
@@ -25,6 +25,21 @@ test('courses: create, read, update and delete', async ({ request, resources }) 
   expect(deleted.status()).toBe(204);
   expect(await deleted.text()).toBe('');
   expect((await request.get(path, { headers })).status()).toBe(404);
+});
+
+test('courses: a title alone creates a private course with a code made by the server', async ({
+  resources,
+}) => {
+  const course = await resources.create(
+    '/api/v1/courses',
+    { title: 'Distributed systems: intro' },
+    'courses',
+  );
+  expect(course).toMatchObject({
+    code: expect.stringMatching(/^[A-HJKMNP-Z2-9]{8}$/),
+    visibility: 'Private',
+    description: '',
+  });
 });
 
 test('courses: search, sort and follow filtered pagination links', async ({

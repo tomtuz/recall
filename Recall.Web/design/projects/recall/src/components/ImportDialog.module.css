@@ -1,0 +1,84 @@
+.body {
+  display: grid;
+  gap: var(--rc-space-3);
+}
+
+.source {
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-sm);
+}
+
+/* a real file input under a styled label: keyboard and screen readers reach the input */
+.file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  width: fit-content;
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-3);
+  border: 1px dashed var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .file:hover {
+    background: var(--rc-hover);
+  }
+}
+
+.file:has(:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.preview {
+  display: grid;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-3);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-sunk);
+  font-size: var(--rc-text-sm);
+}
+
+.muted {
+  color: var(--rc-ink-soft);
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-1) var(--rc-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problems {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--rc-danger-ink);
+}
+
+/* the guide sits apart from the dialog's own actions; on a narrow frame it takes a row of its
+   own, so Cancel and Import stay together */
+.guide {
+  margin-right: auto;
+}
+
+@container siteframe (max-width: 30rem) {
+  .guide {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}

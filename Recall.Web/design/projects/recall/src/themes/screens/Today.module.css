@@ -1,0 +1,264 @@
+.halves {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: var(--t-split) minmax(0, 1fr);
+}
+
+/* Charcoal: the panel is a picture standing on the cloth, as high as the rows beside it */
+[data-design="charcoal"]:not([data-room]) .halves {
+  box-sizing: border-box;
+  width: min(100%, 90rem);
+  margin: 0 auto;
+  padding: var(--rc-space-6) 0 var(--rc-space-6) var(--rc-gutter);
+}
+
+/* the page's main under its scrolling part: what is painted there stays */
+.fill {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.side {
+  width: min(100%, 52rem);
+  margin: 0 auto;
+}
+
+/* on a PC the rows grow with the window (rows also: Home.module.css) */
+.steps {
+  gap: var(--rc-space-3);
+}
+
+.courses {
+  composes: steps;
+  display: grid;
+  align-content: center;
+  padding: var(--rc-space-6) var(--rc-gutter);
+}
+
+:is([data-design="night"], [data-design="day"]) .courses {
+  align-content: start;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--rc-space-2);
+}
+
+.head > button[data-size] {
+  min-height: var(--rc-target);
+  color: var(--t-head);
+}
+
+/* its words end where the rows end, not its empty edge */
+.courses .head > button[data-size] {
+  margin-inline-end: calc(-1 * var(--rc-space-3));
+}
+
+.head a {
+  grid-column: 1 / -1;
+  justify-self: start;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.title {
+  margin: 0;
+  color: var(--t-head);
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(1.2rem, 5.5vw, 1.6rem) * var(--rc-type));
+  font-weight: 420;
+}
+
+.harbour {
+  display: grid;
+  align-content: space-between;
+  gap: var(--rc-space-5);
+  padding: clamp(1.75rem, 6vh, 4.5rem) var(--rc-gutter) var(--rc-space-6);
+}
+
+/* the words, and on a phone the card to try under them */
+.first {
+  display: contents;
+}
+
+.try {
+  display: none;
+}
+
+/* whole, hanging from the bar by its stem: no leaf is cut by an edge */
+.corner {
+  top: 0;
+  right: 0.75rem;
+  width: 21rem;
+}
+
+.fill[data-guest] .corner {
+  width: min(16vw, 15rem);
+}
+.fill[data-guest] .head a {
+  grid-column: 2;
+  padding: 0.8rem;
+  color: var(--rc-ink);
+}
+
+.collection {
+  width: min(100%, 57.5rem + 4 * var(--rc-space-5));
+  justify-self: center;
+  display: grid;
+  gap: var(--rc-space-3);
+}
+
+.collection .head {
+  border-radius: var(--rc-radius-md);
+  background: color-mix(in srgb, var(--rc-surface) 92%, transparent);
+  padding-inline: var(--rc-space-3) 0;
+}
+
+.wall {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 11.5rem));
+  justify-content: center;
+  gap: var(--rc-space-5);
+}
+
+.arches,
+.shelf {
+  display: grid;
+  align-content: start;
+  gap: var(--rc-space-5);
+  padding: var(--rc-space-5) 0 0;
+}
+
+.arches > :first-child,
+.shelf > :first-child {
+  width: min(100%, 84rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0 var(--rc-gutter);
+}
+
+.arches {
+  align-content: center;
+}
+
+/* as wide as five full bays with their end pillars */
+.arches > :first-child {
+  width: min(100%, 136rem + 2 * var(--rc-gutter));
+}
+
+.shelf {
+  align-content: center;
+  gap: var(--rc-space-7);
+  padding-bottom: var(--rc-space-7);
+}
+
+.branch {
+  bottom: 0;
+  left: 0;
+  width: 15rem;
+}
+
+.shared {
+  display: grid;
+  gap: var(--rc-space-4);
+}
+
+.shared .head {
+  width: min(100%, 84rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0 var(--rc-gutter);
+}
+
+@container siteframe (max-width: 60rem) {
+  .halves {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .courses {
+    padding: var(--rc-space-5) var(--rc-gutter);
+  }
+
+  [data-design="charcoal"]:not([data-room]) .halves {
+    padding: var(--rc-gutter) 0 0;
+  }
+
+  [data-design="charcoal"]:not([data-room]) .halves > section {
+    margin-inline: var(--rc-gutter);
+  }
+
+  .branch,
+  .corner {
+    display: none;
+  }
+}
+
+@container siteframe (max-width: 48rem) {
+  .wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--rc-space-4);
+  }
+}
+
+@container siteframe (min-width: 60.01rem) {
+  :is([data-design="night"], [data-design="day"]) .courses {
+    padding-top: clamp(1.5rem, 8vh, 7rem);
+  }
+
+  :is([data-design="night"], [data-design="day"]) .steps {
+    --row-h: clamp(5.25rem, 10vh, 8rem);
+    --row-picture-h: calc(var(--row-h) - 1.15rem);
+    --row-picture-w: calc(var(--row-picture-h) * 1.5);
+
+    gap: clamp(0.75rem, 1.6vh, 1.25rem);
+  }
+}
+
+/* a guest on a wide page: the words stand a little into the sky */
+@container siteframe (min-width: 60.01rem) {
+  [data-guest] .harbour {
+    padding-top: clamp(1.75rem, 11vh, 9rem);
+  }
+}
+
+/* the guest's page on a phone: two screens (Front.tsx); the words and the card are one group,
+   a little above the middle, as in WelcomeColonnade */
+@container siteframe (max-width: 40rem) {
+  [data-screens] .first {
+    display: grid;
+    grid-template-rows: minmax(0, 2fr) auto auto minmax(0, 3fr);
+    padding: 1rem;
+  }
+
+  [data-screens] .first > :first-child {
+    grid-row: 2;
+  }
+
+  [data-screens] .try {
+    display: grid;
+    grid-row: 3;
+    min-height: 0;
+    margin-top: clamp(1.5rem, 5dvh, 2.5rem);
+  }
+
+  [data-screens] .collection {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 1.1rem 1rem 1.4rem;
+  }
+
+  [data-screens] .wall {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  [data-screens] .wall > :nth-child(5) {
+    display: none;
+  }
+}

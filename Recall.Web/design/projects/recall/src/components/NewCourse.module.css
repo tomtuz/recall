@@ -1,0 +1,61 @@
+.place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-2);
+  width: 100%;
+  min-height: 3.25rem;
+  border: 1.5px dashed color-mix(in srgb, var(--t-label) 65%, transparent);
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--t-label);
+  font: inherit;
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  cursor: pointer;
+  transition: background var(--rc-fast) var(--rc-ease);
+}
+
+.place svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* in a row the empty side of the plus comes off, so it stands in the middle with its words */
+.place:not([data-shape="deck"], [data-shape="standing"]) svg {
+  margin-inline-start: -0.21rem;
+}
+
+@media (hover: hover) {
+  .place:hover {
+    border-color: var(--t-label);
+    background: color-mix(in srgb, var(--rc-surface) 60%, transparent);
+  }
+}
+
+.place:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.place[data-shape="deck"],
+.place[data-shape="standing"] {
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--rc-radius-md);
+}
+
+.place[data-shape="deck"] {
+  height: 11rem;
+}
+
+/* as tall as the slipcases beside it */
+[data-look="slipcases"] > .place[data-shape="deck"] {
+  height: calc(100% - 0.9rem);
+  min-height: 16rem;
+}
+
+.place[data-shape="standing"] {
+  color-scheme: light;
+  background: color-mix(in srgb, var(--t-paper) 94%, transparent);
+}

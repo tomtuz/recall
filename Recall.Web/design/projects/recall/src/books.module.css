@@ -1,0 +1,73 @@
+/* Painted books palette (default): ivory paper, wine ink, one wine action, brass and
+   terracotta touches; its dark is a study by lamplight, warm brown with brass. Only the raw
+   layer and the action roles change. The attributes lift it above the theme's own palettes. */
+.books[data-palette][data-theme] {
+  /* light from above on the paper */
+  background-image: radial-gradient(90rem 44rem at 50% -6rem, var(--rc-surface), transparent);
+  background-repeat: no-repeat;
+
+  --rc-p-cream: #faf5ea;
+  --rc-p-paper: #fffdf8;
+  --rc-p-sand: #f2e9da;
+  --rc-p-sand-deep: #e6d9c4;
+  --rc-p-bark: #38191c;
+  --rc-p-olive: #6a5349;
+  --rc-p-olive-deep: #6f2028;
+  --rc-p-sage: #f3e0d0;
+  --rc-p-sage-hover: #ecd2bd;
+  --rc-p-honey: #f4dca8;
+  --rc-p-honey-hover: #ecce8b;
+  --rc-p-tangerine: #f8dcc0;
+  --rc-p-tangerine-ink: #74380f;
+  --rc-p-berry: #f5d5cd;
+  --rc-p-berry-ink: #85211c;
+  --rc-p-mint: #dfe5ea;
+  --rc-p-mint-ink: #2f4658;
+  --rc-p-line: #e6dac6;
+  --rc-p-control: #8d7767;
+  --rc-p-umber: #3a1d14;
+  --rc-p-wine: #74222b;
+  --rc-p-wine-hover: #5e1a22;
+  --rc-p-brass: #a9772a;
+  --rc-p-terracotta-dot: #c4552f;
+  --rc-p-olive-tint: #e6e9d3;
+  --rc-p-olive-ink: #434d27;
+
+  --rc-strong: light-dark(var(--rc-p-wine), #e3b862);
+  --rc-strong-hover: light-dark(var(--rc-p-wine-hover), #efca7d);
+  --rc-on-strong: light-dark(#fff8ec, #2a1909);
+  --rc-leaf-ink: light-dark(#6a2a1b, #f3cfb6);
+  --rc-honey-ink: light-dark(#553708, #ffe0a3);
+  --rc-success: light-dark(var(--rc-p-olive-tint), #37402a);
+  --rc-success-ink: light-dark(var(--rc-p-olive-ink), #dbe6bd);
+  --rc-brass: light-dark(var(--rc-p-brass), #d7ab5b);
+  --rc-brass-ink: light-dark(#7d5414, #e5c077);
+  --rc-dot: light-dark(var(--rc-p-terracotta-dot), #e0784f);
+  --rc-scrim: light-dark(rgb(56 25 28 / 40%), rgb(0 0 0 / 64%));
+  --rc-fruit-shadow: light-dark(rgb(72 36 20 / 20%), rgb(0 0 0 / 45%));
+  --rc-rate-again: light-dark(#e6a093, #7d2e27);
+  --rc-rate-again-ink: light-dark(#4d100f, #ffe3dc);
+  --rc-rate-hard: light-dark(#efc07e, #85541c);
+  --rc-rate-hard-ink: light-dark(#4a2a03, #ffecc9);
+  --rc-rate-good: light-dark(#c3cd8b, #646529);
+  --rc-rate-good-ink: light-dark(#2f3a0c, #f5f5cf);
+  --rc-rate-easy: light-dark(#a3c4b8, #4c6a5f);
+  --rc-rate-easy-ink: light-dark(#103a34, #e2f5ec);
+  --rc-shadow-md: 0 0.7rem 1.5rem -0.7rem color-mix(in srgb, var(--rc-shadow-ink) 34%, transparent);
+}
+
+.books[data-palette][data-dark="charcoal"] {
+  --rc-p-char-bg: #1b1512;
+  --rc-p-char-surface: #261d19;
+  --rc-p-char-sunk: #2f2520;
+  --rc-p-char-raised: #3b2f28;
+  --rc-p-char-line: #46382f;
+  --rc-p-char-control: #9c8775;
+  --rc-p-char-ink: #f7ebd8;
+  --rc-p-char-muted: #cfbca7;
+  --rc-p-char-leaf: #e3b862;
+  --rc-p-char-mint: #2b3946;
+  --rc-p-char-mint-ink: #b7c9d9;
+  --rc-p-char-sage: #4a2f24;
+  --rc-p-char-sage-hover: #5a3a2c;
+}

@@ -1,0 +1,195 @@
+.slot {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 3.92;
+  padding: 9px;
+  border: 1px dashed rgba(226, 196, 116, 0.46);
+  border-radius: var(--rc-radius-tag);
+  background: rgba(22, 23, 26, 0.86);
+  color: #edd8a4;
+  font: inherit;
+  cursor: pointer;
+  box-shadow:
+    0 14px 28px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 240, 190, 0.08);
+  transition:
+    border-color 260ms var(--rc-ease-settle),
+    background-color 260ms var(--rc-ease-settle),
+    transform 280ms var(--rc-ease-settle),
+    box-shadow 280ms var(--rc-ease-settle);
+}
+
+.slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 240, 190, 0.14) 48%,
+    transparent 72%
+  );
+  transform: translateX(-135%);
+  transition: transform 640ms var(--rc-ease-settle);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .slot:hover {
+    border-color: rgba(241, 218, 151, 0.85);
+    background: rgba(30, 31, 35, 0.88);
+    transform: translateY(-5px);
+    box-shadow:
+      0 22px 40px rgba(0, 0, 0, 0.6),
+      0 0 18px rgba(241, 218, 151, 0.1),
+      inset 0 1px 0 rgba(255, 244, 204, 0.14);
+  }
+}
+
+@media (hover: hover) {
+  .slot:hover::after {
+    transform: translateX(135%);
+  }
+}
+
+.slot:active {
+  transform: scale(0.985) translateY(-2px);
+}
+
+.slot:focus-visible {
+  outline: 2px solid var(--ch-gold-light);
+  outline-offset: 4px;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 100%;
+  border: 1px dashed rgba(226, 196, 116, 0.26);
+  border-radius: var(--rc-radius-edge);
+  transition: border-color 260ms var(--rc-ease-settle);
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--rc-radius-pill);
+  border: 1px solid rgba(241, 218, 151, 0.56);
+  background: linear-gradient(145deg, rgba(241, 218, 151, 0.16), rgba(120, 89, 32, 0.08));
+  color: #f4df9f;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 244, 204, 0.22);
+  transition:
+    transform 260ms var(--rc-ease-settle),
+    border-color 260ms var(--rc-ease-settle),
+    box-shadow 260ms var(--rc-ease-settle);
+}
+
+.label {
+  font-family: var(--rc-serif);
+  font-size: calc(1.05rem * var(--rc-type-sm));
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.wide {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  padding: 7px;
+  border-radius: var(--rc-radius-tile);
+}
+
+.wide .inner {
+  flex-direction: row;
+  padding: 0.9rem 1.25rem;
+  border-radius: var(--rc-radius-tag);
+}
+
+.wide .badge {
+  width: 2.15rem;
+  height: 2.15rem;
+}
+
+@media (hover: hover) {
+  .slot:hover .inner {
+    border-color: rgba(241, 218, 151, 0.44);
+  }
+}
+
+@media (hover: hover) {
+  .slot:hover .badge {
+    transform: scale(1.07);
+    border-color: rgba(255, 240, 190, 0.85);
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.4),
+      0 0 14px rgba(241, 218, 151, 0.22),
+      inset 0 1px 0 rgba(255, 248, 224, 0.3);
+  }
+}
+
+@media (max-width: 1020px) {
+  .wide {
+    grid-column: span 1;
+    aspect-ratio: 3 / 3.92;
+    padding: 9px;
+    border-radius: var(--rc-radius-tag);
+  }
+
+  .wide .inner {
+    flex-direction: column;
+    padding: 0;
+    border-radius: var(--rc-radius-edge);
+  }
+
+  .wide .badge {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .wide {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    padding: 7px;
+    border-radius: var(--rc-radius-tile);
+  }
+
+  .wide .inner {
+    flex-direction: row;
+    padding: 0.85rem 1rem;
+    border-radius: var(--rc-radius-tag);
+  }
+
+  .wide .badge {
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot,
+  .slot::after,
+  .inner,
+  .badge {
+    transition: none;
+  }
+
+  .slot:hover,
+  .slot:active,
+  .slot:hover .badge {
+    transform: none;
+  }
+
+  .slot::after {
+    display: none;
+  }
+}

@@ -1,0 +1,301 @@
+/* the painting stands beside the page and its bar, from the window's top to its foot */
+.beside {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--t-bay);
+  margin-top: -3.75rem;
+  overflow: hidden;
+}
+
+.beside > :first-child {
+  margin-top: 3.75rem;
+}
+
+.column {
+  display: grid;
+  align-content: center;
+  gap: var(--rc-space-4);
+  width: min(100%, 54rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--rc-space-4) var(--rc-gutter) var(--rc-space-5);
+}
+
+/* keep Day's welcome sample card fully visible inside 1440x900 */
+.column > :last-child {
+  --card-tall: clamp(18.5rem, 100dvh - 34rem, 22rem);
+}
+
+@container siteframe (max-width: 60rem) {
+  .beside {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+
+  .beside > :first-child {
+    grid-row: 2;
+    margin-top: 0;
+  }
+}
+
+/* beside a painted panel: the card, whose cloth is as wide as the column */
+.try {
+  display: grid;
+  align-content: center;
+  gap: var(--rc-space-5);
+  width: min(100%, 48rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--rc-space-5) var(--rc-gutter);
+}
+
+/* the painting takes what the courses under it leave */
+.scene {
+  display: grid;
+  grid-template-rows: minmax(auto, 1fr) auto;
+}
+
+.curiosity {
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  align-items: center;
+  gap: clamp(2rem, 4cqi, 4rem);
+  width: min(100%, 66rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--rc-space-5) var(--rc-gutter) clamp(1.5rem, 12dvh, 7rem);
+}
+
+/* holds the cards' place until they are loaded */
+.waiting {
+  width: min(100%, 34rem);
+  height: calc(clamp(23rem, 100dvh - 17rem, 28rem) + 2.75rem);
+}
+
+@container siteframe (max-width: 60rem) {
+  .curiosity {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding-bottom: var(--rc-space-6);
+  }
+}
+
+.public {
+  display: grid;
+  gap: var(--rc-space-4);
+  width: min(100%, 84rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--rc-space-5) var(--rc-gutter);
+}
+
+/* a low laptop screen: everything still fits without scrolling */
+@media (max-height: 800px) {
+  .column {
+    gap: var(--rc-space-4);
+    padding-block: var(--rc-space-3);
+  }
+
+  .public {
+    padding-block: var(--rc-space-4) var(--rc-space-3);
+  }
+}
+
+.decks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--rc-space-5);
+}
+
+@container siteframe (max-width: 60rem) {
+  .decks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* pairs only; the library has the rest */
+  .decks > :nth-child(5) {
+    display: none;
+  }
+}
+
+/* the words and the card to try beside each other, the courses under both */
+.pair {
+  display: grid;
+  align-content: center;
+  gap: clamp(1.1rem, 3dvh, 2rem);
+  width: min(100%, 72rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--rc-space-4) var(--rc-gutter) var(--rc-space-5);
+}
+
+/* the courses begin and end where the words and the card do */
+.pair > section {
+  --rc-gutter: 0px;
+}
+
+.opening {
+  --sample-tall: clamp(20rem, 100dvh - 31rem, 22rem);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(
+      0,
+      min(52%, var(--own-card-w, calc(var(--sample-tall) * 1.586)))
+    );
+  align-items: center;
+  gap: clamp(1.5rem, 3.2cqi, 3.25rem);
+}
+
+.sheet {
+  padding: clamp(1.5rem, 3cqi, 2.6rem);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--rc-space-3);
+}
+
+@container siteframe (max-width: 60rem) {
+  .pair {
+    align-content: start;
+  }
+
+  .opening,
+  .rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* the shores begin behind the bar; the fan takes what is left and is cut by the window */
+.coast {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  background: light-dark(rgb(var(--rc-c-bar-ink)), var(--rc-bg));
+}
+
+.ground[data-front-background="plain"] {
+  background: var(--rc-bg);
+}
+
+.ground[data-front-background^="room:"],
+:is([data-room], [data-ground]) .ground.coast {
+  background: transparent;
+}
+
+.ground[data-front-background^="night:"] {
+  background: linear-gradient(rgb(var(--rc-c-soot) / 68%), rgb(var(--rc-c-soot) / 72%));
+}
+
+/* The borrowed harbour has a pale sky. Keep light type legible on dark themes. */
+.ground[data-front-layout="harbour"] > [data-art="harbour"]::after {
+  position: absolute;
+  inset: 0;
+  background: light-dark(transparent, rgb(var(--rc-c-soot) / 64%));
+  content: "";
+}
+
+.branch {
+  top: 0;
+  right: 0;
+  width: min(12cqi, 10rem);
+  z-index: -1;
+}
+
+/* the learner's own painting comes with its own branches, or none */
+[data-ground] .branch {
+  display: none;
+}
+
+.beside[data-front-illustration="off"] {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  margin-top: 0;
+}
+
+.beside[data-front-illustration="off"] > :first-child {
+  grid-row: 1;
+  margin-top: 0;
+}
+
+.bands {
+  display: grid;
+  grid-template-rows: auto minmax(10rem, 1fr);
+  overflow: hidden;
+}
+
+@container siteframe (min-width: 60.01rem) {
+  .coast {
+    margin-top: -3.75rem;
+  }
+
+  .bands {
+    min-height: 100%;
+  }
+
+  /* as tall as the room that is left, never as tall as its cards */
+  .bands > :last-child {
+    contain: size;
+  }
+}
+
+/* a low window scrolls: the page then begins under the bar */
+@media (max-height: 45rem) {
+  .coast {
+    margin-top: 0;
+  }
+}
+
+@container siteframe (max-width: 60rem) {
+  .bands {
+    padding-bottom: var(--rc-space-5);
+  }
+}
+
+/* two phone screens: the words with the card, then the courses, which share the height of theirs */
+@container siteframe (max-width: 40rem) {
+  [data-screens] .opening {
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 1.1rem;
+    padding: 1.1rem 1rem 1.2rem;
+  }
+
+  [data-screens] .opening:has(.sheet) {
+    --screen-least: 39rem;
+  }
+
+  /* the sheet's own edge takes room from the sentences */
+  [data-screens] .sheet {
+    --sentence: 5.1cqi;
+
+    padding: 1rem 1.1rem;
+  }
+
+  [data-screens] .public,
+  [data-screens] .pair > section {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 1.1rem 1rem 1.4rem;
+  }
+
+  [data-screens] .decks,
+  [data-screens] .rows {
+    grid-auto-rows: minmax(0, 1fr);
+  }
+}
+.public > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--rc-space-3);
+}
+
+.public > header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--rc-target);
+  color: var(--rc-ink);
+}

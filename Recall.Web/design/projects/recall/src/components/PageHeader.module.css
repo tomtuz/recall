@@ -1,0 +1,117 @@
+.header {
+  display: grid;
+  gap: var(--rc-space-3);
+  min-width: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--rc-space-3) var(--rc-space-4);
+}
+
+.row:not(:has(.mark)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mark {
+  display: flex;
+}
+
+.text {
+  display: grid;
+  gap: var(--rc-space-2);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--rc-text-2xl);
+  overflow-wrap: anywhere;
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+.lead {
+  max-width: var(--rc-measure);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-prose);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-1) var(--rc-space-2);
+  padding-top: var(--rc-space-1);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--rc-space-2);
+}
+
+/* Phone: the mark sits beside the title only, at a smaller size; lead, facts and actions take
+   the full width below. The marks size themselves by data-size, so width/height win here. */
+@container siteframe (max-width: 33.99rem) {
+  .row {
+    align-items: center;
+    column-gap: var(--rc-space-3);
+  }
+
+  .text {
+    display: contents;
+  }
+
+  .lead,
+  .facts {
+    grid-column: 1 / -1;
+  }
+
+  .mark [data-size]:not([data-scene]) {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+/* a person's picture: name and address stand together beside its middle */
+.row:has(.mark):not(:has(.facts, .actions)) {
+  align-items: center;
+}
+
+.row:has(.mark):not(:has(.facts, .actions)) .text {
+  display: grid;
+  gap: var(--rc-space-1);
+}
+
+.row:has(.mark):not(:has(.facts, .actions)) .lead {
+  grid-column: auto;
+}
+
+@container siteframe (min-width: 48rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .row:not(:has(.mark)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .row[data-stacked] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--rc-space-5);
+  }
+
+  .row[data-stacked] .title {
+    font-size: var(--rc-text-3xl);
+  }
+
+  .row:not([data-stacked]) .actions {
+    grid-column: auto;
+    justify-content: flex-end;
+    padding-top: var(--rc-space-2);
+  }
+}

@@ -1,0 +1,94 @@
+.crumbs {
+  min-width: 0;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-1);
+  padding: 0;
+  list-style: none;
+  font-size: var(--rc-text-sm);
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rc-space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--rc-target-sm);
+  color: var(--rc-ink-soft);
+  text-decoration: none;
+  border-radius: var(--rc-radius-sm);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--rc-ink);
+    text-decoration: underline;
+  }
+}
+
+/* a long course name ends in dots, the way back stays one line */
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sep {
+  flex: none;
+  color: var(--rc-control-line);
+}
+
+.current {
+  overflow: hidden;
+  color: var(--rc-ink);
+  font-weight: var(--rc-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the parent's back-link parts: shown only on a phone */
+.back {
+  display: none;
+  flex: none;
+}
+
+.backHint {
+  composes: srOnly from "../a11y.module.css";
+  display: none;
+}
+
+/* Phone: the parent alone, as a back link (read as "Back to …" inside the Breadcrumb landmark);
+   the trail and the current item return on wider frames. */
+@container siteframe (max-width: 30rem) {
+  .item:not([data-parent]),
+  .sep {
+    display: none;
+  }
+
+  .back,
+  .backHint {
+    display: block;
+  }
+
+  /* the chevron's stroke, not its box, lines up with the h1 below; its inner space sets the gap */
+  .link {
+    margin-left: -5px;
+  }
+}
+
+@media (pointer: coarse) {
+  .link {
+    min-height: var(--rc-target);
+  }
+}

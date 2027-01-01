@@ -1,0 +1,49 @@
+/* One background paint, no mask or opacity layer: the painting at full strength under a veil
+   of the page colour that is (1 − strength) thick in the middle and solid at the edges, plus
+   a fade from the top so it starts softly under the app bar rather than at a cut. No
+   offscreen mask pass, and it scrolls with the page like any other background. */
+.layer {
+  --s: calc(var(--rc-backdrop-strength, 0.16) * var(--rc-backdrop-factor, 1));
+
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* shorter preview frames override --rc-backdrop-height to 100% so the fade ends inside */
+  height: var(--rc-backdrop-height, clamp(32rem, 80cqi, 64rem));
+  pointer-events: none;
+  user-select: none;
+  background:
+    linear-gradient(var(--rc-bg), transparent 8rem),
+    radial-gradient(
+      ellipse 68% 62% at 50% 42%,
+      color-mix(in srgb, var(--rc-bg) calc((1 - var(--s)) * 100%), transparent) 23%,
+      color-mix(in srgb, var(--rc-bg) calc((1 - 0.7 * var(--s)) * 100%), transparent) 48%,
+      var(--rc-bg) 82%
+    ),
+    var(--rc-backdrop-wide) center 40% / cover no-repeat;
+}
+
+/* phones: the layer takes the painting's own shape and the veil reaches every edge
+   (closest-side), so the painting fades out at the screen's sides too, not only top and
+   bottom (contained in a taller box, the painting's lower edge showed as a line) */
+@container siteframe (max-width: 40rem) {
+  .layer {
+    height: auto;
+    aspect-ratio: 3 / 2;
+    background:
+      radial-gradient(
+        closest-side at 50% 50%,
+        color-mix(in srgb, var(--rc-bg) calc((1 - var(--s)) * 100%), transparent) 35%,
+        color-mix(in srgb, var(--rc-bg) calc((1 - 0.65 * var(--s)) * 100%), transparent) 65%,
+        color-mix(in srgb, var(--rc-bg) calc((1 - 0.2 * var(--s)) * 100%), transparent) 84%,
+        var(--rc-bg) 96%
+      ),
+      var(--rc-backdrop-narrow) center / cover no-repeat;
+    /* the painting stops inside the box: where an edge falls between device pixels, that
+       row or column blends the painting's own antialiased edge through the veil as a line */
+    padding: 3px;
+    background-clip: border-box, content-box;
+  }
+}

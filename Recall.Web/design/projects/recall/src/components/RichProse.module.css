@@ -1,0 +1,299 @@
+/* Card text typography, shared by the editor (RichField) and the renderer (RichText) so a
+   card looks the same while written and while studied. Inner elements come from the
+   editor, hence :global selectors scoped under .prose. */
+.prose {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+
+/* never wider than its place, also where that centres it: a wide table or formula then begins at the left
+   edge and scrolls in its own frame, instead of running out on both sides */
+:where(.prose) {
+  max-width: 100%;
+}
+
+.prose:focus {
+  outline: none;
+}
+
+.prose > :global(*) {
+  margin: 0;
+}
+
+.prose > :global(* + *) {
+  margin-top: var(--rc-space-2);
+}
+
+/* Between the feet of the letters and a picture there is always the same room, 3/4 of the text's size,
+   whatever the line height: the room between two lines is taken off. It must outweigh the margin 0 of
+   ImageRowView's row, whichever of the two styles loads last. */
+.prose :global(:where(:not(figure, .node-imageRow)) + :is(figure[data-size], .node-imageRow)),
+.prose :global(:is(figure[data-size], .node-imageRow) + :where(:not(figure, .node-imageRow))) {
+  margin-top: calc(1.33em - 0.5lh);
+}
+
+/* a moving picture has a fixed part of that room itself (MovingPicture.module.css) */
+.prose :global(:where(*) + figure[data-size]:where(:has([data-moving]))) {
+  margin-top: max(0px, 1.33em - 0.5lh - var(--rc-space-3));
+}
+
+/* a picture that finds no room under the words stands beside them (useCardFit.ts) */
+[data-picture-beside] .prose:has(> :global(figure[data-size])) {
+  display: grid;
+  grid-template-rows: repeat(12, auto) 1fr;
+  grid-template-columns: minmax(0, 1fr) var(--picture-wide);
+  column-gap: 1.5rem;
+}
+
+[data-picture-beside] .prose > :global(*) {
+  grid-column: 1;
+}
+
+[data-picture-beside] .prose > :global(figure[data-size]) {
+  grid-row: 1 / -1;
+  grid-column: 2;
+  margin-top: 0.35rem; /* level with the first line's letters */
+}
+
+[data-picture-beside] .prose > :global(figure[data-size] + :not(figure)) {
+  margin-top: var(--rc-space-2);
+}
+
+.prose :global(strong) {
+  font-weight: var(--rc-weight-bold);
+}
+
+.prose :global(mark) {
+  padding: 0 0.15em;
+  border-radius: 0.2em;
+  background: var(--rc-honey);
+  color: var(--rc-honey-ink);
+  box-decoration-break: clone;
+}
+
+/* inline code only; a code block's lines are CodeBlockView's */
+.prose :global(:not(pre) > code) {
+  padding: 0.05em 0.3em;
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-sunk);
+  font-family: var(--rc-mono);
+  font-size: 0.88em;
+}
+
+.prose :global(ul),
+.prose :global(ol) {
+  padding-left: 1.4em;
+  list-style: disc;
+}
+
+.prose :global(ol) {
+  list-style: decimal;
+}
+
+.prose :global(li + li) {
+  margin-top: 0.15em;
+}
+
+.prose :global(li p) {
+  margin: 0;
+}
+
+/* empty lines around images and code are places to write: show them on hover */
+@media (hover: hover) {
+  .prose[contenteditable="true"] > :global(p:has(> br:only-child):hover) {
+    border-radius: var(--rc-radius-sm);
+    background: var(--rc-hover);
+    cursor: text;
+  }
+}
+
+/* With a mouse such a line can be slimmer than text (caret and "Write here…" still fit, and
+   it keeps its height when the caret arrives); a fingertip keeps the whole line to aim at. */
+@media (pointer: fine) {
+  .prose[contenteditable="true"] > :global(p:has(> br:only-child):not(.is-editor-empty)) {
+    line-height: 1rem;
+  }
+}
+
+.prose :global(h2) {
+  font-family: var(--rc-serif);
+  font-size: 1.4em;
+  font-variation-settings: "SOFT" 100;
+  font-weight: var(--rc-weight-serif);
+  line-height: 1.25;
+}
+
+.prose :global(h3) {
+  font-size: 1.12em;
+  font-weight: var(--rc-weight-bold);
+  line-height: 1.3;
+}
+
+.prose :global(hr) {
+  height: 0;
+  margin-block: var(--rc-space-3);
+  border: 0;
+  border-top: 1px solid var(--rc-line);
+}
+
+.prose :global(span[data-font="serif"]) {
+  font-family: var(--rc-serif);
+  font-variation-settings: "SOFT" 100;
+}
+
+.prose :global(span[data-size="large"]) {
+  font-size: 1.25em;
+}
+
+.prose :global(span[data-size="small"]) {
+  font-size: 0.85em;
+}
+
+.prose :global([data-align-block]) > :global(* + *) {
+  margin-top: var(--rc-space-2);
+}
+
+.prose :global(blockquote) {
+  padding-left: var(--rc-space-3);
+  border-left: 3px solid var(--rc-line);
+  color: var(--rc-ink-soft);
+}
+
+/* Tables: the heading row on the sunk surface, fine lines, sideways scrolling when too wide. */
+.prose :global([data-table]) {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.prose :global([data-table][data-more="end"]) {
+  mask-image: linear-gradient(to left, transparent, rgb(var(--rc-c-black)) 2.5rem);
+}
+
+.prose :global([data-table][data-more="start"]) {
+  mask-image: linear-gradient(to right, transparent, rgb(var(--rc-c-black)) 2.5rem);
+}
+
+.prose :global([data-table][data-more="both"]) {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    rgb(var(--rc-c-black)) 2.5rem calc(100% - 2.5rem),
+    transparent
+  );
+}
+
+.prose :global([data-table]:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.prose :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  line-height: 1.4;
+}
+
+.prose :global(:is(th, td)) {
+  position: relative;
+  min-width: 4rem;
+  padding: 0.35em 0.6em;
+  border: 1px solid var(--rc-line);
+  overflow-wrap: break-word;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose :global(:is(th, td) > p) {
+  margin: 0;
+}
+
+.prose :global(th) {
+  background: var(--rc-sunk);
+  font-weight: var(--rc-weight-bold);
+}
+
+/* cells chosen together while editing */
+.prose :global(.selectedCell::after) {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--rc-focus) 22%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.prose :global(p.is-empty::before) {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--rc-ink-soft);
+  pointer-events: none;
+}
+
+/* an empty field always shows its placeholder; "Write here…" on an empty line beside a
+   picture or code block only while the caret is there */
+.prose:not(:global(.ProseMirror-focused)) :global(p.is-empty:not(.is-editor-empty)::before) {
+  content: none;
+}
+
+/* KaTeX output */
+.prose :global(.tiptap-mathematics-render) {
+  border-radius: var(--rc-radius-sm);
+}
+
+.prose :global(.tiptap-mathematics-render--editable) {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .prose :global(.tiptap-mathematics-render--editable:hover) {
+    background: var(--rc-hover);
+  }
+}
+
+.prose :global([data-type="block-math"]) {
+  overflow-x: auto;
+  padding: var(--rc-space-1) 0;
+  text-align: center;
+}
+
+/* read-only text keeps a selection internally; only the editor shows it. An image row draws
+   its own, around the pictures (ImageRowView), not this square one at full width. */
+.prose[contenteditable="true"]
+:global(.ProseMirror-selectednode:not(.node-imageRow, .node-videoEmbed)) {
+  outline: 2px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+/* highlight.js tokens on the code block's sunk surface, mapped to the status inks */
+.prose :global(.hljs-comment),
+.prose :global(.hljs-quote) {
+  color: var(--rc-ink-soft);
+  font-style: italic;
+}
+
+.prose :global(.hljs-keyword),
+.prose :global(.hljs-selector-tag),
+.prose :global(.hljs-built_in),
+.prose :global(.hljs-type) {
+  color: var(--rc-info-ink);
+}
+
+.prose :global(.hljs-string),
+.prose :global(.hljs-regexp),
+.prose :global(.hljs-attr) {
+  color: var(--rc-leaf-ink);
+}
+
+.prose :global(.hljs-number),
+.prose :global(.hljs-literal),
+.prose :global(.hljs-symbol) {
+  color: var(--rc-warning-ink);
+}
+
+.prose :global(.hljs-title),
+.prose :global(.hljs-section),
+.prose :global(.hljs-name) {
+  color: var(--rc-danger-ink);
+}

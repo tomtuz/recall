@@ -1,0 +1,63 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-1);
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  cursor: pointer;
+}
+
+.switch:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.track {
+  position: relative;
+  flex: none;
+  width: 2.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-sunk);
+  transition:
+    background var(--rc-fast) var(--rc-ease),
+    border-color var(--rc-fast) var(--rc-ease);
+}
+
+.thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.4rem - 6px);
+  height: calc(1.4rem - 6px);
+  border-radius: 50%;
+  background: var(--rc-ink-soft);
+  transition:
+    transform var(--rc-slow) var(--rc-ease),
+    scale var(--rc-fast) var(--rc-ease),
+    background var(--rc-fast) var(--rc-ease);
+}
+
+.switch[aria-checked="true"] .track {
+  border-color: var(--rc-strong);
+  background: var(--rc-strong);
+}
+
+.switch[aria-checked="true"] .thumb {
+  background: var(--rc-on-strong);
+  transform: translateX(1rem);
+}
+
+.switch:active .thumb {
+  scale: 0.88;
+}
+
+.label {
+  white-space: nowrap;
+}

@@ -5,7 +5,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
-      "applicationUrl": "http://localhost:15080",
+      "applicationUrl": "http://localhost:25080",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
@@ -14,7 +14,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
-      "applicationUrl": "https://localhost:15443;http://localhost:15080",
+      "applicationUrl": "https://localhost:25443;http://localhost:25080",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Auth__CookieSecure": "true"

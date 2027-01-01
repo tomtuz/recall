@@ -1,0 +1,128 @@
+.note {
+  display: grid;
+  justify-items: center;
+  gap: var(--rc-space-3);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--t-figure);
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(2.25rem, 1.4rem + 3cqi, 3.6rem) * var(--rc-type));
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.counts p {
+  margin: 0;
+}
+
+.split {
+  color: var(--rc-ink-soft);
+}
+
+.go {
+  margin-top: var(--rc-space-3);
+}
+
+.go a {
+  text-shadow: none; /* the panel's words have one, for the painting behind them */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .go a svg {
+    transition: translate 450ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+
+  .note:not([data-look="panel"]) .go a:focus-visible svg {
+    translate: 0.2rem 0;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .note:not([data-look="panel"]) .go a:hover svg {
+    translate: 0.2rem 0;
+  }
+}
+
+.note[data-look="panel"] {
+  gap: var(--rc-space-2);
+}
+
+.note[data-look="panel"] .title {
+  font-size: calc(clamp(2rem, 1.4rem + 1.8cqi, 2.75rem) * var(--rc-type));
+}
+
+.note[data-look="line"] {
+  grid-template-columns: auto auto auto 1fr;
+  align-items: center;
+  justify-items: start;
+  gap: var(--rc-space-3) var(--rc-space-5);
+  text-align: left;
+}
+
+.note[data-look="line"] .title {
+  color: var(--t-head);
+  font-size: calc(clamp(1.8rem, 1.3rem + 1.6cqi, 2.6rem) * var(--rc-type));
+}
+
+.note[data-look="line"] .counts:has(.ready) {
+  padding-left: var(--rc-space-5);
+  border-left: 1px solid var(--rc-line);
+}
+
+.ready {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-lg);
+}
+
+.note[data-look="line"] .go {
+  margin: 0;
+}
+
+.end {
+  justify-self: end;
+}
+
+@container siteframe (max-width: 60rem) {
+  .note[data-look="line"] {
+    grid-template-columns: 1fr auto;
+  }
+
+  .note[data-look="line"] .title,
+  .note[data-look="line"] .counts {
+    grid-column: 1 / -1;
+  }
+
+  .note[data-look="line"] .counts:has(.ready) {
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* both buttons say all their words: side by side where they fit, else one under the other */
+@container siteframe (max-width: 40rem) {
+  .note[data-look="line"] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rc-space-3) var(--rc-space-2);
+  }
+
+  .note[data-look="line"] .title,
+  .note[data-look="line"] .counts {
+    flex-basis: 100%;
+  }
+
+  .note[data-look="line"] .go,
+  .note[data-look="line"] .end {
+    flex: 1 1 auto;
+  }
+
+  .note[data-look="line"] .go > *,
+  .note[data-look="line"] .end > * {
+    width: 100%;
+    padding-inline: var(--rc-space-3);
+  }
+}

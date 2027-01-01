@@ -1,0 +1,100 @@
+.icon {
+  composes: mentor from "./MentorFigure.module.css";
+
+  --d: 2.35rem;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--rc-z-bar) + 10);
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate 320ms var(--rc-ease); /* only for the way to the nearer edge */
+}
+
+.icon[data-ready] {
+  opacity: 1;
+}
+
+/* Stay inside the paper's margin when large text fills the card. */
+.icon[data-compact]:not([data-preview]) {
+  --d: 30px;
+  width: 36px;
+}
+
+.icon[data-away] {
+  opacity: 0;
+}
+
+.icon[data-typing]:not([data-preview]) {
+  visibility: hidden;
+}
+
+/* an open menu has the screen to itself */
+.icon[data-menu-open]:not([data-preview]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.icon[data-preview] {
+  position: relative;
+  opacity: 1;
+}
+
+/* beside the account: a part of the header's row, so it lies over nothing */
+.icon[data-in-header] {
+  position: relative;
+  flex: none;
+  opacity: 1;
+  touch-action: manipulation;
+}
+
+.icon:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 1px;
+  border-radius: 50%;
+}
+
+/* the finger has more room than the picture takes */
+.face {
+  position: absolute;
+  inset: auto 0 0.1rem;
+  width: var(--d);
+  height: calc(var(--d) * 1.18);
+  margin: 0 auto;
+  transition:
+    scale 200ms var(--spring),
+    rotate 200ms var(--rc-ease);
+}
+
+.icon:active .face {
+  scale: 0.94;
+}
+
+.icon[data-dragging] .face {
+  rotate: var(--swing, 0deg);
+  scale: 1.25;
+}
+
+.unread {
+  position: absolute;
+  top: 0;
+  right: 0.1rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--mentor-paper);
+  border-radius: 50%;
+  background: rgb(var(--rc-c-ember));
+}
+
+.unread[data-side="left"] {
+  right: auto;
+  left: 0.1rem;
+}

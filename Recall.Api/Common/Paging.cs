@@ -1,6 +1,7 @@
 namespace Recall.Api.Common;
 
-/// <summary>One requested page of a list: <c>?page=</c> (from 1) and <c>?pageSize=</c> (1-100, default 10).</summary>
+/// <summary>One requested page of a list: <c>?page=</c> (from 1) and <c>?pageSize=</c> (1-100,
+/// default 10).</summary>
 public sealed record PageRequest(int Page, int Size)
 {
     public const int DefaultPageSize = 10;

@@ -1,0 +1,499 @@
+/* paper in every theme. --own-card-w, --own-card-h: the size the owner gave it (cardSize.ts), --card-limit:
+   what it may never be taller than; --card-room: the height the page leaves it; --card-head: the air over a
+   short question; --card-gap: around the rule. */
+.card {
+  position: relative;
+  width: min(100%, var(--own-card-w, var(--deck-w, 37rem)));
+  color: rgb(var(--rc-c-card-ink));
+  color-scheme: light;
+}
+
+.card[data-layout="wide"] {
+  width: min(100%, var(--own-card-w, var(--study-paper-width, 56rem)));
+}
+
+.paper {
+  /* how far the words stand from its sides, for the tools under them (CardCorner) */
+  --text-side: calc(var(--edge-side, var(--edge, 1.1rem)) + var(--rc-space-5));
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: min(
+    var(--own-card-h, var(--card-fill, min(var(--deck-h, 23rem), var(--card-room, 23rem)))),
+    var(--card-limit, 100rem)
+  );
+  /* the owner's height is where it starts: a longer answer takes what the page has free */
+  max-height: min(max(var(--own-card-h, 0px), var(--card-room, 40rem)), var(--card-limit, 100rem));
+  border-radius: var(--rc-radius-card);
+  background: linear-gradient(
+    172deg,
+    color-mix(in srgb, var(--t-paper) 70%, rgb(var(--rc-c-card-white))),
+    var(--t-paper) 60%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--t-paper-edge) 65%, transparent),
+    0 1.4rem 2.6rem -1.2rem rgb(var(--rc-c-card-shade) / 50%);
+}
+
+/* the cards under it, a little askew; a soft edge, as a hard hairline breaks into steps there */
+.under {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rc-radius-card);
+  background: color-mix(in srgb, var(--t-paper) 94%, #cbbf9f);
+  box-shadow:
+    0 0 1.5px 0.6px color-mix(in srgb, var(--t-paper-edge) 90%, transparent),
+    0 0.5rem 1rem -0.5rem rgb(var(--rc-c-card-shade) / 38%);
+}
+
+.under:nth-child(1) {
+  transform: rotate(-2.4deg) translate(-0.1rem, 0.1rem);
+}
+
+.under:nth-child(2) {
+  transform: rotate(1.3deg) translate(0.35rem, 0.3rem);
+}
+
+.card[data-layout="wide"] .under:nth-child(1) {
+  transform: rotate(-1.2deg) translate(-0.1rem, 0.1rem);
+}
+
+.card[data-layout="wide"] .under:nth-child(2) {
+  transform: rotate(0.5deg) translate(0.4rem, 0.4rem);
+}
+
+/* the card under it lies with its back up: book cloth with two fine gilt lines */
+.back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--rc-radius-card);
+  background:
+    linear-gradient(rgb(var(--rc-c-white) / 6%), rgb(var(--rc-c-black) / 22%)),
+    var(--cloth) var(--pic-linen) 0 0 / 14rem;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 0 0 0 0.6rem var(--cloth-line, transparent),
+    0 0 0 1px rgb(var(--rc-c-black) / 35%),
+    0 1rem 2rem -0.8rem rgb(var(--rc-c-black) / 60%);
+  transform: rotate(var(--back-turn, 4deg)) translate(0.2rem, 0.1rem);
+}
+
+.card[data-sample] {
+  --sample-shadow: 0 1px 3px 0.5px rgb(var(--rc-c-black) / 32%);
+}
+
+.card[data-sample] :is(.paper, .under) {
+  box-shadow: var(--sample-shadow);
+}
+
+.card[data-sample] .back {
+  box-shadow:
+    inset 0 0 0 0.6rem var(--cloth-line, transparent),
+    var(--sample-shadow);
+}
+
+.back::after {
+  position: absolute;
+  inset: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--cloth-gilt) 70%, transparent);
+  border-radius: var(--rc-radius-note);
+  outline: 1px solid color-mix(in srgb, var(--cloth-gilt) 35%, transparent);
+  outline-offset: -0.35rem;
+  content: "";
+}
+
+/* a thick card with a gilded edge: GiltSheet is its paper, edge and shadow */
+.card[data-body="gilt"] .paper {
+  background: none;
+  box-shadow: none;
+  isolation: isolate;
+}
+
+.card[data-body="gilt"] {
+  --edge-side: 1.5rem;
+  --t-frame: #cdbf9f;
+}
+
+.card[data-body="gilt"] :is(.scroller, .whole) {
+  margin: 1.5rem; /* clear of the pressed outline */
+}
+
+/* thick ivory cotton: a fine line near the edge, two sheets' edges showing under it */
+.card[data-body="ivory"] {
+  --t-frame: rgb(var(--rc-c-frame));
+  --t-label: rgb(var(--rc-c-card-label));
+  width: min(100%, var(--own-card-w, var(--study-paper-width, 46rem)));
+  color: rgb(var(--rc-c-card-ink-warm));
+}
+
+.card[data-body="ivory"] .paper {
+  border: 1px solid #d5c3a1;
+  border-radius: var(--rc-radius-panel);
+  background: #f7f0e0;
+  box-shadow:
+    inset 0 0 0 6px #f7f0e0,
+    inset 0 0 0 7px rgb(var(--rc-c-frame) / 42%),
+    0 3px 0 0 #d8cab0,
+    0 6px 0 -2px #bcae94,
+    0 24px 48px -18px rgb(var(--rc-c-black) / 60%);
+}
+
+.scroller {
+  display: grid;
+  grid-area: 1 / 1;
+  min-height: 0;
+  margin: var(--edge, 1.1rem);
+  overflow: auto;
+  border-radius: var(--rc-radius-cover);
+  outline: none;
+  overscroll-behavior: contain;
+}
+
+/* On a phone the words are painted apart from the paper, which is then painted only once. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .scroller {
+    position: relative;
+    will-change: transform;
+  }
+}
+
+/* a card to try lies on a page that scrolls: a drag on it moves that page */
+.card[data-sample] .scroller {
+  overscroll-behavior: auto;
+}
+
+/* its answer goes down with the question (useMoreBelow.ts) */
+.card[data-sample] .scroller:has([data-answer-start]) :is(.rule, .part[data-answer]) {
+  translate: 0 var(--prompt-offset, 0px);
+}
+
+.scroller:focus-visible {
+  outline: 2px solid var(--rc-focus);
+  outline-offset: 1px;
+}
+
+/* text ends well before the card does */
+.scroller[data-more] {
+  mask-image: linear-gradient(
+    rgb(var(--rc-c-black)) calc(100% - 7rem),
+    transparent calc(100% - 1.25rem)
+  );
+}
+
+.text {
+  position: relative;
+  align-self: start; /* the question keeps its place when the answer comes */
+  min-width: 0;
+  padding: var(--rc-space-4) var(--rc-space-5);
+}
+
+/* the next card's words stand there at once: a fade would blink; only the answer fades in, nothing slides */
+.part[data-answer] > :not(button) {
+  animation: unfold var(--fade, 125ms) var(--rc-ease) var(--answer-wait, 75ms) backwards;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text,
+  .part[data-answer] > :not(button) {
+    animation: none;
+  }
+}
+
+/* the whole card, answer too, unseen: it gives the card its size before it is turned */
+.whole {
+  grid-area: 1 / 1;
+  min-height: 0;
+  margin: var(--edge, 1.1rem);
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.whole .text,
+.whole .part > * {
+  animation: none;
+}
+
+.label {
+  margin: 0 0 var(--label-gap, var(--rc-space-2));
+  color: var(--t-label);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-medium);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* in the corner, beside the label: it takes no line of its own */
+.count {
+  position: absolute;
+  top: var(--rc-space-4);
+  right: var(--rc-space-5);
+  line-height: var(--rc-leading-tight); /* level with the heading "Question" */
+}
+
+.question {
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(1.35rem, 1.1rem + 1cqi, 1.75rem) * var(--rc-type));
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.answer {
+  font-size: var(--rc-text-card-md);
+  line-height: 1.6;
+}
+
+.rule {
+  height: 1px;
+  margin-block: var(--card-gap, var(--rc-space-5));
+  border: 0;
+  background: color-mix(in srgb, var(--t-frame) 45%, transparent);
+}
+
+.scroller:not(:has([data-answer-start])) .rule {
+  visibility: hidden;
+}
+
+.card[data-layout="short"] .text {
+  padding-top: var(--card-head, 3.4rem);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.card[data-layout="short"] .rule {
+  width: 56%;
+  margin-inline: auto;
+  background: linear-gradient(90deg, transparent, var(--t-frame), transparent);
+}
+
+/* the answer's place is kept, so turning the card moves nothing above it */
+.part[data-answer] {
+  min-height: 6rem;
+}
+
+.part:has(.question) {
+  --label-gap: var(--prompt-gap);
+  padding-bottom: var(--prompt-end, 0);
+}
+
+.card[data-layout="short"] .part[data-answer] {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+}
+
+/* A short prompt can be centered even when its illustrated answer needs a wide card. */
+[data-short-prompt="center"] .part:has(> .show) {
+  text-align: center;
+}
+
+.part .show {
+  display: var(--card-ask, inline-flex);
+  margin-top: var(--rc-space-3);
+}
+
+/* Keep the whole answer area clickable and the dots centered. */
+.invite {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 7rem;
+  color: var(--t-label);
+}
+
+.dots {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    -17px 0,
+    17px 0;
+  opacity: 0.75;
+}
+
+.invite:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.pointer {
+  position: absolute;
+  left: calc(50% - 7px);
+  top: calc(50% - 12px);
+  pointer-events: none;
+  animation-play-state: paused;
+}
+
+@keyframes tap {
+  0%,
+  8%,
+  100% {
+    transform: translateY(0);
+  }
+  38%,
+  76% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes contact {
+  0%,
+  8%,
+  100% {
+    opacity: 1;
+  }
+  21%,
+  90% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hand,
+  .rays {
+    animation: tap 1.3s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    animation-play-state: inherit;
+  }
+
+  .rays {
+    animation-name: contact;
+  }
+
+  .pointer {
+    transition: opacity 180ms var(--rc-ease);
+  }
+
+  .dots {
+    transition:
+      opacity 180ms var(--rc-ease),
+      transform 180ms var(--rc-ease);
+  }
+}
+
+@media (hover: hover) {
+  .invite:hover .pointer {
+    opacity: 0;
+  }
+
+  .invite:hover .dots {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+}
+
+.invite:active .dots {
+  opacity: 0.55;
+}
+
+/* code in the middle of a sentence's column reads from its own left edge */
+.text pre {
+  text-align: left;
+}
+
+/* text keeps inside what is drawn round it, also while it scrolls */
+.card[data-frame="olive"] {
+  --edge: 1.3rem;
+}
+
+.card[data-frame="tiles"] {
+  --edge: 1.55rem;
+}
+
+.card[data-frame="engraved"]:not([data-sample]) {
+  --edge: 2.45rem 1.6rem; /* under the turned corners */
+  --edge-side: 1.6rem;
+  --card-head: 2.2rem;
+}
+
+.card[data-frame="engraved"][data-layout="wide"]:not([data-sample]) .text {
+  padding-block: 0.35rem;
+}
+
+.card[data-frame="engraved"]:not([data-sample]) .count {
+  top: 0.35rem;
+}
+
+/* Only Study supplies card padding via data-pad. Keep the hidden measuring copy the same size. */
+[data-card-view] [data-pad] .card[data-layout][data-frame] :is(.scroller, .whole) .text {
+  padding: var(--pg-pad);
+}
+
+[data-card-view] [data-pad] .card[data-layout][data-frame] .paper {
+  --text-side: calc(var(--edge-side, var(--edge, 1rem)) + var(--pg-pad));
+}
+
+[data-card-view] [data-pad] .card[data-layout][data-frame] .count {
+  top: var(--pg-pad);
+  right: var(--pg-pad);
+}
+
+@container siteframe (max-width: 40rem) {
+  .paper {
+    --text-side: calc(var(--edge-side, var(--edge, 1rem)) + var(--rc-space-3));
+  }
+
+  .text {
+    padding: var(--rc-space-3);
+  }
+
+  .count {
+    top: var(--rc-space-3);
+    right: var(--rc-space-3);
+  }
+
+  /* Only the prompt is centered. Let the heading wrap below the count if space runs out. */
+  [data-slot] .card[data-layout="short"] .text {
+    padding-top: var(--rc-space-3);
+  }
+
+  [data-slot] .count {
+    position: static;
+    float: right;
+    margin-inline-start: var(--rc-space-2);
+    line-height: 1.4;
+  }
+
+  [data-slot] .part:is(:has(> [data-prompt]), [data-measure-prompt]) > .label {
+    display: flow-root;
+    min-width: max-content;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  [data-slot] .part > [data-prompt] {
+    clear: both;
+  }
+
+  .scroller,
+  .whole {
+    margin: var(--edge, 1rem);
+  }
+}
+
+/* on a phone's one-screen front page the answer fits the card too */
+@container siteframe (max-width: 40rem) {
+  [data-screens] .card[data-sample] :is(.scroller, .whole) {
+    margin: 0.85rem;
+  }
+
+  [data-screens] .card[data-sample] .text {
+    padding: 0.7rem;
+  }
+
+  [data-screens] .card[data-sample] .question {
+    font-size: var(--rc-text-row);
+  }
+
+  [data-screens] .card[data-sample] .answer {
+    font-size: var(--rc-text-note-lg);
+    line-height: 1.45;
+  }
+}

@@ -1,0 +1,326 @@
+/* dark, but for the bay and the terrace: what stands on it takes the night half of the colours */
+.panel {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--t-panel-line);
+  background: var(--t-panel);
+  color: var(--rc-ink);
+  color-scheme: dark;
+}
+
+.panel:is([data-art="arcade"], [data-art="bay"], [data-art="terrace"]) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.panel:is([data-art="bay"], [data-art="terrace"]) {
+  border-color: var(--rc-line);
+  background: var(--rc-surface);
+  color-scheme: light;
+}
+
+.panel:is([data-art="ruin"], [data-art="stairs"]) {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.painting {
+  background: 50% 50% / cover no-repeat;
+}
+
+.panel[data-art="arcade"] .painting {
+  margin-bottom: -2.75rem;
+  background-image: var(--pic-night-arcade);
+  mask-image: linear-gradient(rgb(var(--rc-c-black)) 58%, transparent);
+}
+
+.panel[data-art="bay"] .painting {
+  background-image: var(--pic-day-bay-panel);
+  background-position: 50% 62%;
+}
+
+.panel[data-art="terrace"] .painting {
+  background-image: var(--pic-day-terrace);
+  background-position: 100% 50%;
+}
+
+/* by day the paper rises behind the words like a bowl turned over: the painting goes on beside them,
+   down both edges, and is gone before the panel ends. --white: how far out it is all paper, --whole:
+   where the painting is whole again, both in shares of the bowl; --foot: where the last fade begins */
+.panel:is([data-art="bay"], [data-art="terrace"]) .painting {
+  --high: 23rem;
+  --wide: 50%;
+  --white: 60%;
+  --whole: 106%;
+  --foot: 62%;
+
+  mask-image:
+    linear-gradient(
+      rgb(var(--rc-c-black)) var(--foot),
+      rgb(var(--rc-c-black) / 94%) calc(var(--foot) + (100% - var(--foot)) * 0.15),
+      rgb(var(--rc-c-black) / 78%) calc(var(--foot) + (100% - var(--foot)) * 0.3),
+      rgb(var(--rc-c-black) / 57%) calc(var(--foot) + (100% - var(--foot)) * 0.45),
+      rgb(var(--rc-c-black) / 35%) calc(var(--foot) + (100% - var(--foot)) * 0.6),
+      rgb(var(--rc-c-black) / 16%) calc(var(--foot) + (100% - var(--foot)) * 0.75),
+      rgb(var(--rc-c-black) / 4%) calc(var(--foot) + (100% - var(--foot)) * 0.88),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--wide) var(--high) at 50% 100%,
+      transparent var(--white),
+      rgb(var(--rc-c-black) / 6%) calc(var(--white) + (var(--whole) - var(--white)) * 0.15),
+      rgb(var(--rc-c-black) / 22%) calc(var(--white) + (var(--whole) - var(--white)) * 0.3),
+      rgb(var(--rc-c-black) / 43%) calc(var(--white) + (var(--whole) - var(--white)) * 0.45),
+      rgb(var(--rc-c-black) / 65%) calc(var(--white) + (var(--whole) - var(--white)) * 0.6),
+      rgb(var(--rc-c-black) / 84%) calc(var(--white) + (var(--whole) - var(--white)) * 0.75),
+      rgb(var(--rc-c-black) / 96%) calc(var(--white) + (var(--whole) - var(--white)) * 0.88),
+      rgb(var(--rc-c-black)) var(--whole)
+    );
+  mask-composite: intersect;
+}
+
+/* the panel's own wine at the top turns into the painting's evening sky */
+/* a card holds the words: the painting stays whole, and what stands out past the panel is cut */
+.panel[data-card] {
+  overflow: hidden;
+}
+
+.panel[data-card] .painting.painting {
+  mask-image: none;
+}
+
+.panel:is([data-art="ruin"], [data-art="stairs"]) .painting {
+  position: absolute;
+  inset: 0;
+  background-image: var(--pic-wine-ruin-panel);
+  background-position: 26% 100%;
+}
+
+/* a picture standing on the page's cloth, its evening sky kept dark for the words */
+.panel[data-art="stairs"] {
+  overflow: hidden;
+  border: 1px solid var(--t-panel-line);
+  border-radius: var(--rc-radius-md);
+}
+
+.panel[data-art="stairs"] .painting {
+  background-image: var(--pic-charcoal-stairs-panel);
+  background-position: 50% 100%;
+}
+
+.panel[data-art="stairs"] .words > * {
+  justify-items: start;
+  text-align: left;
+}
+
+/* the page goes on under it, by day and by night */
+.panel[data-art="land"] {
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: start;
+  color-scheme: inherit;
+}
+
+.panel[data-art="land"] .painting {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(46%, 24rem);
+  background: var(--t-land) 82% 100% / auto 100% no-repeat;
+}
+
+/* deep burgundy scrim through the headline/CTA zone (WCAG >= 7:1) fading cleanly above the ruin */
+.panel:is([data-art="ruin"], [data-art="stairs"]) .painting::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--t-panel) 96%, rgb(var(--rc-c-wine-black))) 0%,
+      color-mix(in srgb, var(--t-panel) 92%, rgb(var(--rc-c-wine-black))) 32%,
+      color-mix(in srgb, var(--t-panel) 72%, transparent) 48%,
+      transparent 66%
+    ),
+    linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--t-panel) 80%, transparent) 0%,
+      color-mix(in srgb, var(--t-panel) 32%, transparent) 16%,
+      transparent 30%
+    );
+  content: "";
+}
+
+/* its own sky is dark already */
+.panel[data-art="stairs"] .painting::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--t-panel) 82%, transparent) 0%,
+    color-mix(in srgb, var(--t-panel) 62%, transparent) 26%,
+    transparent 52%
+  );
+}
+
+.words {
+  position: relative;
+  padding: var(--rc-space-4) var(--rc-gutter) clamp(2.5rem, 6vh, 4rem);
+}
+
+.panel[data-art="land"] .words {
+  padding-top: clamp(2.25rem, 6vh, 4rem);
+}
+
+.panel:is([data-art="ruin"], [data-art="stairs"]) .words {
+  grid-row: 1;
+  grid-column: 1;
+  padding: clamp(2.25rem, 6vh, 4rem) var(--rc-gutter) var(--rc-space-4);
+  text-shadow: 0 1px 12px rgb(16 4 6 / 55%);
+}
+
+.panel:is([data-art="arcade"], [data-art="bay"], [data-art="terrace"]) :is(.painting, .words) {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.panel:is([data-art="bay"], [data-art="terrace"]) .painting {
+  grid-row: 1 / -1;
+}
+
+.panel:is([data-art="arcade"], [data-art="bay"], [data-art="terrace"]) .words {
+  grid-row: 2;
+}
+
+@media (max-height: 780px) {
+  .panel:is([data-art="arcade"], [data-art="bay"], [data-art="terrace"]) .words {
+    padding-bottom: var(--rc-space-5);
+  }
+
+  .panel:is([data-art="ruin"], [data-art="stairs"]) .words {
+    padding-top: var(--rc-space-5);
+  }
+}
+
+@container siteframe (max-width: 60rem) {
+  .panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--t-panel-line);
+  }
+
+  .panel:is([data-art="arcade"], [data-art="bay"], [data-art="terrace"]) {
+    grid-template-rows: 9rem auto;
+  }
+
+  .panel:is([data-art="bay"], [data-art="terrace"]) .painting {
+    --high: 14.5rem; /* a length or a plain %: Chromium drops the mask for a calc() of both */
+  }
+
+  .panel:is([data-art="ruin"], [data-art="stairs"]) {
+    grid-template-rows: auto;
+  }
+
+  .panel:is([data-art="ruin"], [data-art="stairs"]) .words {
+    padding-top: var(--rc-space-6);
+    padding-bottom: var(--rc-space-6);
+  }
+
+  /* only the ground of the painting is left behind the words: keep strong contrast */
+  .panel:is([data-art="ruin"], [data-art="stairs"]) .painting::after {
+    background: linear-gradient(
+      color-mix(in srgb, var(--t-panel) 92%, rgb(var(--rc-c-wine-black))),
+      color-mix(in srgb, var(--t-panel) 66%, transparent)
+    );
+  }
+
+  .panel[data-art="stairs"] .painting {
+    background-position: 50% 62%;
+  }
+
+  .panel[data-art="land"] .painting {
+    background-position: 82% 0;
+    background-size: cover;
+    mask-image: linear-gradient(transparent, rgb(var(--rc-c-black)) 30%);
+  }
+
+  .panel[data-art="stairs"] .painting::after {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--t-panel) 88%, transparent) 30%,
+      color-mix(in srgb, var(--t-panel) 30%, transparent)
+    );
+  }
+
+  .words {
+    padding-bottom: var(--rc-space-6);
+  }
+}
+
+/* the phone copies: the bay's begins at the panel's top, the stairs' has its band in the middle */
+@media (max-width: 40rem) {
+  .panel[data-art="bay"] .painting {
+    background-position: 50% 0;
+  }
+
+  .panel[data-art="stairs"] .painting {
+    background-position: 50% 50%;
+  }
+}
+
+/* one wall behind the whole page: only the words get a soft shade, and no edge */
+[data-room] .panel[data-art] {
+  color-scheme: dark;
+  background: radial-gradient(
+    ellipse 56% 11rem at 50% 6rem,
+    rgb(var(--rc-c-coal) / 74%) 30%,
+    transparent
+  );
+  border-color: transparent;
+}
+
+[data-room] .panel[data-art] .painting {
+  display: none;
+}
+
+/* the painting the learner chose stands behind the page: here only the words keep a ground */
+[data-ground] .panel[data-art] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rc-bg) 12%, transparent),
+    color-mix(in srgb, var(--rc-bg) 72%, transparent) 78%,
+    color-mix(in srgb, var(--rc-bg) 88%, transparent)
+  );
+  border-color: color-mix(in srgb, var(--t-frame) 24%, transparent);
+}
+
+/* words at the top */
+[data-ground] .panel:is([data-art="ruin"], [data-art="stairs"]) {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--rc-bg) 80%, transparent),
+    color-mix(in srgb, var(--rc-bg) 62%, transparent) 28%,
+    transparent 58%
+  );
+}
+
+[data-ground] .panel[data-art] .painting {
+  visibility: hidden;
+}
+
+/* above the rows (a phone) the panel wears the painting, where its own one was */
+@container siteframe (max-width: 60rem) {
+  [data-ground] .panel[data-art] {
+    background: none;
+  }
+
+  [data-ground] .panel[data-art] .painting {
+    background-image: var(--ground-layers);
+    background-position: var(--panel-at);
+    background-size: var(--ground-fit);
+    visibility: visible;
+  }
+
+  [data-ground] .panel:is([data-art="ruin"], [data-art="stairs"]) .painting::after {
+    background: linear-gradient(
+      color-mix(in srgb, var(--rc-bg) 78%, transparent),
+      color-mix(in srgb, var(--rc-bg) 40%, transparent)
+    );
+  }
+}

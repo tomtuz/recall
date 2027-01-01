@@ -1,0 +1,46 @@
+.books {
+  display: grid;
+  grid-template-columns: repeat(var(--courses), minmax(0, 15rem));
+  justify-content: center;
+  gap: var(--rc-space-5);
+  width: min(100%, 84rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 0 var(--rc-gutter);
+}
+
+.book {
+  border-radius: var(--rc-radius-cover);
+  text-decoration: none;
+  transition: transform var(--rc-slow) var(--rc-ease);
+}
+
+.book:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 5px;
+}
+
+@media (hover: hover) {
+  .book:hover {
+    transform: translateY(-0.5rem);
+  }
+}
+
+@container siteframe (max-width: 48rem) {
+  .books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--rc-space-4);
+  }
+}
+
+@container siteframe (max-width: 40rem) {
+  [data-screens] .books {
+    align-content: space-evenly;
+    padding-inline: 0.5rem;
+  }
+
+  /* pairs only; the library has the rest */
+  [data-screens] .book:nth-child(5) {
+    display: none;
+  }
+}

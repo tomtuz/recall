@@ -1,0 +1,79 @@
+.choice {
+  display: grid;
+  gap: var(--rc-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: var(--rc-space-2);
+  padding: 0;
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+.option {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* the usual pair, also where the page around it wears another one */
+.sample {
+  --rc-serif: "Recall Libre Caslon Text", Georgia, serif;
+  --rc-sans: "Recall Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 400;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--rc-space-3);
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border-radius: var(--rc-radius-sm);
+  box-shadow: inset 0 0 0 1px var(--rc-line);
+  color: var(--rc-ink);
+}
+
+.title {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-row);
+  font-weight: var(--rc-weight-serif);
+  line-height: 1.5;
+}
+
+.line {
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-sm);
+}
+
+@media (hover: hover) {
+  .option:hover .sample {
+    background: var(--rc-hover);
+  }
+}
+
+.radio:checked + .sample {
+  background: var(--rc-leaf);
+  box-shadow: inset 0 0 0 2px var(--rc-strong);
+}
+
+.radio:focus-visible + .sample {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}

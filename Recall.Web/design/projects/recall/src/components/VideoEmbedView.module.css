@@ -1,0 +1,74 @@
+.root {
+  position: relative;
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+  border-radius: var(--rc-radius-md);
+}
+
+:global(.ProseMirror-focused) .root[data-selected] {
+  outline: 2px solid var(--rc-focus);
+  outline-offset: 3px;
+}
+
+/* shown with the video (hover, focus, selection), always on a touch screen, as a picture's are */
+.tools {
+  position: absolute;
+  top: var(--rc-space-1);
+  right: var(--rc-space-1);
+  z-index: 1;
+  display: flex;
+  gap: var(--rc-space-1);
+  opacity: 0;
+  transition: opacity var(--rc-fast) var(--rc-ease);
+}
+
+.root:focus-within .tools,
+:global(.ProseMirror-focused) .root[data-selected] .tools {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .root:hover .tools {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .tools {
+    gap: var(--rc-space-2);
+    opacity: 1;
+  }
+}
+
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-shadow-sm);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tools button:hover {
+    background: var(--rc-hover);
+  }
+}
+
+.tools button:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .tools button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

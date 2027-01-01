@@ -1,0 +1,174 @@
+.whole {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* the head and the search stand still, the decks scroll under them */
+.page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.halves {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: var(--t-split) minmax(0, 1fr);
+}
+
+.table {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(100%, 70rem + 2 * var(--rc-gutter));
+  box-sizing: border-box;
+  margin: 0 auto;
+}
+
+/* room at every side for a lifted deck and its shadow */
+.pile {
+  padding: var(--rc-space-5) var(--rc-gutter) var(--rc-space-6);
+}
+
+.filters {
+  padding: var(--rc-space-4) 0 var(--rc-space-5);
+}
+
+.table > .filters {
+  padding: var(--rc-space-4) var(--rc-gutter) 0;
+}
+
+.decks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+  gap: var(--rc-space-6) var(--rc-space-6);
+}
+
+.decks[data-look="slipcases"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 12rem), 1fr));
+}
+
+.title {
+  margin: 0;
+  color: var(--t-head);
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-title);
+  font-weight: 400;
+}
+
+/* one sheet of paper with every deck on it; the decks scroll, the sheet does not */
+.desk {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  width: min(100%, 62rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: clamp(1rem, 2.2cqi, 1.5rem) var(--rc-gutter);
+}
+
+.sheet {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  max-height: 100%;
+}
+
+.leaf {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--rc-space-3);
+  box-sizing: border-box;
+  min-height: 0;
+  padding: clamp(1rem, 2.2cqi, 1.75rem) clamp(1rem, 2.6cqi, 2rem) var(--rc-space-2);
+}
+
+.leafHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+}
+
+.leafHead > .filters {
+  padding: 0;
+}
+
+.count {
+  margin: 0.2rem 0 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.leafRows {
+  --row-room: 5.75rem;
+
+  padding-right: var(--rc-space-3);
+}
+
+.leafRows > button {
+  margin: var(--rc-space-4) 0;
+}
+
+.side {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  padding-top: var(--rc-space-6);
+}
+
+/* a list without a banner has the whole height */
+.page > .side {
+  grid-row: 1 / -1;
+  min-height: 0;
+}
+
+.side > .title,
+.side > .filters,
+.rows {
+  padding-inline: var(--rc-gutter);
+}
+
+.rows {
+  padding-bottom: var(--rc-space-6);
+}
+
+.rows > :last-child {
+  margin-top: var(--rc-space-5);
+}
+
+@container siteframe (max-width: 60rem) {
+  .halves {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    padding-top: var(--rc-space-5);
+  }
+}
+
+/* Olive's sheet on a phone: its own edge and gold line are margin enough */
+@container siteframe (max-width: 40rem) {
+  .desk {
+    padding-inline: 0.75rem;
+  }
+
+  .leaf {
+    padding-inline: 0.85rem;
+  }
+
+  /* the scrollbar runs between the buttons and the gold line, clear of both */
+  .leafRows {
+    padding-right: 0.95rem;
+  }
+
+  .leaf > :has(> [data-scroll-view]) {
+    margin-right: -0.55rem;
+  }
+}

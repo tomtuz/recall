@@ -1,0 +1,127 @@
+/* a course as a spread: its book on the left page, what is in it on the right */
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-5);
+  min-width: 0;
+}
+
+.volume {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--rc-space-3);
+  justify-self: center;
+  width: 9.5rem;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+}
+
+.crumbs > :first-child {
+  min-width: 0;
+}
+
+/* the picture itself ends at the page's edge, not its empty button */
+.crumbs > button {
+  margin-inline-end: -0.45rem;
+}
+
+.crumbs > button svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.spread[data-compact] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  gap: var(--rc-space-4);
+}
+
+.topics {
+  min-width: 0;
+  padding: var(--rc-space-4);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+}
+
+.topics form {
+  margin-inline: 0;
+}
+
+@media (max-width: 40rem) {
+  .topics li {
+    padding-left: 0.25rem;
+  }
+}
+
+@container siteframe (min-width: 48rem) {
+  .spread {
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--rc-space-7);
+  }
+
+  .crumbs {
+    grid-column: 1 / -1;
+  }
+
+  .volume {
+    position: sticky;
+    top: calc(var(--rc-appbar-h, 0px) + var(--rc-space-5));
+    grid-row: 2 / span 2;
+    align-self: start;
+    width: 100%;
+  }
+}
+
+/* a phone held upright (the words of useTabs.ts): the book is a small mark beside its title */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .spread {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--rc-space-3) var(--rc-space-4);
+    margin-top: calc(-1 * var(--rc-space-3));
+  }
+
+  .spread h1 {
+    font-size: var(--rc-text-xl);
+  }
+
+  .crumbs,
+  .spread > section {
+    grid-column: 1 / -1;
+  }
+
+  .volume {
+    align-self: start;
+    width: 4.5rem;
+  }
+
+  /* "Change cover": the picture's corner, its words only read out */
+  .volume.volume > button {
+    position: absolute;
+    right: -0.4rem;
+    bottom: -0.4rem;
+    width: var(--rc-target);
+    min-height: var(--rc-target);
+    min-width: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--rc-surface);
+    font-size: 0;
+  }
+
+  .volume > button svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}

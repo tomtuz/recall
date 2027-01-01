@@ -2,7 +2,8 @@ using System.Security.Claims;
 
 namespace Recall.Api.Common;
 
-/// <summary>The caller's identity from the JWT claims ("sub" = user id, "role").</summary>
+/// <summary>The caller's identity from the claims of the access token ("sub" = user id,
+/// "role").</summary>
 public static class ClaimsPrincipalExtensions
 {
     public static int? UserId(this ClaimsPrincipal user) =>

@@ -1,0 +1,197 @@
+.field {
+  display: grid;
+  gap: var(--rc-space-2);
+  min-width: 0;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rc-space-2);
+}
+
+.label {
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+  cursor: default;
+}
+
+.required {
+  color: var(--rc-danger-ink);
+}
+
+.optional {
+  color: var(--rc-ink-soft);
+  font-weight: 400;
+}
+
+/* The box looks like Field's control; focus shows on the whole box, toolbar included. */
+.box {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-surface);
+  transition:
+    border-color var(--rc-fast) var(--rc-ease),
+    box-shadow var(--rc-fast) var(--rc-ease);
+}
+
+@media (hover: hover) {
+  .box:hover {
+    border-color: var(--rc-ink-soft);
+  }
+}
+
+.field[data-focused] .box {
+  border-color: var(--rc-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc-focus) 35%, transparent);
+}
+
+.field[data-invalid] .box {
+  border-color: var(--rc-danger-ink);
+  border-width: 2px;
+}
+
+.field[data-disabled] .box {
+  background: var(--rc-sunk);
+}
+
+.content {
+  min-width: 0;
+}
+
+/* a fingertip's 8px between the toolbar's tools and the text box (the bar's padding and line
+   give 5) */
+@media (pointer: coarse) {
+  .content {
+    margin-top: 3px;
+  }
+}
+
+/* One floor whether focused or not, so focusing a field never moves the page; it leaves room
+   to click below an image. The grip (or its double-click) sets a taller floor that wins. */
+.surface {
+  min-height: var(--rich-min, 7rem);
+  transition: min-height var(--rc-slow) var(--rc-ease);
+  padding: var(--rc-space-2) var(--rc-space-3);
+  color: var(--rc-ink);
+  /* 16px minimum stops iOS zooming on focus */
+  font-size: var(--rc-text-field);
+}
+
+/* A phone keeps the always-open composer (two fields) within reach of the cards below it. */
+@container siteframe (max-width: 34rem) {
+  .surface {
+    min-height: var(--rich-min, 4.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface {
+    transition: none;
+  }
+}
+
+/* over the text, taking no room: opening it moves nothing */
+.panel {
+  position: relative;
+  z-index: 5;
+  height: 0;
+}
+
+.panel > * {
+  position: absolute;
+  inset: var(--rc-space-2) var(--rc-space-2) auto;
+  box-shadow: var(--rc-shadow-lg);
+}
+
+.drop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  border: 2px dashed var(--rc-focus);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--rc-surface) 82%, transparent);
+  color: var(--rc-ink);
+  font-weight: var(--rc-weight-medium);
+  pointer-events: none;
+}
+
+.box[data-dragging] .drop {
+  display: grid;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  min-height: 1.2rem;
+}
+
+.notes {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hint,
+.error,
+.count {
+  font-size: var(--rc-text-xs);
+  line-height: 1.4;
+}
+
+.hint {
+  color: var(--rc-ink-soft);
+}
+
+.error {
+  color: var(--rc-danger-ink);
+  font-weight: var(--rc-weight-medium);
+}
+
+.count {
+  flex: none;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+}
+
+.count[data-over="true"] {
+  color: var(--rc-danger-ink);
+  font-weight: var(--rc-weight-bold);
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}
+
+/* a word the dictionaries do not know (spelling/plugin.ts) */
+.misspelt {
+  text-decoration: underline wavy var(--rc-danger-ink) 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.2em;
+}
+
+/* A phone shows the tools of the part being written only: the question's, until the answer is
+   entered. One row goes and one comes, so the text under the finger stays where it is. The text
+   grows by itself (no grip); the count comes once there is too much. */
+@media (pointer: coarse) and (max-width: 40rem) {
+  .field:has(~ .field:focus-within) > .box > [role="toolbar"],
+  .field ~ .field:not(:focus-within) > .box > [role="toolbar"],
+  .box > [role="separator"],
+  .count:not([data-over]) {
+    display: none;
+  }
+
+  .content {
+    margin-top: 0;
+  }
+
+  .meta {
+    min-height: 0;
+  }
+}

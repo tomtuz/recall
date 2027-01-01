@@ -1,0 +1,160 @@
+.area {
+  --fade: 1.5rem;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+
+.view {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  outline: none;
+  scrollbar-width: none;
+}
+
+/* Mounted rows in a windowed list need their real height when returning from history. */
+.view[data-list]:not([data-beside] *) :is(article, li) {
+  content-visibility: visible;
+}
+
+.view:focus-visible {
+  outline: 2px solid var(--rc-focus);
+  outline-offset: -2px;
+}
+
+.content {
+  box-sizing: border-box;
+  min-height: 100%;
+  overflow-x: clip; /* a wide picture never makes the area slide sideways */
+}
+
+.content[data-fit] {
+  height: 100%;
+}
+
+@container siteframe (max-width: 48rem) {
+  .content[data-fit="wide"] {
+    height: auto;
+  }
+}
+
+@media (max-height: 32rem) {
+  .content[data-fit="wide"] {
+    height: auto;
+  }
+}
+
+/* what goes on fades out at the edge it goes on at */
+.area[data-below] > .view {
+  mask-image: linear-gradient(rgb(var(--rc-c-black)) calc(100% - var(--fade)), transparent);
+}
+
+.area[data-above] > .view {
+  mask-image: linear-gradient(transparent, rgb(var(--rc-c-black)) var(--fade));
+}
+
+.area[data-above][data-below] > .view {
+  mask-image: linear-gradient(
+    transparent,
+    rgb(var(--rc-c-black)) var(--fade) calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+.track {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 2;
+  width: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rc-slow) var(--rc-ease);
+  touch-action: none;
+}
+
+.area[data-scrolls] > .track {
+  opacity: 1;
+  pointer-events: auto;
+  transition: none; /* there with the page it belongs to; only going, it fades */
+}
+
+/* a fine line in the theme's own metal; it thickens under the pointer, over the same track */
+.thumb {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+}
+
+.thumb::after {
+  position: absolute;
+  inset: 3px 0.3rem 3px auto;
+  width: 0.25rem;
+  border-radius: var(--rc-radius-sheet);
+  background: color-mix(in srgb, var(--t-label, var(--rc-ink-soft)) 50%, transparent);
+  content: "";
+  pointer-events: none;
+  transition:
+    width var(--rc-fast) var(--rc-ease),
+    background-color var(--rc-fast) var(--rc-ease);
+}
+
+.track:active .thumb::after {
+  width: 0.45rem;
+  background: color-mix(in srgb, var(--t-label, var(--rc-ink-soft)) 85%, transparent);
+}
+
+@media (hover: hover) {
+  .track:hover .thumb::after {
+    width: 0.45rem;
+    background: color-mix(in srgb, var(--t-label, var(--rc-ink-soft)) 85%, transparent);
+  }
+}
+
+/* under a finger: a thin one while the content moves, nothing at rest, as phones do themselves */
+@media (pointer: coarse) {
+  .area[data-scrolls] > .track {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 320ms ease-out;
+  }
+
+  .area[data-scrolls][data-moving] > .track {
+    opacity: 1;
+    transition-duration: 90ms;
+  }
+
+  .thumb::after {
+    inset: 3px 0.15rem 3px auto;
+    width: 0.1875rem;
+  }
+}
+
+/* a front page on a phone (Front.tsx): each of its parts is exactly one screen, and a scroll comes to
+   rest on one. A very low window keeps a height the words and the card fit in. */
+@container siteframe (max-width: 40rem) {
+  [data-screens] > .area {
+    --fade: 0rem;
+  }
+
+  [data-screens] > .area > .view {
+    container: screen / size;
+    scroll-snap-type: y mandatory;
+  }
+
+  [data-screens] > .area > .view > .content {
+    display: block;
+    padding: 0;
+  }
+
+  [data-screens] > .area > .view > .content > * {
+    height: max(100cqh, var(--screen-least, 34rem));
+    box-sizing: border-box;
+    scroll-snap-align: start;
+  }
+}

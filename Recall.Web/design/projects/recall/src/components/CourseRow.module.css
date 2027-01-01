@@ -1,0 +1,399 @@
+.row {
+  --glide: 450ms cubic-bezier(0.22, 0.8, 0.24, 1);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 5rem;
+  align-items: center;
+  gap: var(--rc-space-4);
+  min-height: var(--row-h, 5.25rem);
+  padding: var(--rc-space-2);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-surface);
+  /* a row out of sight is not drawn */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 5.25rem;
+}
+
+/* Prepare the first screen with the page, before a swipe uncovers it. */
+[data-page] .row:nth-of-type(-n + 8) {
+  content-visibility: visible;
+  contain: layout style paint;
+}
+
+.frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: var(--row-picture-w, 6.25rem);
+  height: var(--row-picture-h, 4.1rem);
+  border-radius: var(--rc-radius-key);
+}
+
+.painting {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the paintings are 3:4, the thumbnail a wide slot: each keeps its own subject in it */
+.painting[data-scene="ruin"] {
+  object-position: 50% 50%;
+}
+
+.painting[data-scene="grove"] {
+  object-position: 50% 58%;
+}
+
+.painting[data-scene="hilltop"] {
+  object-position: 50% 28%;
+}
+
+.painting[data-scene="harbour"] {
+  object-position: 50% 54%;
+}
+
+.painting[data-scene="aqueduct"] {
+  object-position: 50% 46%;
+}
+
+.painting[data-scene="observatory"] {
+  object-position: 50% 24%;
+}
+
+.painting[data-scene="library"] {
+  object-position: 50% 76%;
+}
+
+.painting[data-scene="garden"] {
+  object-position: 50% 78%;
+}
+
+.painting[data-scene="lighthouse"] {
+  object-position: 50% 40%;
+}
+
+.painting[data-scene="theatre"] {
+  object-position: 50% 80%;
+}
+
+.painting[data-scene="bridge"] {
+  object-position: 50% 70%;
+}
+
+.painting[data-scene="vineyard"] {
+  object-position: 50% 53%;
+}
+
+.painting[data-scene="village"] {
+  object-position: 50% 28%;
+}
+
+.painting[data-scene="lavender"] {
+  object-position: 50% 32%;
+}
+
+.painting[data-scene="mountain"] {
+  object-position: 50% 42%;
+}
+
+.painting[data-scene="cloister"] {
+  object-position: 50% 55%;
+}
+
+.painting[data-scene="cosmos"] {
+  object-position: 50% 40%;
+}
+
+.painting[data-scene="galaxy"] {
+  object-position: 50% 26%;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-row-sm);
+  font-weight: 430;
+  line-height: 1.25;
+}
+
+.name a {
+  color: var(--t-head);
+  text-decoration: none;
+}
+
+/* the row's one big target; Study stands above it */
+.name a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.name a:focus-visible {
+  outline: none;
+}
+
+.row:has(.name a:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -3px; /* the scrolled list would cut one outside the row */
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-1) var(--rc-space-2);
+  margin: 0.1rem 0 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+/* with an author all of it stays on one line: a long name gives way */
+.note[data-by] {
+  flex-wrap: nowrap;
+  gap: var(--rc-space-1);
+}
+
+.fact,
+.note[data-by] > [data-tone] {
+  flex: none;
+}
+
+.due {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* with the number of cards, on a phone: one line for both */
+.beside {
+  display: none;
+}
+
+.study {
+  position: relative;
+  z-index: 1;
+  justify-self: end;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    border-color: var(--rc-control-line);
+    background: var(--rc-hover);
+  }
+}
+
+.row[data-look="flush"] {
+  overflow: hidden;
+  padding: 0 var(--rc-space-4) 0 0;
+  background: light-dark(
+    color-mix(in srgb, var(--t-paper) 60%, rgb(var(--rc-c-card-white))),
+    var(--rc-surface)
+  );
+  box-shadow: var(--rc-shadow-sm);
+}
+
+.row[data-look="flush"] .frame {
+  align-self: stretch;
+  width: 8.5rem;
+  /* as tall as the row, never the reason for its height */
+  height: 0;
+  min-height: 100%;
+  border-radius: 0;
+}
+
+.row[data-look="flush"] .due:not([data-none]) {
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--rc-radius-pill);
+  background: light-dark(#f6e2c4, #3f2f1c);
+  color: light-dark(#7a4315, #f0d29b);
+}
+
+.row[data-look="ruled"] {
+  min-height: var(--row-room, 7.25rem);
+  padding: var(--rc-space-3) 0;
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background: none;
+}
+
+/* a line stands between two rows, never under the last one */
+.row[data-look="ruled"]:last-child {
+  border-bottom-width: 0;
+}
+
+.row[data-look="ruled"] .name {
+  font-size: calc(1.45rem * var(--rc-type));
+}
+
+@media (hover: hover) {
+  .row[data-look="ruled"]:hover {
+    background: color-mix(in srgb, var(--rc-hover) 60%, transparent);
+  }
+}
+
+/* every edge as light as the others, whatever the cloth of the book */
+.row[data-look="edged"] {
+  --edge: oklch(from var(--cloth) 0.52 max(c, 0.075) h);
+
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 6.25rem;
+  padding: var(--rc-space-4);
+  border-color: var(--edge);
+  border-top-width: 4px;
+  border-radius: var(--rc-radius-md);
+}
+
+.row[data-look="edged"] .name {
+  font-size: var(--rc-text-title-sm);
+}
+
+.row[data-look="edged"] .study {
+  font-size: var(--rc-text-md, 1rem);
+}
+
+@media (hover: hover) {
+  .row[data-look="edged"]:hover {
+    border-color: oklch(from var(--cloth) 0.62 max(c, 0.09) h);
+  }
+}
+
+.book {
+  width: 4.25rem;
+}
+
+/* calm motion: the row rises a hair with its painting; a book on a line rises by itself */
+@media (prefers-reduced-motion: no-preference) {
+  /* Rows in the library pass under a stationary pointer during scrolling. Highlight them
+     immediately so each departed row stops painting as soon as the pointer leaves it. */
+  .row:not([data-look="ruled"]) {
+    transition:
+      border-color var(--glide),
+      background var(--glide),
+      translate var(--glide),
+      box-shadow var(--glide);
+  }
+
+  .book {
+    transition: translate var(--glide);
+  }
+
+  .row:not([data-look="ruled"]):has(.name a:focus-visible) {
+    translate: 0 -2px;
+  }
+
+  .row:has(.name a:focus-visible) .book {
+    translate: 0 -0.2rem;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .row:not([data-look="ruled"]):hover {
+    translate: 0 -2px;
+    box-shadow:
+      var(--rc-shadow-sm),
+      0 0.7rem 1.3rem -0.8rem rgb(var(--rc-c-black) / 45%);
+  }
+
+  .row:not([data-look="ruled"]):hover .book {
+    translate: 0 -0.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row:not([data-look="ruled"]):has(.name a:active) {
+    translate: 0 0;
+    box-shadow: var(--rc-shadow-sm);
+  }
+
+  .row:has(.name a:active) .book {
+    translate: 0 0;
+  }
+}
+
+@container siteframe (max-width: 40rem) {
+  .row,
+  .row[data-look="flush"] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--rc-space-3);
+  }
+
+  .row[data-look="edged"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 5.25rem;
+    padding: var(--rc-space-3);
+  }
+
+  .row[data-look="edged"] .name {
+    font-size: var(--rc-text-row);
+  }
+
+  .row[data-look="edged"] .text {
+    align-self: center;
+  }
+
+  .row[data-look="edged"] .study {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .frame,
+  .row[data-look="flush"] .frame {
+    grid-row: 1 / span 2;
+    width: 5rem;
+  }
+
+  .book {
+    grid-row: 1 / span 2;
+  }
+
+  .study {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+
+  .due {
+    grid-column: 2;
+    align-self: start;
+    justify-self: start;
+    margin-top: calc(-1 * var(--rc-space-2));
+  }
+
+  .text {
+    align-self: end;
+  }
+
+  .beside {
+    display: inline;
+  }
+
+  .due[data-counted] {
+    display: none;
+  }
+
+  .row:has(.due[data-counted]) .text {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .row[data-look="ruled"] .name {
+    font-size: var(--rc-text-row);
+  }
+
+  .row[data-look="ruled"] .book {
+    width: 3.5rem;
+  }
+
+  /* its painting runs from edge to edge, its words do not */
+  .row[data-look="flush"] .text {
+    padding-top: var(--rc-space-2);
+  }
+
+  .row[data-look="flush"] .due {
+    margin-bottom: var(--rc-space-2);
+  }
+}

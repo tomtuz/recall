@@ -1,0 +1,431 @@
+/* Muted Sage-Olive Flax Linen + Laid Ivory Cotton theme (Surface olive-linen + ivory-paper tiles) */
+.look[data-palette][data-theme][data-dark][data-design="olive"] {
+  /* the colours its own parts share */
+  --ol-ink: #262018;
+  --ol-ink-code: #2b241c;
+  --ol-ink-soft: #4f4437;
+  --ol-ink-faint: #554b3d;
+  --ol-espresso: #261e15;
+  --ol-cream: #faf6ec;
+  --ol-ivory: #fffcf2;
+  --ol-well: #efe8d8;
+  --ol-well-edge: #d5c8ae;
+  --ol-sage: #5a664f;
+  --ol-brass: #8e6c2b;
+  --ol-gilt: #c69d4b;
+  --ol-gilt-deep: #a68542;
+  --rc-bg: light-dark(#fbf7ee, #59644f);
+  --rc-surface: light-dark(#fbf7ee, #2d3627);
+  --rc-sunk: light-dark(#f2ecde, #3c4735);
+  --rc-sunk-strong: light-dark(#e6ddc9, #22291e);
+  --rc-ink: light-dark(#24211c, #fbf7ee);
+  --rc-ink-soft: light-dark(#5c5244, #e7e1d1);
+  --rc-line: light-dark(rgba(36, 33, 28, 0.16), rgba(251, 247, 238, 0.28));
+  --rc-control-line: light-dark(rgba(36, 33, 28, 0.3), rgba(251, 247, 238, 0.54));
+  --rc-hover: light-dark(#f3ede0, #3a4433);
+  --rc-focus: light-dark(#4e5c42, #f3dca6);
+  --rc-strong: light-dark(#3b3227, #f3e9d2);
+  --rc-strong-hover: light-dark(#2b241c, #fff8e8);
+  --rc-on-strong: light-dark(#fbf7ee, #262018);
+  --rc-leaf: light-dark(#ece5d5, #414e38);
+  --rc-leaf-hover: light-dark(#e1d8c4, #4d5c43);
+  --rc-leaf-ink: light-dark(#3b3227, #f5f0e3);
+  --rc-honey: light-dark(#efe0b6, #5c4920);
+  --rc-honey-hover: light-dark(#e4d19f, #6e5828);
+  --rc-honey-ink: light-dark(#3f2f12, #fce8b6);
+  --rc-success: light-dark(#e1e9d4, #34472c);
+  --rc-success-ink: light-dark(#354c29, #dceec8);
+  --rc-warning: light-dark(#f0dcba, #594121);
+  --rc-warning-ink: light-dark(#704610, #f7d8a8);
+  --rc-danger: light-dark(#f2d3cb, #5c2a24);
+  --rc-danger-ink: light-dark(#8c2b20, #ffd8d1);
+  --rc-danger-strong: light-dark(#8c2b20, #a84235);
+  --rc-on-danger-strong: #faf6ec;
+  --rc-info: light-dark(#d8e4e8, #283f4e);
+  --rc-info-ink: light-dark(#214964, #c5e2f5);
+  --rc-rate-again: light-dark(#f2d4ce, #663029);
+  --rc-rate-again-ink: light-dark(#7c261e, #ffd8d1);
+  --rc-rate-hard: light-dark(#f2dfc4, #5c421e);
+  --rc-rate-hard-ink: light-dark(#6c4210, #fae0b4);
+  --rc-rate-good: light-dark(#dde8cf, #344d2a);
+  --rc-rate-good-ink: light-dark(#324f22, #d4ebc4);
+  --rc-rate-easy: light-dark(#d8e6ed, #2a4352);
+  --rc-rate-easy-ink: light-dark(#24495e, #c8e3f2);
+  /* Olive parchment syntax tokens (warm terracotta, forest, slate blue, olive-sepia, espresso) */
+  --olive-syn-kw: light-dark(#8f321e, #f2a999);
+  --olive-syn-str: light-dark(#2a5d34, #a8dea0);
+  --olive-syn-attr: light-dark(#225750, #9bd8d3);
+  --olive-syn-num: light-dark(#235378, #9ec9eb);
+  --olive-syn-fn: light-dark(#7f361e, #f5b990);
+  --olive-syn-cmt: light-dark(#635a48, #c2bba8);
+  --olive-syn-meta: light-dark(#643c5e, #dab0d4);
+  --olive-syn-op: light-dark(#4f4437, #d7cebe);
+  --t-paper: #fbf7ee;
+  --t-paper-edge: #dcd2bc;
+  --t-frame: rgba(172, 141, 78, 0.56);
+  --t-label: light-dark(#6b5d43, #efe3c4);
+  --t-head: light-dark(#24211c, #fbf7ee);
+  --t-figure: light-dark(#4a5540, #fbf7ee);
+  --t-bar: #f7f3e8;
+  --phone-edge: #000; /* ivory bars on a page that is a dark one */
+  --t-scene: #59644f;
+  --t-cloth: #5c6752;
+  --t-owl: light-dark(#3b3227, #f3dca6);
+  --t-panel: #2d3627;
+  --t-panel-line: #8a967b;
+  --rc-scrim: rgba(16, 22, 13, 0.56);
+  --rc-shadow-sm: 0 2px 4px rgba(18, 25, 14, 0.22), 0 1px 0 rgba(251, 247, 238, 0.08) inset;
+  --rc-shadow-md: 4px 8px 18px rgba(18, 25, 14, 0.34), 2px 3px 6px rgba(18, 25, 14, 0.22);
+  --rc-shadow-lg: 10px 18px 36px rgba(16, 22, 12, 0.42), 4px 8px 14px rgba(16, 22, 12, 0.28);
+  background-color: #6b7762;
+  background-image:
+    linear-gradient(
+      128deg,
+      rgba(20, 27, 16, 0.14) 0%,
+      rgba(20, 27, 16, 0.08) 44%,
+      rgba(16, 22, 12, 0.24) 100%
+    ),
+    var(--pic-olive-linen);
+  background-size: auto, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-attachment: scroll, scroll;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  div[data-art]:not([data-art^="mix-"]),
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  section[data-art]:not([data-art="terrace"])
+  > div:first-child {
+  background-color: #6b7762;
+  background-image:
+    linear-gradient(
+      128deg,
+      rgba(20, 27, 16, 0.1) 0%,
+      rgba(20, 27, 16, 0.04) 48%,
+      rgba(16, 22, 12, 0.2) 100%
+    ),
+    var(--pic-olive-linen);
+  background-size: auto, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: normal, normal;
+  opacity: 0.34;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] div[data-art] {
+  opacity: 1;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] dialog {
+  color: var(--rc-ink);
+  color-scheme: light;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] dialog:not([data-bare]) {
+  border: 1px solid #ac8843;
+  box-shadow:
+    1px 1px 0 #e6decb,
+    2px 2px 0 #cfc3aa,
+    12px 22px 46px rgba(14, 20, 11, 0.48),
+    4px 8px 16px rgba(14, 20, 11, 0.28),
+    inset 0 1px 0 rgba(255, 250, 228, 0.85);
+}
+
+/* Harmonized Olive bookcloth spines for shared CardDeck previews */
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene] {
+  --cloth: #55644a;
+  --cloth-gilt: #dfd0aa;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="grove"] {
+  --cloth: #45523a;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="hilltop"] {
+  --cloth: #465852;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="harbour"] {
+  --cloth: #594b3b;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="aqueduct"] {
+  --cloth: #6e5838;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="observatory"] {
+  --cloth: #3d4843;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="library"] {
+  --cloth: #4f4130;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="garden"] {
+  --cloth: #5f6b4b;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="lighthouse"] {
+  --cloth: #3f544f;
+}
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-scene="theatre"] {
+  --cloth: #6b5e3d;
+}
+
+/* Matte dark-olive scrims for bare text/controls over sunlit linen */
+.look[data-palette][data-theme][data-dark][data-design="olive"] div[data-look="hero"],
+.look[data-palette][data-theme][data-dark][data-design="olive"] div[data-look="line"] {
+  padding: 1.35rem 1.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 247, 238, 0.22);
+  background: rgba(30, 38, 25, 0.9);
+  box-shadow:
+    6px 10px 24px rgba(16, 22, 12, 0.34),
+    inset 0 1px 0 rgba(251, 247, 238, 0.14);
+}
+
+/* a skipped card's word lies over the light top strip: paper, not the dark room */
+.look[data-palette][data-theme][data-dark][data-design="olive"] li[data-skipped] {
+  background: rgb(251 247 238 / 72%);
+  color: #5c5244;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] div[data-tone="calm"] {
+  padding: 1.5rem 1.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 247, 238, 0.22);
+  background: rgba(30, 38, 25, 0.9);
+  box-shadow:
+    6px 10px 24px rgba(16, 22, 12, 0.32),
+    inset 0 1px 0 rgba(251, 247, 238, 0.12);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] div[data-tone="error"] {
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid rgba(235, 168, 152, 0.42);
+  background: rgba(62, 30, 25, 0.92);
+  box-shadow: 6px 10px 24px rgba(16, 22, 12, 0.34);
+}
+
+/* Keep bespoke OliveEmptyState inside cotton cards / dialogs clean and un-boxed */
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  :is(article, dialog)
+  :is(div[data-tone="calm"], div[data-tone="error"]) {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  button[data-shape="row"]:not(article *),
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  button[data-shape="deck"]:not(article *) {
+  background: rgba(30, 38, 25, 0.86);
+  border-color: rgba(243, 229, 196, 0.56);
+  color: #f6efe0;
+  box-shadow: 4px 6px 16px rgba(16, 22, 12, 0.26);
+}
+
+@media (hover: hover) {
+  .look[data-palette][data-theme][data-dark][data-design="olive"]
+    button[data-shape="row"]:not(article *):hover,
+  .look[data-palette][data-theme][data-dark][data-design="olive"]
+    button[data-shape="deck"]:not(article *):hover {
+    background: rgba(38, 48, 32, 0.8);
+    border-color: #f3e5c4;
+  }
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] span[data-tone="outline"] {
+  background: rgba(28, 35, 24, 0.68);
+  border-color: rgba(251, 247, 238, 0.38);
+  color: #f5efe0;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] dialog span[data-tone="outline"] {
+  background: transparent;
+  border-color: rgba(58, 47, 34, 0.28);
+  color: #5c5244;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] button[role="switch"] {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.35rem 0.85rem 0.35rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 247, 238, 0.24);
+  background: rgba(30, 38, 25, 0.9);
+  box-shadow: 2px 4px 10px rgba(16, 22, 12, 0.26);
+  transition:
+    background-color 220ms var(--rc-ease-settle),
+    border-color 220ms var(--rc-ease-settle);
+}
+
+@media (hover: hover) {
+  .look[data-palette][data-theme][data-dark][data-design="olive"] button[role="switch"]:hover {
+    background: rgba(38, 48, 32, 0.96);
+    border-color: rgba(245, 226, 164, 0.45);
+  }
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  :is(article, dialog)
+  button[role="switch"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] [role="menu"] {
+  border: 1px solid rgba(251, 247, 238, 0.28);
+  box-shadow:
+    6px 12px 28px rgba(14, 20, 11, 0.44),
+    2px 4px 8px rgba(14, 20, 11, 0.26);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] table {
+  background: rgba(34, 42, 29, 0.94);
+  border: 1px solid rgba(251, 247, 238, 0.22);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 6px 10px 24px rgba(16, 22, 12, 0.3);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :is(article, dialog) table {
+  background: #f5efe2;
+  border-color: rgba(154, 134, 100, 0.28);
+  box-shadow: none;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] article[data-look="tidy"] > p {
+  display: table;
+  margin-inline: auto;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 247, 238, 0.22);
+  background: rgba(30, 38, 25, 0.9);
+  color: #f6efe0;
+  box-shadow: 2px 4px 10px rgba(16, 22, 12, 0.26);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] label,
+/* biome-ignore lint/style/noDescendingSpecificity: scoped to olive theme */
+.look[data-palette][data-theme][data-dark][data-design="olive"] p,
+.look[data-palette][data-theme][data-dark][data-design="olive"] header > h1,
+.look[data-palette][data-theme][data-dark][data-design="olive"] [id$="-hint"],
+.look[data-palette][data-theme][data-dark][data-design="olive"] [id$="-error"],
+.look[data-palette][data-theme][data-dark][data-design="olive"] [id$="-count"],
+.look[data-palette][data-theme][data-dark][data-design="olive"] [role="alert"] {
+  text-shadow: 0 1px 3px rgba(12, 18, 10, 0.78);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] [id$="-error"] {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.14rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(58, 22, 18, 0.78);
+  color: #ffdcd5;
+  text-shadow: none;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] dialog label,
+/* biome-ignore lint/style/noDescendingSpecificity: scoped to olive theme */
+  .look[data-palette][data-theme][data-dark][data-design="olive"]
+  dialog
+  p,
+.look[data-palette][data-theme][data-dark][data-design="olive"] dialog header > h1,
+.look[data-palette][data-theme][data-dark][data-design="olive"] article header > h1,
+.look[data-palette][data-theme][data-dark][data-design="olive"] article :is(h1, h2, h3),
+.look[data-palette][data-theme][data-dark][data-design="olive"] article label,
+/* biome-ignore lint/style/noDescendingSpecificity: scoped to olive theme */
+  .look[data-palette][data-theme][data-dark][data-design="olive"]
+  article
+  p,
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  :is(article, dialog)
+  :is([id$="-hint"], [id$="-error"], [id$="-count"], [role="alert"]),
+.look[data-palette][data-theme][data-dark][data-design="olive"] section[data-art="terrace"] p,
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  form[aria-label="Card"]
+  :is(p, label),
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  form[aria-label="Card"]
+  :is([id$="-hint"], [id$="-count"]),
+.look[data-palette][data-theme][data-dark][data-design="olive"] header[class] p {
+  text-shadow: none;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  :is(article, dialog)
+  [id$="-error"] {
+  padding: 0;
+  background: transparent;
+  color: #8c2419;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] [data-code-block] {
+  border: 1px solid rgba(251, 247, 238, 0.26);
+  box-shadow:
+    inset 0 1px 3px rgba(12, 18, 10, 0.32),
+    0 2px 6px rgba(14, 20, 11, 0.2);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"]
+  :is(article, dialog)
+  [data-code-block] {
+  border: 1px solid #d5c8ae;
+  box-shadow:
+    inset 0 1px 2px rgba(58, 47, 34, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-comment),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-quote) {
+  color: var(--olive-syn-cmt);
+  font-style: italic;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-keyword),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-selector-tag),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-type) {
+  color: var(--olive-syn-kw);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-string),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-regexp),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-template-variable) {
+  color: var(--olive-syn-str);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-attr),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-property),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-variable) {
+  color: var(--olive-syn-attr);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-built_in),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-number),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-literal),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-symbol) {
+  color: var(--olive-syn-num);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-title),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-section),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-name) {
+  color: var(--olive-syn-fn);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-meta),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-doctag) {
+  color: var(--olive-syn-meta);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-punctuation),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-operator),
+.look[data-palette][data-theme][data-dark][data-design="olive"] :global(.hljs-params) {
+  color: var(--olive-syn-op);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="olive"] ::selection {
+  background: rgba(176, 141, 70, 0.3);
+  color: inherit;
+}

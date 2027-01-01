@@ -1,0 +1,477 @@
+/* Layout only: screens arrange components; components own their looks. */
+.stack {
+  display: grid;
+  /* one column the screen's width: an auto column grows to its widest formula or code line */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-6);
+  min-width: 0;
+}
+
+/* a screen that is as tall as its room: its list (.holds) scrolls, all else stands still */
+.fit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rc-space-5);
+  height: 100%;
+  min-width: 0;
+}
+
+/* a page's title with how much is in it, on one line (a phone) */
+.counted {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+}
+
+/* room for the helper at the screen's edge: a list full of cards has none */
+:global(:root[data-has-mentor]) .counted {
+  padding-left: 1.875rem;
+}
+
+/* a sheet or a panel stands off the edge by itself */
+:global(:root[data-has-mentor]) :is([data-design="olive"], [data-design="charcoal"]) .counted {
+  padding-left: 0;
+}
+
+.counted > small {
+  flex: none;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-sm);
+  font-weight: 400;
+}
+
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .fit {
+    gap: var(--rc-space-3);
+    margin-top: calc(-1 * var(--rc-space-3));
+  }
+}
+
+.fit > * {
+  flex: none;
+}
+
+.fit > .holding {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--rc-space-3);
+  min-height: 16rem;
+}
+
+.fit .holdingPanel {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: var(--rc-space-3);
+  min-height: 0;
+}
+
+/* the list reaches into the gutters, so its shadows and focus rings are whole */
+.holds {
+  flex: 0 1 auto;
+  margin-inline: calc(-1 * var(--rc-gutter));
+}
+
+.held {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--rc-space-4);
+  padding: var(--rc-space-2) var(--rc-gutter) var(--rc-space-4);
+}
+
+/* Olive's sheet of paper: the list takes all of it and ends with the engraving */
+[data-design="olive"] .fit > .holding,
+[data-design="olive"] .holds {
+  flex: 1 1 auto;
+}
+
+[data-design="olive"] .held {
+  display: flex;
+  flex-direction: column;
+}
+
+/* the front page for guests: words and a card, then books, then the landscape */
+.welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 3.2dvh, 2.5rem);
+  padding-bottom: var(--rc-space-4); /* the books' shadows */
+}
+
+.section {
+  display: grid;
+  gap: var(--rc-space-3);
+  min-width: 0;
+}
+
+.contents {
+  composes: section;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-2);
+}
+
+.sectionTitle {
+  font-size: var(--rc-text-xl);
+}
+
+.card {
+  padding: 0;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-surface);
+  list-style: none;
+}
+
+/* the end rows (or the add form alone) take the card's inner corners, so the card need not
+   clip them: a row's menu must be able to leave it (a clipping card cut it short) */
+.card > :first-child,
+.card > .rows:first-child > li:first-child {
+  border-top-left-radius: var(--rc-radius-lg-in);
+  border-top-right-radius: var(--rc-radius-lg-in);
+}
+
+.card > :last-child {
+  border-bottom-left-radius: var(--rc-radius-lg-in);
+  border-bottom-right-radius: var(--rc-radius-lg-in);
+}
+
+/* the card's own border closes the list: the last row's line would double it */
+.card > li:last-child {
+  border-bottom: 0;
+}
+
+.card > .rows:last-child > li:last-child {
+  border-bottom-left-radius: var(--rc-radius-lg-in);
+  border-bottom-right-radius: var(--rc-radius-lg-in);
+  border-bottom: 0;
+}
+
+.list {
+  display: grid;
+  gap: var(--rc-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+/* flush rows inside a .card surface */
+.rows {
+  padding: 0;
+  list-style: none;
+}
+
+.toolGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-2);
+}
+
+/* books on a shelf: two on a phone, up to five in the page's column */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rc-space-6) var(--rc-space-4);
+  align-items: start;
+  padding: 0;
+  list-style: none;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-3);
+}
+
+.grow {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.narrow {
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+/* stacked, the panels are apart like every page's sections; side by side, a gutter apart */
+.columns {
+  display: grid;
+  gap: var(--rc-space-6) var(--rc-space-4);
+  align-items: start;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--rc-space-2) var(--rc-space-4);
+  font-size: var(--rc-text-sm);
+}
+
+.facts dt {
+  color: var(--rc-ink-soft);
+}
+
+.facts dd {
+  font-weight: var(--rc-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+/* a value that leads somewhere is underlined, unlike the plain values beside it */
+.factLink {
+  position: relative;
+  text-decoration-line: underline; /* the theme's link offset and 1px weight stay */
+}
+
+@media (hover: hover) {
+  .factLink:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* touch: a 44px target without changing the list's rhythm */
+@media (pointer: coarse) {
+  select.filterSelect {
+    font-size: var(--rc-text-md); /* smaller letters make iOS zoom in */
+  }
+
+  .factLink::before {
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--rc-space-2));
+    left: calc(-1 * var(--rc-space-2));
+    height: var(--rc-target);
+    content: "";
+    transform: translateY(-50%);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--rc-space-2);
+}
+
+/* A study session fills the window under the sticky app bar: header and progress at their
+   size, the card takes the rest (its text scrolls inside, ratings stay in view). A window
+   taller than the cap centres the session instead: a taller card would only be emptier. */
+.studyFit {
+  --fit-max: 56rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rc-space-4);
+  align-self: center;
+  height: 100%;
+  max-height: var(--fit-max);
+}
+
+.studyHead {
+  position: relative;
+  display: grid;
+  gap: var(--rc-space-2);
+}
+
+/* The selected artwork may have the opposite contrast from the page. */
+:has(> [data-art^="mix-"]) .studyHead {
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-surface);
+}
+
+/* the session line sits with the progress, so the card keeps the rest of the window */
+.studyNote {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+/* A phone keeps its one screen for the card: the title row goes (its h1 is still the page
+   heading), the progress becomes a thin line along the bar's foot and the card starts right
+   under it. The card's own "1 / 20" carries the count; any menu destination ends the session. */
+@container siteframe (max-width: 47.99rem) {
+  .studyFit {
+    gap: var(--rc-space-3);
+  }
+
+  .studyTop {
+    position: absolute; /* visually hidden (a11y.module.css srOnly) */
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .studyTop > :not(h1) {
+    display: none;
+  }
+
+  .studyHead {
+    margin-inline: calc(-1 * var(--rc-gutter));
+  }
+
+  .studyHead .studyProgress {
+    height: 0.25rem;
+    border-radius: 0;
+  }
+
+  .studyNote {
+    padding-inline: var(--rc-gutter);
+  }
+}
+
+@container siteframe (max-width: 29.99rem) {
+  .studyNote {
+    position: absolute; /* visually hidden (a11y.module.css srOnly) */
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* a phone lying down: the card needs what height there is */
+@media (max-height: 30rem) {
+  .studyFit {
+    gap: var(--rc-space-3);
+  }
+
+  .studyTop,
+  .studyNote {
+    position: absolute; /* visually hidden (a11y.module.css srOnly) */
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .studyTop > :not(h1) {
+    display: none;
+  }
+}
+
+.studyTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+}
+
+.muted {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+@container siteframe (min-width: 34rem) {
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--rc-space-5);
+  }
+}
+
+@container siteframe (min-width: 48rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .columns > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@container siteframe (min-width: 64rem) {
+  .shelf {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--rc-space-6);
+  }
+
+  /* Today: the course with the most to study stands a little larger, pulled forward */
+  .shelf[data-lead] {
+    grid-template-columns: 1.28fr repeat(4, minmax(0, 1fr));
+    align-items: end;
+  }
+}
+
+/* the very wide page column (RecallPage) holds a sixth book; the profile's form keeps the
+   size it has in the standard column rather than stretch its fields */
+@container siteframe (min-width: 150rem) {
+  .shelf:not([data-lead]) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .columns {
+    max-width: 67rem;
+  }
+}
+
+/* profile: the current picture with its way to change it */
+.picture {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-3);
+}
+
+.pictureName {
+  flex: 1;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rc-space-1);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-bold);
+  color: var(--rc-ink-soft);
+}
+
+.filterSelect {
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-3);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  font: inherit;
+  font-size: var(--rc-text-sm);
+}
+
+.skeletonCard {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--rc-radius-bar) var(--rc-radius-cover) var(--rc-radius-cover)
+    var(--rc-radius-bar);
+  border: 1px solid var(--rc-line);
+  background: linear-gradient(90deg, var(--rc-sunk) 25%, var(--rc-surface) 50%, var(--rc-sunk) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonCard {
+    animation: none;
+  }
+}

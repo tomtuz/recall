@@ -1,0 +1,436 @@
+/* Recall base theme: warm paper surfaces and quiet editor chrome.
+   Three layers, consumed strictly top-down:
+   1. --rc-p-*  raw palette (hex lives only here)
+   2. --rc-*    semantic roles; light-dark() picks per colour scheme
+   3. scales    type, space, radius, shadow, motion, targets
+   Components read layers 2 and 3 only. Fonts are OFL (see assets/fonts). */
+
+@font-face {
+  font-family: "Recall Libre Caslon Text";
+  src: url("./assets/fonts/choices/libre-caslon-text-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 93%;
+  ascent-override: 105.2%;
+  descent-override: 27.4%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Libre Caslon Text";
+  src: url("./assets/fonts/choices/libre-caslon-text-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 93%;
+  ascent-override: 105.2%;
+  descent-override: 27.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Hanken Grotesk";
+  src: url("./assets/fonts/choices/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 93.2%;
+  descent-override: 23.2%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Hanken Grotesk";
+  src: url("./assets/fonts/choices/hanken-grotesk-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 93.2%;
+  descent-override: 23.2%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+.theme {
+  /* 1. Raw palette: light paper */
+  --rc-p-cream: #fffbef;
+  --rc-p-paper: #fffef9;
+  --rc-p-sand: #f7eede;
+  --rc-p-sand-deep: #efe3cb;
+  --rc-p-bark: #5f471d;
+  --rc-p-bark-hover: #4a3716;
+  --rc-p-olive: #55634c;
+  --rc-p-olive-deep: #3e4a35;
+  --rc-p-sage: #e5ecd1;
+  --rc-p-sage-hover: #d9e2c0;
+  --rc-p-honey: #ffdea3;
+  --rc-p-honey-hover: #f5d08b;
+  --rc-p-tangerine: #fbd6aa;
+  --rc-p-tangerine-ink: #6b3d0c;
+  --rc-p-berry: #f6d3cb;
+  --rc-p-berry-ink: #7a261d;
+  --rc-p-mint: #d6e7df;
+  --rc-p-mint-ink: #2d5446;
+  --rc-p-line: #e8dcc3;
+  --rc-p-control: #8a7d62;
+  --rc-p-umber: #3c2c0e;
+  /* Raw palette: dark charcoal */
+  --rc-p-char-bg: #1b1f19;
+  --rc-p-char-surface: #232820;
+  --rc-p-char-sunk: #2b3127;
+  --rc-p-char-raised: #30372c;
+  --rc-p-char-line: #3b4336;
+  --rc-p-char-control: #87927b;
+  --rc-p-char-ink: #f2eddf;
+  --rc-p-char-muted: #c1c7b4;
+  --rc-p-char-leaf: #c4d8ad;
+  --rc-p-char-leaf-hover: #d3e4be;
+  --rc-p-char-leaf-ink: #1d241a;
+  --rc-p-char-sage: #34412e;
+  --rc-p-char-sage-hover: #3d4c36;
+  --rc-p-char-sage-ink: #dcebc8;
+  --rc-p-char-honey: #4a3c1d;
+  --rc-p-char-honey-hover: #574724;
+  --rc-p-char-honey-ink: #ffe2a8;
+  --rc-p-char-tangerine: #4d331a;
+  --rc-p-char-tangerine-ink: #ffd2a1;
+  --rc-p-char-berry: #4c2620;
+  --rc-p-char-berry-ink: #ffbcae;
+  --rc-p-char-mint: #213c33;
+  --rc-p-char-mint-ink: #b5e0cf;
+  --rc-p-black: #000000;
+  --rc-p-white: #ffffff;
+  /* Raw palette: illustration paints (motif art; fixed in both schemes) */
+  --rc-p-cameo: #2f5d9e;
+  --rc-p-cameo-edge: #244b82;
+  --rc-p-ivory: #f6f2e8;
+  --rc-p-honey-gold: #e9c46a;
+  --rc-p-vase-black: #1f1a17;
+  --rc-p-vase-edge: #0f0c0a;
+  --rc-p-terracotta: #c66a3d;
+  --rc-p-marble: #f7f2e6;
+  --rc-p-marble-edge: #e2d8c3;
+  --rc-p-gilt: #b98a2e;
+  --rc-p-crimson: #8c1f1a;
+  --rc-p-fresco: #a8392c;
+  --rc-p-fresco-edge: #842a20;
+  --rc-p-ochre: #f0d7a4;
+
+  /* 2. Semantic roles (light, dark) */
+  --rc-bg: light-dark(var(--rc-p-cream), var(--rc-p-char-bg));
+  --rc-backdrop-factor: 1;
+  --rc-surface: light-dark(var(--rc-p-paper), var(--rc-p-char-surface));
+  --rc-sunk: light-dark(var(--rc-p-sand), var(--rc-p-char-sunk));
+  --rc-sunk-strong: light-dark(var(--rc-p-sand-deep), var(--rc-p-char-raised));
+  --rc-ink: light-dark(var(--rc-p-bark), var(--rc-p-char-ink));
+  --rc-ink-soft: light-dark(var(--rc-p-olive), var(--rc-p-char-muted));
+  --rc-line: light-dark(var(--rc-p-line), var(--rc-p-char-line));
+  --rc-control-line: light-dark(var(--rc-p-control), var(--rc-p-char-control));
+  --rc-hover: light-dark(var(--rc-p-sand), var(--rc-p-char-raised));
+  --rc-focus: light-dark(var(--rc-p-olive-deep), var(--rc-p-char-leaf));
+  /* strong = the one main action per view; leaf = calm secondary; honey = highlight */
+  --rc-strong: light-dark(var(--rc-p-bark), var(--rc-p-char-leaf));
+  --rc-strong-hover: light-dark(var(--rc-p-bark-hover), var(--rc-p-char-leaf-hover));
+  --rc-on-strong: light-dark(var(--rc-p-cream), var(--rc-p-char-leaf-ink));
+  --rc-leaf: light-dark(var(--rc-p-sage), var(--rc-p-char-sage));
+  --rc-leaf-hover: light-dark(var(--rc-p-sage-hover), var(--rc-p-char-sage-hover));
+  --rc-leaf-ink: light-dark(var(--rc-p-olive-deep), var(--rc-p-char-sage-ink));
+  --rc-honey: light-dark(var(--rc-p-honey), var(--rc-p-char-honey));
+  --rc-honey-hover: light-dark(var(--rc-p-honey-hover), var(--rc-p-char-honey-hover));
+  --rc-honey-ink: light-dark(var(--rc-p-bark), var(--rc-p-char-honey-ink));
+  /* status tones: a soft fill with its own ink; never colour alone */
+  --rc-success: var(--rc-leaf);
+  --rc-success-ink: var(--rc-leaf-ink);
+  --rc-warning: light-dark(var(--rc-p-tangerine), var(--rc-p-char-tangerine));
+  --rc-warning-ink: light-dark(var(--rc-p-tangerine-ink), var(--rc-p-char-tangerine-ink));
+  --rc-danger: light-dark(var(--rc-p-berry), var(--rc-p-char-berry));
+  --rc-danger-ink: light-dark(var(--rc-p-berry-ink), var(--rc-p-char-berry-ink));
+  --rc-danger-strong: light-dark(var(--rc-p-berry-ink), #a13d32);
+  --rc-on-danger-strong: light-dark(var(--rc-p-cream), #fdf3f1);
+  --rc-info: light-dark(var(--rc-p-mint), var(--rc-p-char-mint));
+  --rc-info-ink: light-dark(var(--rc-p-mint-ink), var(--rc-p-char-mint-ink));
+  /* study ratings: four hues of one colour strength per theme (OKLCH, equal lightness), the
+     same in every palette; the status tints differ in strength, Charcoal greys the sage and
+     Agora tints sage and mint the same blue, so a rating looked disabled or doubled */
+  --rc-rate-again: light-dark(#ffd4d1, #5c3231);
+  --rc-rate-again-ink: light-dark(#782a2c, #ffbdb9);
+  --rc-rate-hard: light-dark(#f3dbc6, #513a26);
+  --rc-rate-hard-ink: light-dark(#643d16, #f2ccac);
+  --rc-rate-good: light-dark(#d0eabc, #31481c);
+  --rc-rate-good-ink: light-dark(#315306, #bce39d);
+  --rc-rate-easy: light-dark(#bdebe2, #1c4842);
+  --rc-rate-easy-ink: light-dark(#07544a, #9fe4d8);
+  --rc-shadow-ink: light-dark(var(--rc-p-umber), var(--rc-p-black));
+  --rc-qr-paper: var(--rc-p-white);
+  --rc-qr-ink: var(--rc-p-black);
+  /* light-dark() accepts colours only, so each alpha step is its own colour pair */
+  --rc-scrim: light-dark(rgb(60 44 14 / 38%), rgb(0 0 0 / 62%));
+  --rc-fruit-shadow: light-dark(rgb(95 71 29 / 14%), rgb(0 0 0 / 40%));
+  /* illustration paints: motif art keeps its own colours in light and dark */
+  --rc-paint-cameo: var(--rc-p-cameo);
+  --rc-paint-cameo-edge: var(--rc-p-cameo-edge);
+  --rc-paint-ivory: var(--rc-p-ivory);
+  --rc-paint-gold: var(--rc-p-honey-gold);
+  --rc-paint-vase: var(--rc-p-vase-black);
+  --rc-paint-vase-edge: var(--rc-p-vase-edge);
+  --rc-paint-terracotta: var(--rc-p-terracotta);
+  --rc-paint-marble: var(--rc-p-marble);
+  --rc-paint-marble-edge: var(--rc-p-marble-edge);
+  --rc-paint-gilt: var(--rc-p-gilt);
+  --rc-paint-crimson: var(--rc-p-crimson);
+  --rc-paint-fresco: var(--rc-p-fresco);
+  --rc-paint-fresco-edge: var(--rc-p-fresco-edge);
+  --rc-paint-ochre: var(--rc-p-ochre);
+  --rc-paint-relief: rgb(0 0 0 / 28%);
+  --rc-paint-gilt-shadow: rgb(90 60 10 / 35%);
+
+  /* 3. Scales */
+  --rc-serif: "Recall Libre Caslon Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --rc-sans: "Recall Hanken Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --rc-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  /* times the reader’s text size (textSize.module.css) */
+  --rc-text-xs: calc(0.8125rem * var(--rc-type-sm));
+  --rc-text-sm: calc(0.875rem * var(--rc-type-sm));
+  --rc-text-md: calc(1rem * var(--rc-type-sm));
+  --rc-text-prose: calc(1.0625rem * var(--rc-type-sm));
+  --rc-text-lg: calc(clamp(1.15rem, 1.05rem + 0.6cqi, 1.3rem) * var(--rc-type));
+  --rc-text-xl: calc(clamp(1.4rem, 1.2rem + 1.2cqi, 1.85rem) * var(--rc-type));
+  --rc-text-2xl: calc(clamp(1.75rem, 1.4rem + 2cqi, 2.6rem) * var(--rc-type));
+  --rc-text-3xl: calc(clamp(2.1rem, 1.6rem + 3cqi, 3.4rem) * var(--rc-type));
+  --rc-text-mark: calc(0.6875rem * max(1, var(--rc-type-sm)));
+  --rc-text-mark-md: calc(0.7rem * max(1, var(--rc-type-sm)));
+  --rc-text-mark-lg: calc(0.72rem * max(1, var(--rc-type-sm)));
+  --rc-text-tab: calc(0.75rem * max(1, var(--rc-type-sm)));
+  --rc-text-note: calc(0.9rem * var(--rc-type-sm));
+  --rc-text-note-md: calc(0.93rem * var(--rc-type-sm));
+  --rc-text-note-lg: calc(0.95rem * var(--rc-type-sm));
+  --rc-text-card-sm: calc(1.08rem * var(--rc-type));
+  --rc-text-card-md: calc(1.1rem * var(--rc-type));
+  --rc-text-card-lg: calc(1.15rem * var(--rc-type));
+  --rc-text-row-sm: calc(1.2rem * var(--rc-type));
+  --rc-text-row: calc(1.25rem * var(--rc-type));
+  --rc-text-row-lg: calc(1.35rem * var(--rc-type));
+  --rc-text-title-sm: calc(1.5rem * var(--rc-type));
+  --rc-text-title: calc(2rem * var(--rc-type));
+  --rc-text-field: max(1rem, var(--rc-text-md));
+  --rc-leading: 1.55;
+  --rc-leading-tight: 1.15;
+  --rc-weight-serif: 400;
+  --rc-weight-medium: 550;
+  --rc-weight-bold: 650;
+  --rc-space-1: 0.25rem;
+  --rc-space-2: 0.5rem;
+  --rc-space-3: 0.75rem;
+  --rc-space-4: 1rem;
+  --rc-space-5: 1.5rem;
+  --rc-space-6: 2rem;
+  --rc-space-7: 3rem;
+  --rc-space-8: 4.5rem;
+  --rc-gutter: clamp(1rem, 4cqi, 2.5rem);
+  --rc-measure: 65ch;
+  --rc-page-max: 72rem;
+  --rc-radius-sm: 0.5rem;
+  --rc-radius-md: 0.75rem;
+  --rc-radius-lg: 1.25rem;
+  --rc-radius-pill: 999px;
+  --rc-radius-lg-in: calc(var(--rc-radius-lg) - 1px); /* inside a line of 1px */
+  --rc-radius-line: 2px;
+  --rc-radius-edge: 3px;
+  --rc-radius-paper: 4px;
+  --rc-radius-tag: 6px;
+  --rc-radius-plate: 9px;
+  --rc-radius-tile: 10px;
+  --rc-radius-panel: 14px;
+  --rc-radius-bar: 0.2rem;
+  --rc-radius-chip: 0.3rem;
+  --rc-radius-key: 0.35rem;
+  --rc-radius-cover: 0.4rem;
+  --rc-radius-note: 0.55rem;
+  --rc-radius-stack: 0.6rem;
+  --rc-radius-card: 0.95rem;
+  --rc-radius-sheet: 1rem;
+  --rc-shadow-sm: 0 1px 2px color-mix(in srgb, var(--rc-shadow-ink) 8%, transparent);
+  --rc-shadow-md: 0 0.6rem 1.6rem -0.6rem color-mix(in srgb, var(--rc-shadow-ink) 24%, transparent);
+  --rc-shadow-lg: 0 1.6rem 3.5rem -1.2rem color-mix(in srgb, var(--rc-shadow-ink) 38%, transparent);
+  --rc-target: 2.75rem;
+  --rc-target-sm: 2.25rem;
+  --rc-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --rc-ease-settle: cubic-bezier(0.22, 1, 0.36, 1); /* lands softly */
+  --rc-ease-glide: cubic-bezier(0.16, 1, 0.3, 1); /* lands softest, for a longer way */
+  --rc-fast: 140ms;
+  --rc-slow: 320ms;
+  --rc-z-bar: 20;
+  --rc-z-toast: 60;
+
+  /* Behind the phone's own clock and buttons, which are white: always dark. A dark theme's bar is
+     dark already and goes on under them. */
+  --phone-edge: light-dark(#000, transparent);
+
+  /* which of a pair of pictures shows: the one painted by day or the one by night */
+  --rc-by-day: block;
+  --rc-by-night: none;
+
+  color-scheme: light;
+  min-height: 100%;
+  color: var(--rc-ink);
+  background: var(--rc-bg);
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-md);
+  line-height: var(--rc-leading);
+  font-feature-settings: "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Agora palette (study): parchment and marble surfaces, charcoal ink, one Aegean blue for
+   the main action, honey gold for highlights, robe colours (saffron, crimson, cobalt) as the
+   status fills. Same roles and fonts; only the raw layer and the strong-action roles change. */
+.theme[data-palette="agora"] {
+  --rc-p-cream: #f5eee0;
+  --rc-p-paper: #fdfaf2;
+  --rc-p-sand: #ede3cd;
+  --rc-p-sand-deep: #e1d3b5;
+  --rc-p-bark: #26272c;
+  --rc-p-bark-hover: #141519;
+  --rc-p-olive: #55524b;
+  --rc-p-olive-deep: #1d4f91;
+  --rc-p-sage: #dfe8f4;
+  --rc-p-sage-hover: #cfdcee;
+  --rc-p-honey: #f3dc9b;
+  --rc-p-honey-hover: #ebcf80;
+  --rc-p-tangerine: #f8dab0;
+  --rc-p-tangerine-ink: #7a4306;
+  --rc-p-berry: #f3d0ca;
+  --rc-p-berry-ink: #8c1f1a;
+  --rc-p-mint: #d9e2f5;
+  --rc-p-mint-ink: #1f3f86;
+  --rc-p-line: #e1d5bb;
+  --rc-p-control: #857a66;
+  --rc-p-umber: #3a2d14;
+  --rc-p-aegean: #1d4f91;
+  --rc-p-aegean-hover: #163e73;
+  --rc-p-char-bg: #14171d;
+  --rc-p-char-surface: #1b1f27;
+  --rc-p-char-sunk: #232833;
+  --rc-p-char-raised: #2a303c;
+  --rc-p-char-line: #363d4b;
+  --rc-p-char-control: #7f8799;
+  --rc-p-char-ink: #f2ebdb;
+  --rc-p-char-muted: #c4c0b4;
+  --rc-p-char-leaf: #a7c6f0;
+  --rc-p-char-leaf-hover: #bdd4f4;
+  --rc-p-char-leaf-ink: #0f1f36;
+  --rc-p-char-sage: #1f2c41;
+  --rc-p-char-sage-hover: #27374f;
+  --rc-p-char-sage-ink: #d4e3fa;
+  --rc-p-char-honey: #4a3d18;
+  --rc-p-char-honey-hover: #574921;
+  --rc-p-char-honey-ink: #f6dc95;
+  --rc-p-char-tangerine: #4d3216;
+  --rc-p-char-tangerine-ink: #ffd29a;
+  --rc-p-char-berry: #4c1f1d;
+  --rc-p-char-berry-ink: #ffb9ad;
+  --rc-p-char-mint: #1c2848;
+  --rc-p-char-mint-ink: #bccdf6;
+
+  /* the one main action is Aegean blue, not ink */
+  --rc-strong: light-dark(var(--rc-p-aegean), var(--rc-p-char-leaf));
+  --rc-strong-hover: light-dark(var(--rc-p-aegean-hover), var(--rc-p-char-leaf-hover));
+  --rc-scrim: light-dark(rgb(38 39 44 / 40%), rgb(0 0 0 / 62%));
+  --rc-fruit-shadow: light-dark(rgb(58 45 20 / 16%), rgb(0 0 0 / 40%));
+}
+
+/* Charcoal (default dark): the neutral warm charcoal of the icon gallery instead of the green
+   forest night; only the dark neutrals change, accents stay. Wins over a palette's dark. */
+.theme[data-dark="charcoal"] {
+  --rc-p-char-bg: #1d1f1c;
+  --rc-p-char-surface: #252724;
+  --rc-p-char-sunk: #2d302b;
+  --rc-p-char-raised: #343731;
+  --rc-p-char-line: #45483f;
+  --rc-p-char-control: #8e9086;
+  --rc-p-char-ink: #f5ead7;
+  --rc-p-char-muted: #c8bfac;
+  --rc-p-char-sage: #363a30;
+  --rc-p-char-sage-hover: #40453a;
+}
+
+.theme[data-theme="dark"] {
+  --rc-backdrop-factor: 0.72;
+  --rc-by-day: none;
+  --rc-by-night: block;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  .theme[data-theme="system"] {
+    --rc-backdrop-factor: 0.72;
+    --rc-by-day: none;
+    --rc-by-night: block;
+  }
+}
+
+.theme[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+/* Scoped selection highlight with class specificity. */
+.theme ::selection {
+  background: var(--rc-honey);
+  color: var(--rc-honey-ink);
+}
+
+/* Element defaults have zero specificity so any component class wins. */
+:where(.theme) :where(h1, h2, h3, h4) {
+  margin: 0;
+  font-family: var(--rc-serif);
+  font-weight: var(--rc-weight-serif);
+  font-variation-settings: "SOFT" 100;
+  line-height: var(--rc-leading-tight);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+:where(.theme) :where(p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+:where(.theme) :where(a) {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+:where(.theme) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(.theme) :where(h1, h2, h3, p)[tabindex="-1"]:focus {
+  /* programmatic focus targets (route/answer headings) are not controls */
+  outline: none;
+}
+
+:where(.theme) :where(:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme *,
+  .theme *::before,
+  .theme *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: Recall reduced-motion mode overrides animation declarations in every component. */
+    animation-duration: 1ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Recall reduced-motion mode prevents repeating animation. */
+    animation-iteration-count: 1 !important;
+    /* 0s, not 1ms: any real duration makes every element transition every property, so one resize
+       restyles the whole page frame after frame. */
+    /* biome-ignore lint/complexity/noImportantStyles: Recall reduced-motion mode overrides component transition durations. */
+    transition-duration: 0s !important;
+  }
+}

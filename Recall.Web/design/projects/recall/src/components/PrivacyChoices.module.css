@@ -1,0 +1,19 @@
+.choices {
+  display: grid;
+  gap: var(--rc-space-1);
+}
+
+.choices > p {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* the words of the quiet buttons start where the text above them starts */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: calc(-1 * var(--rc-space-3));
+}

@@ -1,0 +1,46 @@
+/* Short, wide screens (phone lying down): win room inside the card without moving its box. */
+@media (max-height: 30rem) {
+  .scroller[data-more] {
+    mask-image: linear-gradient(
+      rgb(var(--rc-c-black)) calc(100% - 2.2rem),
+      transparent calc(100% - 0.35rem)
+    );
+  }
+
+  .card[data-layout] .scroller .text,
+  [data-slot] .card[data-layout] .scroller .text,
+  [data-card-view] [data-pad] .card[data-layout][data-frame] .scroller .text {
+    padding-block: var(--short-pad-t, 0.55rem) var(--short-pad-b, 0.65rem);
+  }
+
+  .card[data-layout] .count,
+  [data-card-view] [data-pad] .card[data-layout][data-frame] .count {
+    top: var(--short-pad-t, 0.55rem);
+  }
+
+  .card[data-layout] .part:has(.question) {
+    --label-gap: var(--short-label-gap, 0.2rem);
+  }
+
+  .card[data-layout] .question {
+    font-size: calc(clamp(1.05rem, 0.92rem + 0.55cqi, 1.25rem) * var(--rc-type));
+    line-height: 1.2;
+  }
+
+  .card[data-layout] .answer {
+    font-size: calc(0.95rem * var(--rc-type));
+    line-height: 1.38;
+  }
+
+  .card[data-layout] .rule {
+    margin-block: var(--short-rule-gap, 0.5rem);
+  }
+
+  .card[data-layout] .part[data-answer] {
+    min-height: 0;
+  }
+
+  .card[data-layout] .scroller:not(:has([data-answer-start])) :is(.rule, .part[data-answer]) {
+    display: none;
+  }
+}

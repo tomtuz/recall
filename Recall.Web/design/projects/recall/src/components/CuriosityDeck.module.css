@@ -1,0 +1,318 @@
+.deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-3);
+  width: min(100%, 34rem);
+  min-width: 0;
+}
+
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.names button {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid light-dark(rgb(150 110 50 / 34%), rgb(var(--rc-c-gold) / 26%));
+  border-radius: var(--rc-radius-pill);
+  background: light-dark(rgb(var(--rc-c-page) / 86%), rgb(20 16 12 / 78%));
+  color: var(--rc-ink-soft);
+  font: inherit;
+  font-size: var(--rc-text-xs);
+  cursor: pointer;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.names button[aria-pressed="true"] {
+  border-color: rgb(var(--rc-c-gold));
+  background: rgb(var(--rc-c-gold));
+  color: #241607;
+}
+
+/* the card has one size, whichever is on top and whether its answer shows */
+.card {
+  position: relative;
+  height: clamp(23rem, 100dvh - 17rem, 28rem);
+  color: rgb(var(--rc-c-card-ink-warm));
+  color-scheme: light;
+}
+
+.back,
+.paper {
+  border-radius: var(--rc-radius-panel);
+}
+
+.back {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(var(--rc-c-gold) / 42%);
+  background:
+    linear-gradient(rgb(var(--rc-c-white) / 6%), rgb(var(--rc-c-black) / 26%)),
+    #2e241b url("../assets/themes/surface-charcoal-linen.webp") 0 0 / 12rem;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    inset 0 0 0 6px rgb(28 21 15 / 72%),
+    inset 0 0 0 7px rgb(var(--rc-c-gold) / 38%),
+    0 18px 38px -12px rgb(var(--rc-c-black) / 60%);
+  transform: rotate(3.2deg) translate(3px, 2px);
+}
+
+.paper {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.35rem;
+  height: 100%;
+  padding: 1.15rem 1.6rem 0.95rem;
+  background: linear-gradient(172deg, #fffdf6 0%, #f5ecd8 65%);
+  box-shadow:
+    inset 0 0 0 6px #f8f1e2,
+    inset 0 0 0 7px rgb(194 162 102 / 56%),
+    0 14px 32px -12px rgb(var(--rc-c-black) / 50%);
+  animation: arrive 260ms var(--rc-ease);
+}
+
+.field {
+  margin: 0;
+  color: rgb(var(--rc-c-card-label));
+  font-size: var(--rc-text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: start;
+  min-height: 0;
+  padding-top: clamp(0.25rem, 100dvh - 45rem, 3rem);
+}
+
+.card[data-open] .body {
+  padding-top: 0.25rem;
+}
+
+.question {
+  margin: 0;
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(1.15rem, 0.9rem + 0.6cqi, 1.4rem) * var(--rc-type));
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.card[data-open] .question {
+  font-size: var(--rc-text-card-lg);
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.words {
+  font-size: var(--rc-text-note-lg);
+  line-height: 1.5;
+}
+
+.card[data-open] .answer {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgb(var(--rc-c-brass-line) / 30%);
+  animation: unfold 200ms var(--rc-ease);
+}
+
+.words mark,
+.paper code {
+  border-radius: var(--rc-radius-edge);
+  padding: 0.05em 0.25em;
+  color: inherit;
+}
+
+.words mark {
+  background: rgb(var(--rc-c-gold) / 34%);
+}
+
+.paper code {
+  background: rgb(120 90 45 / 12%);
+  font-size: 0.88em;
+}
+
+.words pre {
+  overflow-x: auto;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--rc-radius-sm);
+  background: #241c15;
+  color: #f3e6cd;
+  font-size: calc(0.8rem * var(--rc-type-sm));
+  line-height: 1.6;
+}
+
+.words pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.diagram {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+  min-height: 0;
+  margin: 0;
+  border: 1px solid rgb(var(--rc-c-brass-line) / 30%);
+  border-radius: var(--rc-radius-plate);
+}
+
+.diagram img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+}
+
+.diagram figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  border-top: 1px solid rgb(var(--rc-c-brass-line) / 24%);
+  color: #6b5432;
+  font-size: var(--rc-text-xs);
+}
+
+/* the covered answer: all of it is the button */
+.cover {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background:
+    linear-gradient(90deg, transparent, rgb(var(--rc-c-brass-line) / 48%), transparent) 50% 22% /
+    54% 1px no-repeat;
+  color: #8c7042;
+  cursor: pointer;
+}
+
+.dots {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    -17px 0,
+    17px 0;
+  opacity: 0.75;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.foot {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgb(var(--rc-c-brass-line) / 24%);
+}
+
+.foot button {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  border: 1px solid rgb(180 146 86 / 45%);
+  border-radius: 7px;
+  background: none;
+  color: #6b5432;
+  font: inherit;
+  font-size: var(--rc-text-xs);
+  cursor: pointer;
+}
+
+.foot button:last-child {
+  margin-left: auto;
+}
+
+.deck button:focus-visible,
+.words:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .names button:hover {
+    border-color: rgb(var(--rc-c-gold) / 70%);
+  }
+
+  .names button:not([aria-pressed="true"]):hover {
+    color: var(--rc-ink);
+  }
+
+  .cover:hover .dots {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+
+  .foot button:hover {
+    background: rgb(var(--rc-c-gold) / 16%);
+  }
+}
+
+@media (pointer: coarse), (max-width: 40rem) {
+  .names button,
+  .foot button {
+    min-height: 2.75rem;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0.35;
+    transform: translateX(0.9rem);
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@container siteframe (max-width: 40rem) {
+  .card {
+    height: 29rem;
+  }
+
+  .paper {
+    padding-inline: 1.25rem;
+  }
+
+  .diagram figcaption {
+    font-size: var(--rc-text-mark-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper,
+  .card[data-open] .answer {
+    animation: none;
+  }
+}

@@ -1,0 +1,383 @@
+.outer {
+  flex: none;
+  width: min(100%, var(--own-card-w, 740px));
+  align-self: start;
+}
+
+.frame {
+  --text-side: clamp(1.3rem, 3vw, 2.2rem);
+
+  display: block;
+  color: var(--ol-ink); /* for the tools in its corner: a dark page has pale words */
+}
+
+.scroller {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a wide word never widens the card */
+  align-content: start;
+  box-sizing: border-box;
+  height: var(--card-tall, var(--card-fill, auto));
+  min-height: var(--card-fill, var(--study-face-height, auto));
+  max-height: var(--card-room, var(--study-face-room, min(62dvh, 560px)));
+  overflow-y: auto;
+  padding: clamp(1.15rem, 2.4vw, 1.85rem) clamp(1.3rem, 3vw, 2.2rem);
+  outline: none;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--rc-c-olive-line) / 52%) transparent;
+}
+
+/* On a phone the words are painted apart from the paper, which is then painted only once. They
+   stand over the gold frame, or that would need a layer of its own too. */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .scroller {
+    position: relative;
+    z-index: 3;
+    will-change: transform;
+  }
+}
+
+.scroller::-webkit-scrollbar {
+  width: 7px;
+}
+
+.scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroller::-webkit-scrollbar-thumb {
+  background: rgb(var(--rc-c-olive-line) / 45%);
+  border-radius: var(--rc-radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+@media (hover: hover) {
+  .scroller::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--rc-c-olive-brass) / 72%);
+    background-clip: padding-box;
+  }
+}
+
+.scroller:focus-visible {
+  outline: 2px solid var(--ol-sage);
+  outline-offset: -3px;
+  border-radius: var(--rc-radius-edge);
+}
+
+/* a longer text fades out before the card's foot */
+.scroller[data-more] {
+  mask-image: linear-gradient(#000 calc(100% - 5rem), transparent calc(100% - 0.75rem));
+}
+
+@media (max-height: 30rem) {
+  .scroller {
+    padding-block: var(--short-pad-t, 0.65rem) var(--short-pad-b, 0.75rem);
+  }
+
+  .scroller[data-more] {
+    mask-image: linear-gradient(#000 calc(100% - 2.2rem), transparent calc(100% - 0.35rem));
+  }
+
+  .kicker {
+    margin-bottom: var(--short-label-gap, 0.25rem);
+  }
+
+  .question {
+    font-size: calc(clamp(1.05rem, 1.8vw, 1.3rem) * var(--rc-type));
+    line-height: 1.2;
+  }
+}
+
+/* the label at the left, which card of how many at the right */
+.kicker {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--rc-text-mark-lg);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5d513e;
+  margin-bottom: 0.5rem;
+}
+
+.question {
+  align-self: start;
+  align-content: start;
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(1.32rem, 2.35vw, 1.78rem) * var(--rc-type));
+  line-height: 1.32;
+  color: var(--ol-ink);
+}
+
+.question :global(p) {
+  margin: 0;
+}
+
+/* Single recessed parchment well for CodeBlockView (no double border) */
+.question :global([data-code-block]),
+.answer :global([data-code-block]) {
+  margin: 1rem 0;
+  border-radius: var(--rc-radius-sm);
+  background: var(--ol-well);
+  border: 1px solid var(--ol-well-edge);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 3px rgb(var(--rc-c-olive-ink-shade) / 10%),
+    0 1px 0 rgb(var(--rc-c-white) / 72%);
+}
+
+.question :global([data-code-block] > div:first-child),
+.answer :global([data-code-block] > div:first-child) {
+  background: rgb(var(--rc-c-code-paper));
+  border-bottom: 1px solid var(--ol-well-edge);
+  color: var(--ol-ink-faint);
+}
+
+.question :global([data-code-block] pre),
+.answer :global([data-code-block] pre) {
+  color: var(--ol-ink-code);
+}
+
+/* Bare markdown <pre> not wrapped by CodeBlockView */
+.question :global(pre:not([data-code-block] pre)),
+.answer :global(pre:not([data-code-block] pre)) {
+  margin: 1rem 0;
+  padding: 1.05rem 1.2rem;
+  border-radius: var(--rc-radius-sm);
+  background: var(--ol-well);
+  border: 1px solid var(--ol-well-edge);
+  box-shadow:
+    inset 0 1px 3px rgb(var(--rc-c-olive-ink-shade) / 10%),
+    0 1px 0 rgb(var(--rc-c-white) / 72%);
+  color: var(--ol-ink-code);
+  font-size: var(--rc-text-sm);
+  line-height: 1.58;
+  overflow-x: auto;
+}
+
+.question :global(:not(pre) > code),
+.answer :global(:not(pre) > code) {
+  padding: 0.12em 0.38em;
+  border-radius: var(--rc-radius-paper);
+  background: var(--ol-well);
+  border: 1px solid #d8ccb4;
+  color: var(--ol-ink-code);
+  font-size: 0.88em;
+}
+
+.question :global(code),
+.answer :global(code) {
+  font-family: var(--rc-mono);
+}
+
+/* Distinct high-contrast Olive parchment syntax highlighting (>= 5.5:1 on var(--ol-well)) */
+.question :global(.hljs-comment),
+.answer :global(.hljs-comment),
+.question :global(.hljs-quote),
+.answer :global(.hljs-quote) {
+  color: rgb(var(--rc-c-code-note));
+  font-style: italic;
+}
+
+.question :global(.hljs-keyword),
+.answer :global(.hljs-keyword),
+.question :global(.hljs-selector-tag),
+.answer :global(.hljs-selector-tag),
+.question :global(.hljs-type),
+.answer :global(.hljs-type) {
+  color: rgb(var(--rc-c-code-red));
+  font-weight: 500;
+}
+
+.question :global(.hljs-built_in),
+.answer :global(.hljs-built_in),
+.question :global(.hljs-number),
+.answer :global(.hljs-number),
+.question :global(.hljs-literal),
+.answer :global(.hljs-literal),
+.question :global(.hljs-symbol),
+.answer :global(.hljs-symbol) {
+  color: rgb(var(--rc-c-code-blue));
+}
+
+.question :global(.hljs-string),
+.answer :global(.hljs-string),
+.question :global(.hljs-regexp),
+.answer :global(.hljs-regexp),
+.question :global(.hljs-template-variable),
+.answer :global(.hljs-template-variable) {
+  color: rgb(var(--rc-c-code-green));
+}
+
+.question :global(.hljs-attr),
+.answer :global(.hljs-attr),
+.question :global(.hljs-property),
+.answer :global(.hljs-property),
+.question :global(.hljs-variable),
+.answer :global(.hljs-variable) {
+  color: rgb(var(--rc-c-code-teal));
+}
+
+.question :global(.hljs-title),
+.answer :global(.hljs-title),
+.question :global(.hljs-section),
+.answer :global(.hljs-section),
+.question :global(.hljs-name),
+.answer :global(.hljs-name) {
+  color: rgb(var(--rc-c-code-rust));
+}
+
+.question :global(.hljs-meta),
+.answer :global(.hljs-meta),
+.question :global(.hljs-doctag),
+.answer :global(.hljs-doctag) {
+  color: rgb(var(--rc-c-code-plum));
+}
+
+.question :global(.hljs-punctuation),
+.answer :global(.hljs-punctuation),
+.question :global(.hljs-operator),
+.answer :global(.hljs-operator),
+.question :global(.hljs-params),
+.answer :global(.hljs-params) {
+  color: var(--ol-ink-soft);
+}
+
+.question :global(mark),
+.answer :global(mark) {
+  padding: 0.06em 0.3em;
+  border-radius: var(--rc-radius-edge);
+  background: #efe0b6;
+  color: var(--ol-ink);
+  box-shadow: inset 0 -1px 0 rgb(var(--rc-c-olive-line-warm) / 45%);
+}
+
+.question :global(blockquote),
+.answer :global(blockquote) {
+  margin: 0.85rem 0;
+  padding: 0.4rem 0 0.4rem 1rem;
+  border-left: 3px solid #738165;
+  color: var(--ol-ink-soft);
+  font-style: italic;
+}
+
+.revealBlock {
+  animation: revealGlide var(--fade, 125ms) var(--rc-ease-glide) var(--answer-wait, 75ms) both;
+}
+
+/* it only comes up out of the paper: nothing slides */
+@keyframes revealGlide {
+  from {
+    opacity: 0;
+  }
+}
+
+.rule {
+  border: 0;
+  height: 1px;
+  margin: 1.45rem 0 1.3rem;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--rc-c-olive-gilt) / 56%) 24%,
+    rgb(var(--rc-c-olive-brass) / 42%) 50%,
+    rgb(var(--rc-c-olive-gilt) / 56%) 76%,
+    transparent 100%
+  );
+}
+
+.answer {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-card-md);
+  line-height: 1.56;
+  color: #2c251c;
+}
+
+.answer :global(p:first-child) {
+  margin-top: 0;
+}
+
+.answer :global(p:last-child) {
+  margin-bottom: 0;
+}
+
+.deckTag {
+  margin-top: 1.3rem;
+  text-align: right;
+  font-size: var(--rc-text-xs);
+  color: rgb(var(--rc-c-code-label));
+  letter-spacing: 0.01em;
+}
+
+.revealRow {
+  margin-top: 1.9rem;
+  display: var(--card-ask, flex);
+  justify-content: center;
+}
+
+.revealBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.76rem 1.45rem;
+  border-radius: var(--rc-radius-sm);
+  border: 1px solid var(--ol-espresso);
+  background: linear-gradient(180deg, rgb(var(--rc-c-wood)) 0%, rgb(var(--rc-c-wood-deep)) 100%);
+  color: var(--ol-cream);
+  font-size: var(--rc-text-note-md);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 2px 0 var(--ol-espresso),
+    3px 6px 12px rgb(var(--rc-c-olive-shade) / 28%),
+    inset 0 1px 0 rgb(var(--rc-c-olive-light) / 18%);
+  transition:
+    filter 340ms var(--rc-ease-glide),
+    transform 380ms var(--rc-ease-glide),
+    box-shadow 380ms var(--rc-ease-glide),
+    border-color 340ms var(--rc-ease-glide);
+}
+
+.revealBtn:focus-visible {
+  outline: 2px solid var(--ol-sage);
+  outline-offset: 2px;
+}
+
+.revealBtn :global(kbd) {
+  background: rgba(250, 246, 236, 0.14);
+  border: 1px solid rgba(250, 246, 236, 0.34);
+  box-shadow: none;
+  color: var(--ol-cream);
+}
+
+@media (hover: hover) {
+  .revealBtn:hover {
+    filter: brightness(1.08);
+    border-color: var(--ol-brass);
+    transform: translateY(-2px);
+    box-shadow:
+      0 3px 0 var(--ol-espresso),
+      5px 9px 18px rgb(var(--rc-c-olive-shade) / 34%),
+      inset 0 1px 0 rgb(var(--rc-c-olive-glint) / 32%);
+  }
+}
+
+.revealBtn:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revealBlock {
+    animation: none;
+  }
+
+  .revealBtn {
+    transition: none;
+  }
+
+  .revealBtn:hover,
+  .revealBtn:active {
+    transform: none;
+  }
+}

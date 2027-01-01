@@ -1,0 +1,45 @@
+/* the same material as the theme's own header and tabs */
+.notes {
+  position: relative;
+  z-index: var(--rc-z-bar);
+  flex: none;
+  border-top: 1px solid var(--rc-line);
+  background: var(--t-bar, var(--rc-bg));
+  color: var(--rc-ink);
+  animation: come 240ms both ease-out;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Olive's header and tabs are ivory over its green cloth */
+[data-design="olive"] .notes {
+  color: var(--rc-ink);
+  color-scheme: light;
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-1) var(--rc-space-3);
+  margin: 0;
+  padding: var(--rc-space-2) var(--rc-gutter);
+  font-size: var(--rc-text-sm);
+  text-align: center;
+  text-shadow: none;
+}
+
+.note[data-failed] {
+  background: var(--rc-danger);
+  color: var(--rc-danger-ink);
+}
+
+[data-design="olive"] .note[data-failed] {
+  background: #f6dcd4;
+  color: rgb(var(--rc-c-warning));
+}

@@ -1,0 +1,70 @@
+.fill {
+  composes: fill from "./Today.module.css";
+}
+
+.halves {
+  composes: halves from "./Today.module.css";
+}
+
+/* the name and the tools stand still, the courses scroll under them; the part is as wide as its
+   half of the page, so the scroll bar runs at the window's edge, and its words keep one column */
+.side {
+  --edge: max(var(--rc-gutter), (100% - 52rem) / 2 + var(--rc-gutter));
+
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  width: 100%;
+  padding-top: clamp(1.5rem, 8vh, 7rem);
+}
+
+.head,
+.side > .filters {
+  padding-inline: var(--edge);
+}
+
+/* its words end where the rows end, not its empty edge */
+.head button[data-size] {
+  margin-inline-end: calc(-1 * var(--rc-space-3));
+}
+
+.side > .filters {
+  padding-block: var(--rc-space-3) var(--rc-space-4);
+}
+
+.rows {
+  composes: steps from "./Today.module.css";
+  display: grid;
+  align-content: start;
+  padding: 2px var(--edge) var(--rc-space-6); /* a row rises under the pointer */
+}
+
+@container siteframe (max-width: 60rem) {
+  /* as high in every theme as the shape that waits in its place (PageWaiting) */
+  .halves > section:first-child {
+    min-height: 19.9rem;
+    box-sizing: border-box;
+  }
+
+  [data-design="charcoal"] .halves > section:first-child {
+    min-height: 0;
+  }
+
+  /* only the picture stands in from the edge: the list has its own room at the sides */
+  [data-design="charcoal"]:not([data-room]) .halves > section.side {
+    margin-inline: 0;
+  }
+
+  .side {
+    grid-template-rows: auto auto;
+    align-content: start; /* few courses: the spare height stays under them, not between */
+    padding-top: var(--rc-space-5);
+  }
+
+  .head {
+    padding-bottom: var(--rc-space-3);
+  }
+
+  .side > .filters {
+    padding-top: 0;
+  }
+}

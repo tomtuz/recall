@@ -1,0 +1,127 @@
+/* fills the positioned page it stands in, under everything else there */
+.room {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: rgb(var(--rc-c-night)) var(--wall) center / cover no-repeat;
+  pointer-events: none;
+}
+
+.room::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 44%,
+    rgb(var(--rc-c-coal) / 20%) 0%,
+    rgb(var(--rc-c-coal) / 48%) 100%
+  );
+  content: "";
+}
+
+.room[data-shade="reading"]::after {
+  background: rgb(var(--rc-c-coal) / 58%);
+}
+
+.stairs,
+.left,
+.right {
+  position: absolute;
+  display: none;
+  background: center / contain no-repeat;
+}
+
+.left,
+.right {
+  top: 0;
+  width: clamp(110px, var(--branch, 20vw), 520px);
+}
+
+.left {
+  left: 0;
+  background-position: 0 0;
+}
+
+.right {
+  right: 0;
+  background-position: 100% 0;
+}
+
+.stairs {
+  bottom: 0;
+  left: 50%;
+  width: max(100%, 48rem);
+  aspect-ratio: 1600 / 177;
+  background-image: url("../assets/grounds/stairs.webp");
+  opacity: 0.96;
+  translate: -50%;
+}
+
+.room[data-wall="pomegranate"] {
+  --wall: var(--pic-pomegranate);
+}
+
+.room[data-wall="olive-stairs"] {
+  --wall: var(--pic-olive-stairs);
+}
+
+.room[data-wall="lemon-almond"] {
+  --wall: var(--pic-stone-steps);
+}
+
+.room[data-wall="travertine"] {
+  --wall: var(--pic-travertine);
+}
+
+.room[data-wall="lemon-plaster"] {
+  --wall: var(--pic-plaster);
+}
+
+.room[data-wall="nocturne"] {
+  --wall: var(--pic-nocturne);
+}
+
+.room:is([data-wall="travertine"], [data-wall="lemon-plaster"]) .stairs,
+.room:is([data-wall="lemon-almond"], [data-wall="travertine"]) .left,
+.room:is([data-wall="lemon-almond"], [data-wall="travertine"], [data-wall="lemon-plaster"]) .right {
+  display: block;
+}
+
+.room[data-wall="lemon-almond"] .left {
+  --branch: 22vw;
+
+  aspect-ratio: 564 / 439;
+  background-image: url("../assets/rooms/cut-almond.webp");
+  opacity: 0.94;
+}
+
+.room:is([data-wall="lemon-almond"], [data-wall="lemon-plaster"]) .right {
+  --branch: 19vw;
+
+  aspect-ratio: 527 / 537;
+  background-image: url("../assets/rooms/cut-lemon.webp");
+  opacity: 0.94;
+}
+
+.room[data-wall="travertine"] .left {
+  --branch: 19vw;
+
+  aspect-ratio: 457 / 345;
+  background-image: url("../assets/rooms/cut-olive-left.webp");
+  opacity: 0.94;
+}
+
+.room[data-wall="travertine"] .right {
+  --branch: 18vw;
+
+  aspect-ratio: 411 / 359;
+  background-image: url("../assets/rooms/cut-olive-right.webp");
+  opacity: 0.94;
+}
+
+/* a phone's tabs cover the foot of the window */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .stairs {
+    bottom: 3.5rem;
+  }
+}

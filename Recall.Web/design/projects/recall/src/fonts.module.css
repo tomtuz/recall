@@ -1,0 +1,471 @@
+/* The other font pairs Recall can wear (fonts.ts), each open licence. A face is fetched only when a
+   page wears it; the usual pair (Libre Caslon + Hanken Grotesk) is in theme.module.css. */
+
+@font-face {
+  font-family: "Recall Serif";
+  src: url("./assets/fonts/fraunces-latin-soft-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Serif";
+  src: url("./assets/fonts/fraunces-latin-ext-soft-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB,
+    U+20AD-20C0;
+}
+
+@font-face {
+  font-family: "Recall Sans";
+  src: url("./assets/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Sans";
+  src: url("./assets/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB,
+    U+20AD-20C0;
+}
+
+/* A small subset avoids transferring the full extended font for Lithuanian text. The full
+   extended face above remains available for every other character it originally supported. */
+@font-face {
+  font-family: "Recall Sans";
+  src: url("./assets/fonts/inter-lithuanian-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range:
+    U+0104-0105, U+010C-010D, U+0116-0119, U+012E-012F, U+0160-0161, U+016A-016B, U+0172-0173,
+    U+017D-017E;
+}
+
+@font-face {
+  font-family: "Recall Newsreader";
+  src: url("./assets/fonts/choices/newsreader-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 108%;
+  ascent-override: 90.6%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Newsreader";
+  src: url("./assets/fonts/choices/newsreader-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 108%;
+  ascent-override: 90.6%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Literata";
+  src: url("./assets/fonts/choices/literata-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 97%;
+  ascent-override: 100.8%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Literata";
+  src: url("./assets/fonts/choices/literata-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 97%;
+  ascent-override: 100.8%;
+  descent-override: 26.3%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Book Serif";
+  src: url("./assets/fonts/choices/source-serif-4-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 98%;
+  ascent-override: 99.8%;
+  descent-override: 26.0%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Book Serif";
+  src: url("./assets/fonts/choices/source-serif-4-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 98%;
+  ascent-override: 99.8%;
+  descent-override: 26.0%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall EB Garamond";
+  src: url("./assets/fonts/choices/eb-garamond-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 114%;
+  ascent-override: 85.8%;
+  descent-override: 22.4%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall EB Garamond";
+  src: url("./assets/fonts/choices/eb-garamond-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 114%;
+  ascent-override: 85.8%;
+  descent-override: 22.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Display";
+  src: url("./assets/fonts/choices/playfair-display-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 96%;
+  ascent-override: 101.9%;
+  descent-override: 26.6%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Display";
+  src: url("./assets/fonts/choices/playfair-display-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 96%;
+  ascent-override: 101.9%;
+  descent-override: 26.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Instrument Serif";
+  src: url("./assets/fonts/choices/instrument-serif-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 116%;
+  ascent-override: 84.3%;
+  descent-override: 22.0%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Instrument Serif";
+  src: url("./assets/fonts/choices/instrument-serif-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 116%;
+  ascent-override: 84.3%;
+  descent-override: 22.0%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Instrument Sans";
+  src: url("./assets/fonts/choices/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 103%;
+  ascent-override: 94.1%;
+  descent-override: 23.4%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Instrument Sans";
+  src: url("./assets/fonts/choices/instrument-sans-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 103%;
+  ascent-override: 94.1%;
+  descent-override: 23.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Figtree";
+  src: url("./assets/fonts/choices/figtree-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 103%;
+  ascent-override: 94.1%;
+  descent-override: 23.4%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Figtree";
+  src: url("./assets/fonts/choices/figtree-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 103%;
+  ascent-override: 94.1%;
+  descent-override: 23.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Book Sans";
+  src: url("./assets/fonts/choices/source-sans-3-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 107%;
+  ascent-override: 90.6%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Book Sans";
+  src: url("./assets/fonts/choices/source-sans-3-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 107%;
+  ascent-override: 90.6%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall DM Sans";
+  src: url("./assets/fonts/choices/dm-sans-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 103%;
+  ascent-override: 94.1%;
+  descent-override: 23.4%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall DM Sans";
+  src: url("./assets/fonts/choices/dm-sans-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 103%;
+  ascent-override: 94.1%;
+  descent-override: 23.4%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-400-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-500-latin.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-500-latin-ext.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-600-latin-ext.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Recall Spectral";
+  src: url("./assets/fonts/choices/spectral-700-latin-ext.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  size-adjust: 104%;
+  ascent-override: 94.0%;
+  descent-override: 24.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+20A0-20AB;
+}
+
+.fonts[data-palette][data-fonts="spectral"] {
+  --rc-serif: "Recall Spectral", Georgia, serif;
+  --rc-sans: "Recall Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 500;
+}
+
+.fonts[data-palette][data-fonts="fraunces"] {
+  --rc-serif: "Recall Serif", Georgia, serif;
+  --rc-sans: "Recall Sans", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 380;
+}
+
+.fonts[data-palette][data-fonts="newsreader"] {
+  --rc-serif: "Recall Newsreader", Georgia, serif;
+  --rc-sans: "Recall Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 430;
+}
+
+.fonts[data-palette][data-fonts="literata"] {
+  --rc-serif: "Recall Literata", Georgia, serif;
+  --rc-sans: "Recall Figtree", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 400;
+}
+
+.fonts[data-palette][data-fonts="source"] {
+  --rc-serif: "Recall Book Serif", Georgia, serif;
+  --rc-sans: "Recall Book Sans", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 420;
+}
+
+.fonts[data-palette][data-fonts="garamond"] {
+  --rc-serif: "Recall EB Garamond", Georgia, serif;
+  --rc-sans: "Recall Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 450;
+  /* tall accented capitals over tails */
+  --rc-leading-tight: 1.2;
+}
+
+.fonts[data-palette][data-fonts="playfair"] {
+  --rc-serif: "Recall Display", Georgia, serif;
+  --rc-sans: "Recall DM Sans", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 400;
+}
+
+.fonts[data-palette][data-fonts="instrument"] {
+  --rc-serif: "Recall Instrument Serif", Georgia, serif;
+  --rc-sans: "Recall Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --rc-weight-serif: 400;
+  /* tall accented capitals over tails */
+  --rc-leading-tight: 1.25;
+}
+
+/* Instrument Serif has one weight, and the browser's made-up bold smears its thin strokes: titles
+   keep the drawn weight, and a bold word in a question gets a fine outline instead. */
+.fonts[data-palette][data-fonts="instrument"] {
+  font-synthesis-weight: none;
+}
+
+.fonts[data-palette][data-fonts="instrument"] :is(h1, h2, h3, [class*="question"]) strong {
+  -webkit-text-stroke: 0.022em currentcolor;
+}
+
+/* Playfair's usual figures are old-style, which shrinks "30 cards ready" beside its capitals */
+.fonts[data-palette][data-fonts="playfair"] {
+  font-feature-settings: "lnum" 1;
+}

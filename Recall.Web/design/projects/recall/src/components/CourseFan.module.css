@@ -1,0 +1,180 @@
+.fan {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.35rem;
+  width: min(100%, 72rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 1.6rem var(--rc-gutter) 0;
+}
+
+.card {
+  --turn: 0deg;
+  --drop: 0rem;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  justify-items: center;
+  aspect-ratio: 5 / 7;
+  box-sizing: border-box;
+  padding: 1.3rem 1.2rem 1rem;
+  border-radius: 0.8rem;
+  background:
+    linear-gradient(160deg, rgb(var(--rc-c-white) / 13%), rgb(var(--rc-c-black) / 14%)),
+    var(--cloth) url("../assets/themes/linen.webp") 0 0 / 14rem;
+  background-blend-mode: normal, multiply;
+  box-shadow:
+    0 0 0 1px rgb(var(--rc-c-black) / 14%),
+    0 0.7rem 1.4rem -0.6rem rgb(40 12 8 / 55%);
+  color: #fff8ea;
+  color-scheme: dark;
+  text-align: center;
+  text-decoration: none;
+  transform: translateY(var(--drop)) rotate(var(--turn));
+
+  --t-frame: color-mix(in srgb, var(--cloth-gilt) 78%, transparent);
+}
+
+.card:nth-child(1) {
+  --turn: -6deg;
+  --drop: 0.7rem;
+}
+
+.card:nth-child(2) {
+  --turn: -3.6deg;
+  --drop: 0.15rem;
+}
+
+.card:nth-child(3) {
+  --turn: -1.2deg;
+  --drop: -0.2rem;
+}
+
+.card:nth-child(4) {
+  --turn: 1.2deg;
+  --drop: -0.2rem;
+}
+
+.card:nth-child(5) {
+  --turn: 3.6deg;
+  --drop: 0.15rem;
+}
+
+.card:nth-child(6) {
+  --turn: 6deg;
+  --drop: 0.7rem;
+}
+
+/* the big card's engraved edge, drawn finer */
+.edge {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 170%;
+  height: 170%;
+  border-radius: 1.3rem;
+  transform: scale(0.5882);
+  transform-origin: 0 0;
+}
+
+.title {
+  display: grid;
+  align-items: center;
+  min-height: 2.4em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--rc-text-note-lg);
+  font-weight: var(--rc-weight-medium);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.foot {
+  margin-top: 0.15rem;
+  color: color-mix(in srgb, currentcolor 86%, transparent);
+  font-size: var(--rc-text-xs);
+}
+
+.emblem {
+  align-self: start;
+  width: min(72%, 7.5rem);
+  margin-top: 0.45rem;
+}
+
+.card:focus-visible {
+  z-index: 1;
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform 420ms cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(calc(var(--drop) - 0.8rem)) rotate(var(--turn));
+  }
+}
+
+/* too narrow for a fan: the cards lie in two straight rows */
+@container siteframe (max-width: 60rem) {
+  .fan {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    width: min(100%, 36rem);
+    padding-top: 0;
+  }
+
+  .card:nth-child(n) {
+    --turn: 0deg;
+    --drop: 0rem;
+
+    padding: 1rem 0.65rem 0.5rem;
+  }
+
+  .title {
+    font-size: var(--rc-text-sm);
+    hyphens: auto;
+  }
+
+  .emblem {
+    width: 62%;
+  }
+}
+
+/* a phone screen full: two beside each other, three rows */
+@container siteframe (max-width: 40rem) {
+  [data-screens] .fan {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 0.75rem;
+    padding-block: 1rem;
+  }
+
+  [data-screens] .card {
+    aspect-ratio: auto;
+    overflow: hidden;
+  }
+
+  [data-screens] .emblem {
+    width: auto;
+    height: min(100%, 6.5rem);
+  }
+}
+
+/* Keep the same two-column phone arrangement in short and embedded views. */
+@container siteframe (max-width: 26rem) {
+  .fan {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: var(--rc-space-1);
+  }
+
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "themes": {
+    "night": {
+      "name": "Night",
+      "scheme": "dark",
+      "welcome": "colonnade",
+      "looks": {
+        "today": [
+          "arcade",
+          "shelf"
+        ],
+        "library": [
+          "list",
+          "cotton"
+        ],
+        "study": [
+          "temples",
+          "gilt",
+          "plain"
+        ],
+        "editor": [
+          "olive",
+          "plain"
+        ]
+      },
+      "header": "painted",
+      "card": {
+        "face": "night",
+        "background": "night",
+        "ratings": "boxes",
+        "summary": "painted"
+      },
+      "backgrounds": {
+        "front": {
+          "worn": "colonnade"
+        },
+        "today": {
+          "label": "Arcade"
+        },
+        "library": {
+          "label": "Ruin"
+        },
+        "study": {
+          "worn": "night-wall+temples"
+        },
+        "stats": {
+          "worn": "night-wall"
+        },
+        "editor": {
+          "label": "Night Wall + Olive Branch"
+        },
+        "account": {
+          "worn": "night-wall"
+        }
+      },
+      "theme": {},
+      "pages": {
+        "welcome": {},
+        "log-in": {},
+        "sign-up": {},
+        "public": {},
+        "public-cards": {},
+        "dashboard": {},
+        "library": {},
+        "deck": {},
+        "cards": {},
+        "others-cards": {},
+        "study": {},
+        "stats": {},
+        "new-card": {},
+        "profile": {},
+        "security": {},
+        "topics": {},
+        "edit-card": {},
+        "summary": {}
+      }
+    },
+    "day": {
+      "name": "Day",
+      "scheme": "light",
+      "welcome": "harbour",
+      "looks": {
+        "today": [
+          "bay",
+          "harbour",
+          "arches",
+          "shelf"
+        ],
+        "library": [
+          "list",
+          "cotton"
+        ],
+        "study": [
+          "temples",
+          "gilt"
+        ],
+        "editor": [
+          "olive",
+          "temple"
+        ]
+      },
+      "header": "painted",
+      "card": {
+        "face": "framed",
+        "background": "temples",
+        "ratings": "boxes",
+        "summary": "painted"
+      },
+      "backgrounds": {
+        "front": {
+          "worn": "day-harbour"
+        },
+        "today": {
+          "label": "Arch by the Sea"
+        },
+        "library": {
+          "worn": "day-terrace"
+        },
+        "study": {
+          "worn": "day-paper+temples"
+        },
+        "stats": {
+          "label": "Quiet Bay"
+        },
+        "editor": {
+          "label": "Linen + Olive Branch"
+        },
+        "account": {
+          "label": "Quiet Bay"
+        }
+      },
+      "theme": {},
+      "pages": {
+        "welcome": {},
+        "log-in": {},
+        "sign-up": {},
+        "public": {},
+        "public-cards": {},
+        "dashboard": {},
+        "library": {},
+        "deck": {},
+        "cards": {},
+        "others-cards": {},
+        "study": {},
+        "stats": {},
+        "new-card": {},
+        "profile": {},
+        "security": {},
+        "topics": {},
+        "edit-card": {},
+        "summary": {}
+      }
+    }
+  }
+}

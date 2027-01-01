@@ -5,8 +5,15 @@
   "files": {
     "includes": [
       "tests/api/**",
+      "Recall.Web/*.ts",
+      "Recall.Web/src/**",
+      "Recall.Web/left-out/**",
+      "Recall.Web/tools/**",
+      "!Recall.Web/src/visit/*.js",
       "biome.json",
       "!**/*.md",
+      "!tests/api/*.mjs",
+      "!!labs/lab3",
       "!tests/api/package-lock.json",
       "!!tests/api/playwright-report",
       "!!tests/api/test-results"

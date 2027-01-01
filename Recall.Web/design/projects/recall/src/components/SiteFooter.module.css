@@ -1,0 +1,172 @@
+.footer {
+  position: relative;
+  z-index: 0;
+  container: foot / size;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.footer[data-compact] {
+  container-type: normal;
+  flex: none;
+  min-height: 0;
+  border-top: 1px solid var(--rc-line);
+}
+
+[data-design="olive"] .footer[data-compact] {
+  --rc-ink: var(--ol-ink);
+  --rc-ink-soft: var(--ol-ink);
+}
+
+/* the land cut out along its skyline, so it stands on the page's own ground, and runs out into
+   it at its foot. Two paintings, one by day and one by night; the theme says which one shows. */
+.land {
+  position: relative;
+  flex: 0 1 clamp(9rem, 23cqw, 27rem);
+  min-height: 0;
+  mask-image: linear-gradient(rgb(var(--rc-c-black)) 58%, transparent);
+  user-select: none;
+  pointer-events: none;
+}
+
+.day,
+.night {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 0;
+}
+
+.day {
+  display: var(--rc-by-day, block);
+}
+
+.night {
+  display: var(--rc-by-night, none);
+}
+
+/* the card stands in the middle of it, so there the land runs out */
+.behind {
+  position: absolute;
+  z-index: 0;
+  inset: auto 0 0;
+  display: flex;
+  height: clamp(9rem, 23cqw, 24rem);
+  max-height: 34%;
+  mask-image: linear-gradient(
+    90deg,
+    rgb(var(--rc-c-black)) 18%,
+    transparent 34% 66%,
+    rgb(var(--rc-c-black)) 82%
+  );
+  pointer-events: none;
+}
+
+.behind .land {
+  flex: 1;
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-3) var(--rc-space-5);
+  max-width: var(--rc-page-max);
+  margin: 0 auto;
+  padding: var(--rc-space-4) var(--rc-gutter);
+}
+
+.footer[data-compact] .inner {
+  margin: 0;
+  padding: var(--rc-space-1) 0;
+  gap: var(--rc-space-2);
+}
+
+.brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rc-space-2) var(--rc-space-3);
+}
+
+.name {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-md);
+  font-weight: var(--rc-weight-bold);
+  color: var(--rc-ink);
+}
+
+.meta {
+  color: var(--rc-ink-soft);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-3);
+}
+
+.link {
+  color: var(--rc-ink-soft);
+  text-decoration: none;
+  border-radius: var(--rc-radius-sm);
+  padding: var(--rc-space-1) var(--rc-space-2);
+}
+
+/* a long screen leaves the land a strip, without the links under it */
+@container foot (max-height: 15rem) {
+  .inner {
+    display: none;
+  }
+}
+
+@container foot (max-height: 4rem) {
+  .land {
+    display: none;
+  }
+}
+
+/* a tall window always keeps its skyline */
+@media (min-height: 53rem) {
+  .footer {
+    min-height: 6rem;
+  }
+}
+
+@container siteframe (max-width: 63.99rem) {
+  .behind {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--rc-ink);
+    background: var(--rc-hover);
+  }
+}
+
+@media (pointer: coarse) {
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--rc-target);
+  }
+}
+
+/* a phone held upright has its pages at the bottom (TabBar) */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .nav {
+    display: none;
+  }
+}

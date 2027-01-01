@@ -1,0 +1,214 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rc-space-4);
+  min-width: 0;
+}
+
+.question {
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-2xl);
+  font-variation-settings: "SOFT" 100;
+  font-weight: var(--rc-weight-serif);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* card text renders as paragraphs in the prose box (line-height 1.55, wrapping that leaves
+   one word alone); a question reads as a heading */
+.question :global(p) {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.question:focus-visible,
+.answer:focus-visible {
+  outline: none;
+}
+
+.label {
+  display: block;
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  max-width: var(--rc-measure);
+  color: var(--rc-ink-soft);
+  font-style: italic;
+}
+
+.hint .label {
+  display: inline;
+  margin-right: var(--rc-space-2);
+  font-style: normal;
+}
+
+.answer {
+  display: grid;
+  justify-items: start;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-4);
+  border-left: 3px solid var(--rc-leaf-ink);
+  border-radius: 0 var(--rc-radius-md) var(--rc-radius-md) 0;
+  background: var(--rc-leaf);
+}
+
+.answerText {
+  max-width: var(--rc-measure);
+  color: var(--rc-leaf-ink);
+  width: 100%;
+  font-size: var(--rc-text-prose);
+  overflow-wrap: anywhere;
+}
+
+/* it and what follows keep to the foot, wherever the answer ends */
+.meta {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-2);
+}
+
+.note {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.manage,
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--rc-space-1);
+}
+
+/* Delete reads as on the card row: the danger ink at rest, its tint on hover and focus */
+.manage .delete[data-variant="ghost"] {
+  --btn-ink: var(--rc-danger-ink);
+  --btn-bg-hover: var(--rc-danger);
+}
+
+.manage .delete[data-variant="ghost"]:focus-visible {
+  background: var(--rc-danger);
+}
+
+/* touch: the small buttons stand 8px apart, side by side and row over row, so their 44px
+   hit bands meet instead of overlapping */
+@media (pointer: coarse) {
+  .manage,
+  .group {
+    gap: var(--rc-space-2);
+  }
+}
+
+/* the switch stands in the middle of the window, whatever the two steps' names measure */
+.nav {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--rc-space-2);
+}
+
+.nav > :first-child {
+  justify-self: start;
+}
+
+.nav > :last-child {
+  justify-self: end;
+}
+
+/* a phone: the steps keep only their arrows (names stay for screen readers), so they
+   flank the switch on one row, 8px clear of it, instead of stacking three rows over the
+   card; where the row is narrower than the switch's label it takes two lines */
+@container siteframe (max-width: 30rem) {
+  /* over two rows they begin where all the rest does */
+  .manage,
+  .group {
+    justify-content: flex-start;
+  }
+
+  .manage {
+    margin-inline-start: calc(-1 * var(--rc-space-3));
+  }
+
+  /* inside the button: the slide cuts off what stands left of it */
+  .manage button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .nav {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    container: viewernav / inline-size;
+  }
+
+  .nav > :nth-child(2) {
+    justify-self: center;
+  }
+
+  .hide > :last-child {
+    white-space: normal;
+    text-align: start;
+    text-wrap: balance;
+  }
+
+  .step {
+    min-width: var(--rc-target);
+    padding-inline: var(--rc-space-2);
+  }
+
+  .step span:has(> .stepText) {
+    display: contents;
+  }
+
+  .stepText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* narrower than both arrows beside the switch's two-line label (a very narrow frame): the
+   switch takes a row of its own above them, the arrows keep the row's two ends */
+@container viewernav (max-width: 14rem) {
+  .nav > :first-child {
+    grid-area: 2 / 1;
+  }
+
+  .nav > :nth-child(2) {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  .nav > :last-child {
+    grid-area: 2 / 3;
+  }
+}
+
+/* a card on its way out never makes the window slide */
+.slide {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.slide > .card {
+  touch-action: pan-y pinch-zoom;
+}
+
+.line {
+  width: 100%;
+}

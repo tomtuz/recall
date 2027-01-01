@@ -1,0 +1,40 @@
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-3) clamp(2rem, 5cqi, 4rem);
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.figure dt {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-md, 1rem);
+}
+
+.figure dd {
+  margin: 0;
+  color: var(--t-head, var(--rc-ink));
+  font-family: var(--rc-serif);
+  font-size: calc(2.25rem * var(--rc-type));
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.15;
+}
+
+@container siteframe (max-width: 40rem) {
+  .figures {
+    justify-content: space-between;
+    gap: var(--rc-space-3);
+  }
+
+  .figure dt {
+    font-size: var(--rc-text-sm);
+  }
+
+  .figure dd {
+    font-size: calc(1.75rem * var(--rc-type));
+  }
+}

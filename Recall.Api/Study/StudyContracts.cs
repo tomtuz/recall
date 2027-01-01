@@ -10,16 +10,31 @@ public record ReviewRequest(string Rating);
 // OpenAPI contract gets real success-response schemas from the same shapes.
 public record DifficultyMixDto(double Average, int Hardest);
 
-public record TopicOverviewDto(int Id, string Title, int Position, int CardCount, int DueCount);
+// DueCount and StateBreakdown describe the owner's progress: null for other viewers.
+public record TopicOverviewDto(int Id, string Title, int Position, int CardCount, int? DueCount);
 
 public record CourseOverviewDto(
     CourseDto Course,
     int TopicCount,
     int CardCount,
-    int DueCount,
-    Dictionary<string, int> StateBreakdown,
+    int? DueCount,
+    Dictionary<string, int>? StateBreakdown,
     DifficultyMixDto DifficultyMix,
     List<TopicOverviewDto> Topics
+);
+
+public record DashboardCourseDto(
+    int Id,
+    string Code,
+    string Title,
+    string Visibility,
+    int? CopiedFromId,
+    int TopicCount,
+    int CardCount,
+    int DueCount,
+    int NewCount,
+    int LearningCount,
+    int ReviewCount
 );
 
 public record DashboardDto(
@@ -28,16 +43,19 @@ public record DashboardDto(
     int LearningCount,
     int ReviewCount,
     int CourseCount,
-    Dictionary<string, int> StateBreakdown
+    Dictionary<string, int> StateBreakdown,
+    List<DashboardCourseDto> Courses
 );
 
 public record ReviewQueueItemDto(CardDto Card, Dictionary<string, Link> Links);
 
 public record ReviewQueueDto(List<ReviewQueueItemDto> Data, int Count);
 
+// Card is current. The other fields describe the original press, even after a later review.
 public record CardReviewDto(
     CardDto Card,
     string AppliedRating,
     DateTime NextDueAt,
-    int IntervalDays
+    int IntervalDays,
+    DateTime ReviewedAt
 );

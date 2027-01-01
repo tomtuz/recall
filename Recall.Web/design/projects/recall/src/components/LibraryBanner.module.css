@@ -1,0 +1,94 @@
+.banner {
+  --inset: max(var(--rc-gutter), (100% - 70rem) / 2);
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-4);
+  min-height: 9.5rem;
+  padding: var(--rc-space-5) var(--inset);
+}
+
+.painting {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(58%, 58rem);
+  height: 21rem;
+  background: var(--pic-day-terrace) 100% 12% / cover no-repeat;
+  mask-image:
+    linear-gradient(90deg, transparent, rgb(var(--rc-c-black)) 34%),
+    linear-gradient(rgb(var(--rc-c-black)) 58%, transparent 98%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.branch {
+  top: -2rem;
+  right: -2rem;
+  width: 15rem;
+}
+
+:is([data-design="night"], [data-design="charcoal"]) .banner {
+  border-bottom: 1px solid var(--rc-line);
+}
+
+:is([data-design="night"], [data-design="charcoal"]) .painting {
+  width: min(66%, 62rem);
+  height: 100%;
+  background-image: url("../assets/themes/night-terrace.webp");
+  background-position: 100% 50%;
+  mask-image: linear-gradient(90deg, transparent, rgb(var(--rc-c-black)) 40%);
+}
+
+:is([data-design="night"], [data-design="charcoal"]) .branch {
+  display: none;
+}
+
+/* An explicit page background replaces the terrace. */
+:is([data-room], [data-theme-background]) .banner .painting {
+  display: none;
+}
+
+.text,
+.action {
+  position: relative;
+}
+
+.title {
+  margin: 0;
+  color: var(--t-head);
+  font-family: var(--rc-serif);
+  font-size: calc(clamp(2.1rem, 1.4rem + 2cqi, 3rem) * var(--rc-type));
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.note {
+  margin: var(--rc-space-1) 0 0;
+  color: var(--rc-ink-soft);
+}
+
+.action {
+  margin-left: auto;
+}
+
+/* a low window belongs to the decks */
+@media (max-height: 40rem) {
+  .banner {
+    min-height: 0;
+    padding-block: var(--rc-space-3);
+  }
+}
+
+@container siteframe (max-width: 48rem) {
+  .painting {
+    width: 100%;
+    opacity: 0.35;
+  }
+
+  .action {
+    margin-left: 0;
+  }
+}

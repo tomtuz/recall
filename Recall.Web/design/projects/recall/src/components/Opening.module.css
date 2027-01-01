@@ -1,0 +1,69 @@
+.opening {
+  composes: opening from "../paints.module.css";
+  display: grid;
+  place-items: center;
+  min-height: 60dvh;
+}
+
+/* the ground the theme will have, so nothing flashes when it comes */
+.opening[data-scheme] {
+  position: fixed;
+  inset: 0;
+  z-index: 60; /* over the page's bars, which come with the page */
+  color-scheme: light;
+  background: var(--ground);
+}
+
+.opening[data-scheme="dark"] {
+  color-scheme: dark;
+}
+
+.ring {
+  position: relative;
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.mark {
+  animation: come 240ms 200ms both ease-out;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+.ring::before,
+.ring::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  content: "";
+}
+
+.ring::before {
+  box-shadow: inset 0 0 0 1px var(--track);
+}
+
+/* a stroke that thins out behind its bright head */
+.ring::after {
+  background:
+    radial-gradient(circle at 50% 1.25px, var(--gilt) 1.25px, transparent 1.75px),
+    conic-gradient(transparent 25%, var(--gilt));
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), black calc(100% - 2.5px));
+  animation: turn 1.5s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring::after {
+    animation-play-state: paused;
+  }
+}

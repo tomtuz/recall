@@ -1,0 +1,29 @@
+.kept {
+  display: grid;
+  margin: 0;
+  gap: var(--rc-space-3);
+  font-size: var(--rc-text-sm);
+  line-height: 1.45;
+}
+
+.kept dt {
+  color: var(--rc-ink);
+  font-weight: 600;
+}
+
+.kept dd {
+  margin: 0;
+  color: var(--rc-ink-soft);
+  text-wrap: pretty;
+}
+
+.kept button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rc-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}

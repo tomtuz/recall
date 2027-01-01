@@ -1,0 +1,87 @@
+.controls,
+.slider,
+.pair label,
+.meter ol {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+}
+.controls {
+  gap: 0.8rem;
+  align-content: start;
+}
+.controls button {
+  font: inherit;
+  color: inherit;
+  background: var(--rc-surface);
+  min-width: 0;
+  border: 1px solid var(--rc-control-line);
+  min-height: 44px;
+  padding: 0.42rem 0.65rem;
+  border-radius: var(--rc-radius-sm);
+  cursor: pointer;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.pair select {
+  width: 100%;
+  min-height: 44px;
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  font: inherit;
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  padding: 0.45rem;
+}
+.slider {
+  grid-template-columns: 1fr auto;
+  gap: 0;
+}
+.slider input {
+  width: 100%;
+  margin: 0;
+  grid-column: 1 / -1;
+  min-height: 36px;
+  accent-color: var(--rc-strong);
+}
+.slider output,
+.meter {
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  border-block: 1px solid var(--rc-line);
+}
+.meter summary {
+  padding-block: 0.75rem;
+  cursor: pointer;
+}
+.meter label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}
+.meter input {
+  accent-color: var(--rc-strong);
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.meter ol {
+  padding: 0;
+  list-style: none;
+  font-size: 0.86rem;
+  max-height: 14rem;
+  overflow: auto;
+}
+.meter li {
+  border-left: 2px solid var(--rc-strong);
+  padding-inline-start: 0.55rem;
+}
+.meter p {
+  margin-block: 0.55rem;
+  color: var(--rc-ink-soft);
+  font-size: 0.84rem;
+}

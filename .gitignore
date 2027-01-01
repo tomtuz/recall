@@ -1,14 +1,19 @@
 # Build output
-**/bin/
-**/obj/
-**/node_modules/
-**/dist/
+node_modules/
+dist/
+dist-android/
+build/
+bin/
+obj/
+coverage/
 .artifacts/
+.cache/
 *.user
 *.suo
-.vs/
-.vscode/
+*.tsbuildinfo
 *.log
+.vs/
+.DS_Store
 
 # Python
 __pycache__/
@@ -23,10 +28,9 @@ __pycache__/
 *.sqlite
 *.sqlite-*
 
-# Local-only working files: agent instructions and the docs/ notes. Never committed or pushed.
+# Local-only working files: agent instructions, the docs/ notes and editor settings. Never committed or pushed.
 AGENTS.md
 **/AGENTS.md
 /docs/
-
-# IDE exclusions
-.zed
+.zed/
+.vscode/

@@ -1,0 +1,123 @@
+/* one height while searching, so the window never jumps */
+dialog.window[data-size="lg"] {
+  --dialog-width: 64rem;
+
+  height: min(46rem, 100dvh - 4rem);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgb(var(--rc-c-milk) / 16%),
+    0 1.6rem 3.5rem -1rem rgb(18 10 6 / 46%);
+}
+
+/* its head, facts and search stay; only the cards scroll */
+.window > div:first-child {
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.window > div:first-child > div {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: var(--rc-space-6);
+  min-height: 0;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rc-space-3);
+  min-width: 0;
+  min-height: 0;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-2);
+}
+
+.search {
+  flex: 1 1 12rem;
+}
+
+.sort {
+  padding-inline: var(--rc-space-3);
+  font-size: var(--rc-text-sm);
+}
+
+.topics {
+  align-self: start;
+  max-width: 100%;
+}
+
+/* a little wider than the tools, so the thumb stands beside the menus */
+.list {
+  flex: 1;
+  margin-right: calc(-1 * var(--rc-space-4));
+}
+
+.cards {
+  margin: 0;
+  padding: 0 var(--rc-space-4) var(--rc-space-5) 0;
+  list-style: none;
+}
+
+.first {
+  display: grid;
+  align-content: center;
+  padding-right: var(--rc-space-4);
+}
+.first .cards {
+  display: none;
+}
+
+.due {
+  margin-right: 0.55rem;
+  color: light-dark(rgb(var(--rc-c-rust)), rgb(var(--rc-c-amber)));
+  font-weight: var(--rc-weight-medium);
+}
+
+.none {
+  padding: var(--rc-space-6) 0;
+  color: var(--rc-ink-soft);
+  text-align: center;
+}
+
+/* on a phone the facts are hidden, so their last line stands under the name */
+.changed {
+  display: none;
+}
+
+/* a phone: the topics are in DeckBar's menu */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .side {
+    flex: 1;
+    gap: 0;
+  }
+
+  .topics {
+    display: none;
+  }
+
+  .changed {
+    display: block;
+    padding-bottom: var(--rc-space-2);
+  }
+
+  .cards {
+    padding-bottom: 0;
+  }
+}
+
+@container siteframe (max-width: 48rem) {
+  .window > div:first-child > div {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--rc-space-4);
+  }
+
+  .search {
+    flex-basis: 100%;
+  }
+}

@@ -1,0 +1,135 @@
+.stage {
+  overflow: clip;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+}
+
+.painting {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* the shade behind the words is part of the picture: no blur, nothing to work out anew */
+  background:
+    linear-gradient(
+      90deg,
+      rgb(var(--rc-c-night-shade) / 62%),
+      rgb(var(--rc-c-night-shade) / 48%) 38%,
+      rgb(var(--rc-c-night-shade) / 0%) 66%
+    ),
+    #1a1613 var(--pic-colonnade-front) 50% 42% / cover no-repeat;
+}
+
+[data-room] .painting,
+[data-ground] .painting,
+[data-front-background] .painting,
+[data-front-illustration="off"] .painting {
+  display: none;
+}
+
+.front {
+  --sample-tall: clamp(21rem, 100dvh - 31rem, 24rem);
+
+  display: grid;
+  /* the card as wide as its height makes it (SampleCard), the words the rest */
+  grid-template-columns: minmax(0, 1fr) minmax(
+      0,
+      min(52%, var(--own-card-w, calc(var(--sample-tall) * 1.586)))
+    );
+  align-items: center;
+  gap: clamp(2rem, 5cqi, 4rem);
+  width: min(100%, 84rem);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: var(--rc-space-6) var(--rc-gutter);
+}
+
+/* a soft shadow right under the words: columns and railing go quiet there, the rest stays bright */
+.front > :first-child {
+  position: relative;
+  text-shadow: 0 1px 0.75rem rgb(var(--rc-c-night-shade) / 60%);
+}
+
+/* The colonnade painting has a dark veil even under a light theme. */
+.painting + .front {
+  color-scheme: dark;
+}
+
+:is([data-ground], [data-front-background], [data-front-illustration="off"]) .front {
+  color-scheme: inherit;
+}
+
+.front > :first-child::before {
+  content: "";
+  position: absolute;
+  inset: -8rem -7rem -8rem -24rem;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--rc-c-night-shade) / 84%) 0%,
+    rgb(var(--rc-c-night-shade) / 81%) 45%,
+    rgb(var(--rc-c-night-shade) / 58%) 70%,
+    rgb(var(--rc-c-night-shade) / 20%) 88%,
+    rgb(var(--rc-c-night-shade) / 0%) 100%
+  );
+  pointer-events: none;
+}
+
+:is([data-ground], [data-front-background], [data-front-illustration="off"]) .front > :first-child {
+  text-shadow: none;
+}
+
+:is([data-ground], [data-front-background], [data-front-illustration="off"])
+  .front
+  > :first-child::before {
+  display: none;
+}
+
+@container siteframe (max-width: 60rem) {
+  .front {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--rc-space-6);
+  }
+
+  /* a phone held upright: the words and the whole card on one screen */
+  @media (max-width: 40rem) and (min-height: 26rem) {
+    .front {
+      gap: var(--rc-space-3);
+      padding-block: var(--rc-space-5) var(--rc-space-3);
+    }
+  }
+
+  .front > :first-child::before {
+    display: none;
+  }
+
+  .painting {
+    background:
+      linear-gradient(
+        rgb(var(--rc-c-night-shade) / 84%),
+        rgb(var(--rc-c-night-shade) / 78%) 38%,
+        rgb(var(--rc-c-night-shade) / 20%) 62%
+      ),
+      #1a1613 var(--pic-colonnade-front) 52% 50% / cover no-repeat;
+  }
+}
+
+/* one phone screen: the words and the card are one group, a little above the middle */
+@container siteframe (max-width: 40rem) {
+  [data-screens] .front {
+    grid-template-rows: minmax(0, 2fr) auto auto minmax(0, 3fr);
+    align-items: stretch;
+    row-gap: 0;
+    padding-block: 1rem;
+  }
+
+  [data-screens] .front > :first-child {
+    grid-row: 2;
+  }
+
+  [data-screens] .front > :last-child {
+    grid-row: 3;
+    margin-top: clamp(1.5rem, 5dvh, 2.5rem);
+  }
+}

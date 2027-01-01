@@ -4,17 +4,35 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <UserSecretsId>3cd62803-3012-4b5b-96a8-fd3b821b45e1</UserSecretsId>
+    <!-- The local Jwt:Secret lives in user secrets, never in git. -->
+    <UserSecretsId>recall-api</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.12" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="Otp.NET" Version="1.4.1" />
+    <PackageReference Include="QRCoder" Version="1.8.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <!-- Transitive (JwtBearer); pinned to the fix for GHSA-jhxf-6qff-p2jg. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Recall.Api.Data" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="SeedData\*.json" />
+    <EmbeddedResource Include="Pages\not-found.html" LogicalName="not-found.html" />
+  </ItemGroup>
+  <!-- Demo data only in Debug builds, or when a test run of a Release build asks for it. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug' Or '$(RecallTestSeed)' == 'true'">
+    <EmbeddedResource Include="SeedData\*.json" />
   </ItemGroup>
 </Project>

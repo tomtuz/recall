@@ -25,18 +25,4 @@ public static class BrowserSecurity
                 }
             )
         );
-
-    /// <summary>Every response, errors included: browsers must never sniff JSON as HTML (OWASP REST).</summary>
-    public static IApplicationBuilder UseNoSniff(this IApplicationBuilder app) =>
-        app.Use(
-            (context, next) =>
-            {
-                context.Response.OnStarting(() =>
-                {
-                    context.Response.Headers.XContentTypeOptions = "nosniff";
-                    return Task.CompletedTask;
-                });
-                return next(context);
-            }
-        );
 }

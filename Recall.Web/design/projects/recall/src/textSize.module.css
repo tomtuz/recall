@@ -1,0 +1,44 @@
+/* The reader's text size (textSize.ts). --rc-type multiplies titles and questions, --rc-type-sm the
+   text under them: that is small already, so it changes less. A phone starts lower: its titles
+   have a third of the width, and phones often enlarge letters by themselves. */
+.size {
+  --rc-type: 1;
+  --rc-type-sm: 1;
+}
+
+.size[data-text="small"] {
+  --rc-type: 0.9;
+  --rc-type-sm: 0.93;
+}
+
+.size[data-text="large"] {
+  --rc-type: 1.1;
+  --rc-type-sm: 1.08;
+}
+
+.size[data-text="largest"] {
+  --rc-type: 1.2;
+  --rc-type-sm: 1.16;
+}
+
+@media (max-width: 40rem) {
+  .size {
+    --rc-type: 0.86;
+    --rc-type-sm: 0.93;
+  }
+
+  .size[data-text="small"] {
+    --rc-type: 0.78;
+    --rc-type-sm: 0.87;
+  }
+
+  .size[data-text="large"] {
+    --rc-type: 1;
+    --rc-type-sm: 1;
+  }
+
+  .size[data-text="largest"] {
+    --rc-type: 1.12;
+    --rc-type-sm: 1.12;
+  }
+}

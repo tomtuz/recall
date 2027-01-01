@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
+    "test:registration": "node run-registration.mjs",
     "show-report": "playwright show-report",
     "lint": "biome check . && oxlint",
     "fix": "biome check --write . && oxlint --fix",

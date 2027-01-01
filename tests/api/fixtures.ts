@@ -15,12 +15,14 @@ export async function registerAndLogin(request: APIRequestContext) {
   expect(registered.user.email).toBe(credentials.email);
   expect(registered.user.role).toBe('Contributor');
 
-  const login = await request.post('/api/v1/auth/login', { data: credentials });
+  // Login takes only email + password (+ totpCode): unknown properties are a 400.
+  const { email, password } = credentials;
+  const login = await request.post('/api/v1/auth/login', { data: { email, password } });
   expect(login.status()).toBe(200);
   const session = await login.json();
   expect(session.user.id).toBe(registered.user.id);
   expect(typeof session.accessToken === 'string' && session.accessToken.length > 0).toBe(true);
-  return { ...session, headers: { Authorization: `Bearer ${session.accessToken}` } };
+  return { ...session, credentials, headers: { Authorization: `Bearer ${session.accessToken}` } };
 }
 
 /** A created API resource: every one has an id; other fields are checked with expect(). */

@@ -1,0 +1,113 @@
+.bulk {
+  display: grid;
+  gap: var(--rc-space-3);
+  min-width: 0;
+}
+
+.source {
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-sm);
+  line-height: 1.6;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* Pasted cards keep one line each (the box scrolls sideways); the example wraps inside the
+   padding instead, so a narrow box never cuts it off, and its continued lines are indented,
+   so each example card still starts at the edge. */
+.source::placeholder {
+  white-space: pre-wrap;
+  text-indent: 2ch hanging each-line;
+}
+
+.help {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+.help code {
+  padding: 0 0.2rem;
+  border-radius: 0.25rem;
+  background: var(--rc-sunk);
+  color: var(--rc-ink);
+  font-family: var(--rc-mono);
+}
+
+.preview {
+  display: grid;
+  gap: var(--rc-space-3);
+  padding: var(--rc-space-3);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-sunk);
+}
+
+.previewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-2);
+}
+
+.counts {
+  font-size: var(--rc-text-sm);
+}
+
+.counts strong {
+  font-weight: var(--rc-weight-bold);
+}
+
+.list {
+  display: grid;
+  gap: 1px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-line);
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--rc-space-1);
+  padding: var(--rc-space-2) var(--rc-space-3);
+  background: var(--rc-surface);
+  font-size: var(--rc-text-sm);
+  overflow-wrap: anywhere;
+}
+
+.q {
+  font-weight: var(--rc-weight-medium);
+}
+
+.a {
+  color: var(--rc-ink-soft);
+}
+
+.more {
+  padding: var(--rc-space-2) var(--rc-space-3);
+  background: var(--rc-surface);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+.problems {
+  display: grid;
+  gap: var(--rc-space-1);
+  padding: 0;
+  list-style: none;
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-xs);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@container siteframe (min-width: 48rem) {
+  .item {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--rc-space-4);
+  }
+}

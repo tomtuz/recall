@@ -30,14 +30,18 @@ public static class TopicMappings
             t.Summary,
             t.CreatedAt,
             t.UpdatedAt,
-            new()
-            {
-                ["self"] = Links.Self($"/api/v1/topics/{t.Id}"),
-                ["update"] = Links.Patch($"/api/v1/topics/{t.Id}"),
-                ["delete"] = Links.Delete($"/api/v1/topics/{t.Id}"),
-                ["course"] = Links.Self($"/api/v1/courses/{t.CourseId}"),
-                ["cards"] = Links.Self($"/api/v1/topics/{t.Id}/cards"),
-                ["createCard"] = Links.Post($"/api/v1/topics/{t.Id}/cards"),
-            }
+            TopicLinks(t.Id, t.CourseId)
         );
+
+    /// <summary>Hypermedia: what a client can do next.</summary>
+    public static Dictionary<string, Link> TopicLinks(int id, int courseId) =>
+        new()
+        {
+            ["self"] = Links.Self($"/api/v1/topics/{id}"),
+            ["update"] = Links.Patch($"/api/v1/topics/{id}"),
+            ["delete"] = Links.Delete($"/api/v1/topics/{id}"),
+            ["course"] = Links.Self($"/api/v1/courses/{courseId}"),
+            ["cards"] = Links.Self($"/api/v1/topics/{id}/cards"),
+            ["createCard"] = Links.Post($"/api/v1/topics/{id}/cards"),
+        };
 }

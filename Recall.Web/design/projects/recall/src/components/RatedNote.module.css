@@ -1,0 +1,39 @@
+.note {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr);
+  align-items: center;
+  gap: var(--rc-space-4);
+  box-sizing: border-box;
+  width: min(100%, 28rem);
+  min-height: 3.75rem;
+  margin-inline: auto;
+  padding: 0 0 0 var(--rc-space-4);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+}
+
+.note > button {
+  min-height: 3.75rem;
+}
+
+.note[data-hidden] {
+  visibility: hidden;
+}
+
+/* as slim as the row it takes the place of (StudyFoot) */
+@media (max-width: 40rem), (max-height: 30rem) {
+  .note {
+    min-height: 3rem;
+    border: 1px solid var(--rc-line);
+    border-radius: var(--foot-round, 0.9rem);
+    overflow: hidden;
+  }
+
+  .note > button {
+    min-height: calc(3rem - 2px);
+    border-radius: 0;
+    outline-offset: -4px;
+  }
+}

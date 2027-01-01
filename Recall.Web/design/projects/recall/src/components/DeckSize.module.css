@@ -1,0 +1,26 @@
+/* the session's cards as they are when they show everything: laid out like the real one, never seen */
+.cards {
+  position: absolute;
+  inset: 0 var(--rc-gutter) auto;
+  display: grid;
+  justify-items: center;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cards .card {
+  max-width: 100%;
+}
+
+.cards .paper {
+  min-height: 0;
+  max-height: none;
+}
+
+/* as high as the page lets a card be */
+.room {
+  position: absolute;
+  height: var(--card-room);
+}

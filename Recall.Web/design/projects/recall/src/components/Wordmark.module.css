@@ -1,0 +1,17 @@
+.word {
+  display: inline-flex;
+  font-size: var(--rc-text-title-sm);
+  line-height: 1;
+}
+
+/* a dot over the letters stands above the line */
+.word svg {
+  flex: none;
+  height: 1em;
+  overflow: visible;
+  fill: currentColor;
+}
+
+.word .dot {
+  fill: var(--rc-dot, rgb(var(--rc-c-ember)));
+}

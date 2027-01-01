@@ -1,0 +1,204 @@
+{
+  "users": [
+    {"key": "admin", "email": "admin@recall.local", "name": "Recall Admin", "role": "Administrator", "password": "Admin123!"},
+    {"key": "author", "email": "author@recall.local", "name": "Jonas Author", "role": "Contributor", "password": "Author123!"},
+    {"key": "learner", "email": "learner@recall.local", "name": "Ruta Learner", "role": "Contributor", "password": "Learner123!"},
+    {"key": "giedre", "email": "giedre@recall.local", "name": "Giedrė Kavaliauskaitė", "role": "Contributor", "password": "Giedre123!"},
+    {"key": "marius", "email": "marius@recall.local", "name": "Marius Petrauskas", "role": "Contributor", "password": "Marius123!"},
+    {"key": "ona", "email": "ona@recall.local", "name": "Ona Naujokė", "role": "Contributor", "password": "Ona12345!"}
+  ],
+  "courses": [
+    {"owner": "author", "key": "WEB-2026", "title": "Web Application Design", "description": "REST, API design and web application architecture.", "visibility": "Public", "createdDaysAgo": 40, "topics": [
+      {"title": "REST principles", "summary": "Resources, representations, uniform interface.", "cards": [
+        {"q": "What does stateless mean in REST?", "a": "Each request contains all information needed to process it; the server keeps no client session state.", "hint": "Think about what the server stores between requests.", "difficulty": 2, "tags": "rest,theory", "srs": "new"},
+        {"q": "Which HTTP method should create a resource?", "a": "POST to the resource collection URI; the server assigns the id and returns 201 with a Location header.", "hint": "Not GET.", "difficulty": 1, "tags": "rest,http", "srs": "due-review"},
+        {"q": "What is HATEOAS?", "a": "Hypermedia as the Engine of Application State: responses include links so the client can discover available transitions.", "hint": "Hypermedia controls.", "difficulty": 4, "tags": "rest,hypermedia", "srs": "due-learning"},
+        {"q": "Why should PUT be idempotent?", "a": "So that repeating the same request has the same effect as performing it once — safe for retries.", "hint": "Idempotence definition.", "difficulty": 3, "tags": "rest,http", "srs": "later"},
+        {"q": "Give an example of a hierarchical REST URI.", "a": "GET /courses/3/topics/7/cards — the path scopes the collection by its parents.", "hint": "Nesting.", "difficulty": 2, "tags": "rest,uri", "srs": "new"},
+        {"q": "Which status code means the resource was created?", "a": "201 Created, with the Location header pointing at the new resource.", "hint": "2xx family.", "difficulty": 1, "tags": "rest,status", "srs": "due-review"}
+      ]},
+      {"title": "Authentication", "summary": "JWT, OAuth2, session management.", "cards": [
+        {"q": "What claims does a typical JWT access token carry?", "a": "iss, sub (user id), role, iat and exp at minimum.", "hint": "Think of the payload fields.", "difficulty": 2, "tags": "auth,jwt", "srs": "due-learning"},
+        {"q": "Why use short-lived access tokens with refresh tokens?", "a": "A stolen access token expires quickly; the refresh token is stored server-side and can be rotated or revoked.", "hint": "Blast radius.", "difficulty": 3, "tags": "auth,jwt", "srs": "later"},
+        {"q": "What is OAuth2 used for?", "a": "Delegated authorization: granting a client limited access to resources without sharing the owner's credentials.", "hint": "Authorization, not authentication.", "difficulty": 3, "tags": "auth,oauth", "srs": "new"},
+        {"q": "Where should a refresh token be stored in a browser?", "a": "In an HttpOnly, Secure cookie so JavaScript cannot read it; never in localStorage.", "hint": "XSS.", "difficulty": 2, "tags": "auth,security", "srs": "due-review"},
+        {"q": "What does 403 mean?", "a": "The server understood the request and the caller is authenticated, but refuses to authorize the action.", "hint": "Not 401.", "difficulty": 1, "tags": "auth,status", "srs": "due-learning"}
+      ]}
+    ]},
+    {"owner": "author", "key": "DB-101", "title": "Database Fundamentals", "description": "Relational model, SQL and transactions.", "visibility": "Public", "createdDaysAgo": 38, "topics": [
+      {"title": "SQL basics", "summary": "SELECT, JOIN, GROUP BY.", "cards": [
+        {"q": "What does GROUP BY do?", "a": "Groups rows with equal values so aggregate functions (COUNT, SUM, AVG) can be applied per group.", "hint": "Aggregation.", "difficulty": 2, "tags": "sql,aggregation", "srs": "later"},
+        {"q": "Difference between INNER and LEFT JOIN?", "a": "INNER JOIN keeps only matching rows; LEFT JOIN keeps all left rows, filling the right side with NULLs when there is no match.", "hint": "Unmatched rows.", "difficulty": 2, "tags": "sql,join", "srs": "new"},
+        {"q": "What is a primary key?", "a": "A column or column set that uniquely identifies each row; it is NOT NULL and unique.", "hint": "Identity.", "difficulty": 1, "tags": "sql,modeling", "srs": "due-review"},
+        {"q": "Why use parameterized queries?", "a": "To prevent SQL injection — user input is passed as data, never concatenated into SQL text.", "hint": "Injection.", "difficulty": 2, "tags": "sql,security", "srs": "due-learning"},
+        {"q": "What does an index trade off?", "a": "Faster reads (lookups, joins) in exchange for extra storage and slower writes.", "hint": "No free lunch.", "difficulty": 3, "tags": "sql,performance", "srs": "later"}
+      ]},
+      {"title": "Normalization", "summary": "1NF, 2NF, 3NF.", "cards": [
+        {"q": "What does 3NF require?", "a": "Every non-key column depends on the key, the whole key and nothing but the key.", "hint": "Transitive dependencies.", "difficulty": 4, "tags": "db,normalization", "srs": "new"},
+        {"q": "What is a transitive dependency?", "a": "When a non-key column depends on another non-key column instead of the key alone.", "hint": "A -> B -> C.", "difficulty": 4, "tags": "db,normalization", "srs": "due-review"},
+        {"q": "Why normalize at all?", "a": "To reduce redundancy and update/insert/delete anomalies.", "hint": "Anomalies.", "difficulty": 3, "tags": "db,normalization", "srs": "due-learning"},
+        {"q": "When is denormalization acceptable?", "a": "For read performance in reporting or hot paths, done consciously after measuring.", "hint": "Trade-off.", "difficulty": 4, "tags": "db,normalization", "srs": "later"}
+      ]}
+    ]},
+    {"owner": "admin", "key": "MATH-1", "title": "Linear Algebra", "description": "Vectors, matrices and their applications.", "visibility": "Public", "createdDaysAgo": 60, "topics": [
+      {"title": "Vectors", "summary": "Vector operations and geometry.", "cards": [
+        {"q": "What is the dot product used for?", "a": "Computing projections and testing orthogonality: a·b = |a||b|cos(theta).", "hint": "Projection.", "difficulty": 3, "tags": "math,vectors", "srs": "new"},
+        {"q": "When are two vectors orthogonal?", "a": "When their dot product is zero (and both are non-zero).", "hint": "90 degrees.", "difficulty": 2, "tags": "math,vectors", "srs": "due-review"}
+      ]},
+      {"title": "Matrices", "summary": "Matrix multiplication, determinants.", "cards": [
+        {"q": "What does a determinant of 0 mean?", "a": "The matrix is singular — not invertible; the columns are linearly dependent.", "hint": "Invertibility.", "difficulty": 3, "tags": "math,matrices", "srs": "due-learning"},
+        {"q": "What is matrix multiplication, informally?", "a": "Rows of the first matrix dot-multiplied with columns of the second.", "hint": "Row times column.", "difficulty": 2, "tags": "math,matrices", "srs": "later"}
+      ]}
+    ]},
+    {"owner": "admin", "key": "HIST-2", "title": "History of Computing", "description": "From Babbage to the cloud.", "visibility": "Public", "createdDaysAgo": 55, "topics": [
+      {"title": "Early computing", "summary": "Babbage, Lovelace, ENIAC.", "cards": [
+        {"q": "Who is considered the first programmer?", "a": "Ada Lovelace — she wrote an algorithm for Babbage's Analytical Engine.", "hint": "Analytical Engine.", "difficulty": 2, "tags": "history", "srs": "new"},
+        {"q": "What was ENIAC?", "a": "The first general-purpose electronic computer (1945), programmed by rewiring panels.", "hint": "Electronic.", "difficulty": 2, "tags": "history", "srs": "due-review"}
+      ]},
+      {"title": "Modern era", "summary": "Personal computers, the web, cloud.", "cards": [
+        {"q": "What did the WWW popularize?", "a": "Hypertext documents linked over the internet via HTTP and URLs.", "hint": "Tim Berners-Lee, 1989.", "difficulty": 1, "tags": "history,web", "srs": "due-learning"},
+        {"q": "What defines cloud computing?", "a": "On-demand, elastic, metered computing resources managed by a provider.", "hint": "NIST definition.", "difficulty": 3, "tags": "history,cloud", "srs": "later"}
+      ]}
+    ]},
+    {"owner": "author", "key": "JS-DEV", "title": "JavaScript in Depth", "description": "Closures, event loop, async patterns.", "visibility": "Public", "createdDaysAgo": 30, "topics": [
+      {"title": "Closures", "summary": "Lexical scope and closure patterns.", "cards": [
+        {"q": "What is a closure?", "a": "A function together with the captured variables from its defining lexical scope.", "hint": "Function + environment.", "difficulty": 3, "tags": "js,closures", "srs": "new"},
+        {"q": "Why does a loop variable leak in classic var-based closures?", "a": "var is function-scoped, so all closures share the same binding; let gives each iteration its own.", "hint": "var vs let.", "difficulty": 4, "tags": "js,closures", "srs": "due-review"}
+      ]},
+      {"title": "Async patterns", "summary": "Promises, async/await, event loop.", "cards": [
+        {"q": "What does the event loop enable?", "a": "Single-threaded concurrency: async operations resume via callbacks when their I/O completes.", "hint": "Non-blocking.", "difficulty": 3, "tags": "js,async", "srs": "due-learning"},
+        {"q": "What does async/await compile down to?", "a": "Promise chains — await is syntax sugar over .then/.catch continuations.", "hint": "Sugar.", "difficulty": 2, "tags": "js,async", "srs": "later"}
+      ]}
+    ]},
+    {"owner": "learner", "key": "PRIV-1", "title": "My Private Notes", "description": "Private course: only the owner and the administrators see it.", "visibility": "Private", "createdDaysAgo": 20, "topics": [
+      {"title": "Draft ideas", "summary": "Not published anywhere else.", "cards": [
+        {"q": "Why is this card private?", "a": "Its course is private, so only its owner and the administrators can see it.", "hint": "Visibility.", "difficulty": 1, "tags": "meta", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "giedre", "key": "CHEM-1", "title": "Organic Chemistry", "description": "Functional groups, reactions and naming.", "visibility": "Public", "createdDaysAgo": 18, "topics": [
+      {"title": "Functional groups", "summary": "Recognise the reactive part of a molecule.", "cards": [
+        {"q": "Which functional group defines an alcohol?", "a": "A hydroxyl group (-OH) bonded to a saturated carbon.", "hint": "OH", "difficulty": 1, "tags": "chem,groups", "srs": "due-review"},
+        {"q": "What makes a carboxylic acid acidic?", "a": "The -COOH group donates a proton; the carboxylate anion is stabilised by resonance.", "hint": "Resonance.", "difficulty": 3, "tags": "chem,groups,acids", "srs": "later"},
+        {"q": "How do aldehydes differ from ketones?", "a": "In an aldehyde the carbonyl carbon carries a hydrogen (chain end); in a ketone it sits between two carbons.", "hint": "Where is the C=O?", "difficulty": 2, "tags": "chem,groups", "srs": "new"},
+        {"q": "What is an ester formed from?", "a": "A carboxylic acid and an alcohol, releasing water (esterification).", "hint": null, "difficulty": 2, "tags": "chem,reactions", "srs": "relearning"}
+      ]},
+      {"title": "Reaction types", "summary": "Substitution, addition, elimination.", "cards": [
+        {"q": "What happens in an addition reaction?", "a": "Atoms add across a double or triple bond, which becomes a single bond.", "hint": null, "difficulty": 2, "tags": "chem,reactions", "srs": "due-learning"},
+        {"q": "What is the difference between SN1 and SN2?", "a": "SN1 goes through a carbocation in two steps; SN2 is one concerted step with backside attack.", "hint": "Molecularity.", "difficulty": 5, "tags": "chem,reactions,mechanisms", "srs": "new"},
+        {"q": "What does an elimination reaction produce?", "a": "A double bond, by removing atoms from adjacent carbons.", "hint": null, "difficulty": 3, "tags": "chem,reactions", "srs": "mastered"}
+      ]}
+    ]},
+    {"owner": "giedre", "key": "LT-RAS", "title": "Lietuvių kalbos rašyba", "description": "Nosinės raidės, skyryba ir dažnos klaidos.", "visibility": "Public", "createdDaysAgo": 12, "topics": [
+      {"title": "Nosinės raidės", "summary": "Kada rašome ą, ę, į, ų.", "cards": [
+        {"q": "Kaip rašomas žodžio „ranka“ vienaskaitos galininkas?", "a": "Ranką: vienaskaitos galininko galūnė -ą.", "hint": "Ką?", "difficulty": 1, "tags": "lietuvių,nosinės", "srs": "due-review"},
+        {"q": "Kokia galūnė rašoma daugiskaitos kilmininke („gerų“, „knygų“)?", "a": "-ų: daugiskaitos kilmininko galūnė rašoma su nosine.", "hint": "Ko?", "difficulty": 2, "tags": "lietuvių,nosinės", "srs": "new"},
+        {"q": "Kaip rašomas priešdėlis žodžiuose „įeiti“, „įrašas“?", "a": "Su nosine: priešdėlis į-.", "hint": null, "difficulty": 3, "tags": "lietuvių,nosinės", "srs": "later"}
+      ]},
+      {"title": "Skyryba", "summary": "Kableliai sudėtiniuose sakiniuose.", "cards": [
+        {"q": "Ar dedamas kablelis prieš jungtuką „kad“?", "a": "Taip, šalutinis sakinys su „kad“ išskiriamas kableliu.", "hint": null, "difficulty": 2, "tags": "lietuvių,skyryba", "srs": "due-learning"},
+        {"q": "Ar skiriamos kableliu vienarūšės dalys, sujungtos vienu „ir“?", "a": "Ne, vienas jungtukas „ir“ kablelio nereikalauja.", "hint": null, "difficulty": 2, "tags": "lietuvių,skyryba", "srs": "new"},
+        {"q": "Kaip išskiriamas įterpinys „žinoma“?", "a": "Kableliais iš abiejų pusių.", "hint": null, "difficulty": 3, "tags": "lietuvių,skyryba", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "giedre", "key": "EXAM-CHEM", "title": "Chemistry exam drill", "description": "Last-week revision before the exam.", "visibility": "Private", "createdDaysAgo": 3, "topics": [
+      {"title": "Formulas to memorise", "summary": "Numbers and laws for the exam sheet.", "cards": [
+        {"q": "Molar mass of water?", "a": "About 18 g/mol (2 x 1 + 16).", "hint": null, "difficulty": 1, "tags": "chem,exam", "srs": "due-review"},
+        {"q": "What is Avogadro's number?", "a": "6.022 x 10^23 particles per mole.", "hint": null, "difficulty": 1, "tags": "chem,exam", "srs": "due-learning"},
+        {"q": "State the ideal gas law.", "a": "pV = nRT.", "hint": null, "difficulty": 2, "tags": "chem,exam", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "giedre", "key": "BIO-1", "title": "Cell Biology", "description": "Cell structure and energy.", "visibility": "Public", "createdDaysAgo": 33, "topics": [
+      {"title": "Cell structure", "summary": "Organelles and their jobs.", "cards": [
+        {"q": "What does the mitochondrion do?", "a": "Produces most of the cell's ATP through cellular respiration.", "hint": "Powerhouse.", "difficulty": 1, "tags": "biology,cells", "srs": "mastered"},
+        {"q": "Prokaryote vs eukaryote?", "a": "Eukaryotic cells have a nucleus and membrane-bound organelles; prokaryotic cells do not.", "hint": null, "difficulty": 2, "tags": "biology,cells", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "marius", "key": "NET-1", "title": "Computer Networks", "description": "From the OSI model to HTTPS.", "visibility": "Public", "createdDaysAgo": 25, "topics": [
+      {"title": "OSI model", "summary": "Seven layers and what lives where.", "cards": [
+        {"q": "Which OSI layer does IP belong to?", "a": "Layer 3, the network layer.", "hint": null, "difficulty": 1, "tags": "networks,osi", "srs": "mastered"},
+        {"q": "Which layer handles end-to-end reliability?", "a": "Layer 4, the transport layer (TCP).", "hint": "Not IP.", "difficulty": 2, "tags": "networks,osi", "srs": "due-review"},
+        {"q": "What does a switch use to forward frames?", "a": "MAC addresses (layer 2).", "hint": null, "difficulty": 2, "tags": "networks,osi", "srs": "later"},
+        {"q": "Why is the OSI model still taught?", "a": "It gives a shared vocabulary for where a protocol or a fault sits, even though TCP/IP uses fewer layers.", "hint": null, "difficulty": 3, "tags": "networks,osi", "srs": "new"}
+      ]},
+      {"title": "TCP vs UDP", "summary": "Reliability versus latency.", "cards": [
+        {"q": "When is UDP the better choice?", "a": "For latency-sensitive traffic that tolerates loss: voice, video, games, DNS.", "hint": null, "difficulty": 2, "tags": "networks,transport", "srs": "relearning"},
+        {"q": "What is the TCP three-way handshake?", "a": "SYN, SYN-ACK, ACK: both sides agree on initial sequence numbers.", "hint": "Three packets.", "difficulty": 3, "tags": "networks,transport", "srs": "due-learning"},
+        {"q": "What does TCP flow control prevent?", "a": "A fast sender overwhelming a slow receiver (the receive window).", "hint": null, "difficulty": 4, "tags": "networks,transport", "srs": "new"}
+      ]},
+      {"title": "HTTP and TLS", "summary": "What HTTPS adds to HTTP.", "cards": [
+        {"q": "What does TLS provide?", "a": "Confidentiality, integrity and server authentication through certificates.", "hint": null, "difficulty": 3, "tags": "networks,security", "srs": "due-review"},
+        {"q": "Which status family means a client error?", "a": "4xx, for example 400, 401, 403, 404.", "hint": null, "difficulty": 1, "tags": "networks,http", "srs": "mastered"},
+        {"q": "What is HSTS?", "a": "A response header telling browsers to use only HTTPS for the site from now on.", "hint": null, "difficulty": 4, "tags": "networks,security", "srs": "new"}
+      ]},
+      {"title": "Wi-Fi (planned)", "summary": "Placeholder topic without cards yet.", "cards": [
+      ]}
+    ]},
+    {"owner": "marius", "key": "PY-DATA", "title": "Python for Data Analysis", "description": "pandas, plotting and clean data.", "visibility": "Public", "createdDaysAgo": 15, "topics": [
+      {"title": "pandas basics", "summary": "DataFrames, selection, grouping.", "cards": [
+        {"q": "What is a DataFrame?", "a": "A 2-D labelled table: columns of possibly different types sharing one index.", "hint": null, "difficulty": 1, "tags": "python,pandas", "srs": "due-review"},
+        {"q": "How do you select rows by a condition?", "a": "Boolean indexing: df[df[\"age\"] > 30].", "hint": "A mask.", "difficulty": 2, "tags": "python,pandas", "srs": "new"},
+        {"q": "What does groupby(...).agg(...) do?", "a": "Splits rows into groups, applies aggregate functions per group and combines the results.", "hint": null, "difficulty": 3, "tags": "python,pandas", "srs": "later"}
+      ]},
+      {"title": "Plotting", "summary": "Choosing the right chart.", "cards": [
+        {"q": "Which library does pandas .plot() use by default?", "a": "Matplotlib.", "hint": null, "difficulty": 1, "tags": "python,plotting", "srs": "new"},
+        {"q": "When is a histogram better than a bar chart?", "a": "For the distribution of one continuous variable; bar charts compare categories.", "hint": null, "difficulty": 2, "tags": "python,plotting", "srs": "due-learning"}
+      ]}
+    ]},
+    {"owner": "marius", "key": "SIDE-1", "title": "Startup ideas", "description": "Notes nobody else should see.", "visibility": "Private", "createdDaysAgo": 5, "topics": [
+      {"title": "Backlog", "summary": "Ideas waiting for validation.", "cards": [
+        {"q": "Idea: study-group matcher", "a": "Match students by course and free time; validate with 10 interviews first.", "hint": null, "difficulty": 2, "tags": "ideas", "srs": "new"},
+        {"q": "Why not build it yet?", "a": "No evidence of demand; talk to users before writing code.", "hint": null, "difficulty": 1, "tags": "ideas", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "marius", "key": "K8S-1", "title": "Kubernetes (draft)", "description": "Draft course without topics yet.", "visibility": "Public", "createdDaysAgo": 1, "topics": [
+    ]},
+    {"owner": "author", "key": "INTERVIEW", "title": "Interview prep", "description": "Questions an interviewer may ask.", "visibility": "Private", "createdDaysAgo": 6, "topics": [
+      {"title": "REST questions", "summary": "REST, status codes, hierarchy.", "cards": [
+        {"q": "Why does another user's private course return 404, not 403?", "a": "403 would confirm that the course exists; 404 hides it.", "hint": null, "difficulty": 3, "tags": "interview,rest", "srs": "due-review"},
+        {"q": "Where are the API routes registered?", "a": "On the controllers, one per resource, as route attributes under /api/v1.", "hint": null, "difficulty": 2, "tags": "interview,rest", "srs": "due-learning"},
+        {"q": "What makes the hierarchical endpoint hierarchical?", "a": "/courses/{cid}/topics/{tid}/cards scopes cards by both parents and returns 404 when the topic is not in that course.", "hint": null, "difficulty": 2, "tags": "interview,rest", "srs": "new"}
+      ]},
+      {"title": "Sign-in questions", "summary": "Tokens, cookies, roles.", "cards": [
+        {"q": "Where is the JWT signed, and with what?", "a": "In JwtTokenService, with HS256 and the base64 Jwt:Secret key.", "hint": null, "difficulty": 3, "tags": "interview,sign-in", "srs": "relearning"},
+        {"q": "Why keep the refresh token in an HttpOnly cookie?", "a": "JavaScript cannot read it, so an XSS bug cannot steal it.", "hint": null, "difficulty": 2, "tags": "interview,sign-in", "srs": "later"},
+        {"q": "What happens when a used refresh token is replayed?", "a": "Reuse is detected and the whole token family is revoked.", "hint": null, "difficulty": 4, "tags": "interview,sign-in", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "author", "key": "GIT-101", "title": "Git Essentials", "description": "Commits, branches and merges.", "visibility": "Public", "createdDaysAgo": 22, "topics": [
+      {"title": "Branching", "summary": "Merge, rebase, fast-forward.", "cards": [
+        {"q": "What does git rebase do?", "a": "Replays your commits on top of another base, giving a linear history.", "hint": null, "difficulty": 3, "tags": "git,branching", "srs": "new"},
+        {"q": "Merge or rebase on a shared branch?", "a": "Merge shared branches; rebase only local, unpublished work.", "hint": null, "difficulty": 4, "tags": "git,branching", "srs": "due-review"},
+        {"q": "What is a fast-forward merge?", "a": "Moving the branch pointer forward when there is no divergence; no merge commit.", "hint": null, "difficulty": 2, "tags": "git,branching", "srs": "later"}
+      ]}
+    ]},
+    {"owner": "admin", "key": "ADM-NOTES", "title": "Moderation notes", "description": "Administrator-only checklist.", "visibility": "Private", "createdDaysAgo": 8, "topics": [
+      {"title": "Reported content", "summary": "What the admin role may do.", "cards": [
+        {"q": "What can an administrator do that a contributor cannot?", "a": "Edit or delete any course, topic or card, and see every private course.", "hint": null, "difficulty": 1, "tags": "admin", "srs": "new"},
+        {"q": "How is an administrator recognised?", "a": "role=Administrator in the access token plus a numeric user id.", "hint": null, "difficulty": 2, "tags": "admin", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "admin", "key": "STAT-1", "title": "Probability and Statistics", "description": "Events, distributions and tests.", "visibility": "Public", "createdDaysAgo": 45, "topics": [
+      {"title": "Probability", "summary": "Events and conditional probability.", "cards": [
+        {"q": "P(A or B) for mutually exclusive events?", "a": "P(A) + P(B).", "hint": null, "difficulty": 1, "tags": "math,probability", "srs": "new"},
+        {"q": "What is conditional probability?", "a": "P(A|B) = P(A and B) / P(B): the probability of A given that B happened.", "hint": null, "difficulty": 3, "tags": "math,probability", "srs": "due-review"}
+      ]},
+      {"title": "Statistics", "summary": "Summaries and tests.", "cards": [
+        {"q": "Mean or median: which resists outliers?", "a": "The median.", "hint": null, "difficulty": 1, "tags": "math,statistics", "srs": "later"},
+        {"q": "What does a p-value measure?", "a": "How likely data at least this extreme are if the null hypothesis is true.", "hint": null, "difficulty": 4, "tags": "math,statistics", "srs": "new"}
+      ]}
+    ]},
+    {"owner": "learner", "key": "ENG-B2", "title": "English B2 Vocabulary", "description": "Phrasal verbs and collocations.", "visibility": "Public", "createdDaysAgo": 10, "topics": [
+      {"title": "Phrasal verbs", "summary": "Common verbs with particles.", "cards": [
+        {"q": "put off", "a": "To postpone: we put off the meeting until Friday.", "hint": null, "difficulty": 1, "tags": "english,verbs", "srs": "due-review"},
+        {"q": "come across", "a": "To find by chance: I came across an old photo.", "hint": null, "difficulty": 2, "tags": "english,verbs", "srs": "due-learning"},
+        {"q": "give up", "a": "To stop trying, or to quit a habit.", "hint": null, "difficulty": 1, "tags": "english,verbs", "srs": "mastered"},
+        {"q": "look into", "a": "To investigate: we'll look into the problem.", "hint": null, "difficulty": 2, "tags": "english,verbs", "srs": "new"}
+      ]},
+      {"title": "Collocations", "summary": "Words that go together.", "cards": [
+        {"q": "make or do: ___ a decision", "a": "make a decision", "hint": null, "difficulty": 1, "tags": "english,collocations", "srs": "later"},
+        {"q": "make or do: ___ homework", "a": "do homework", "hint": null, "difficulty": 1, "tags": "english,collocations", "srs": "new"},
+        {"q": "strong or heavy: ___ rain", "a": "heavy rain", "hint": null, "difficulty": 2, "tags": "english,collocations", "srs": "relearning"}
+      ]}
+    ]}
+  ]
+}

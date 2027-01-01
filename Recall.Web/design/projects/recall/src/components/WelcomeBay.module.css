@@ -1,0 +1,12 @@
+.bay {
+  min-width: 0;
+  min-height: 0;
+  background: #cdb48a url("../assets/themes/day-bay.webp") 50% 62% / cover no-repeat;
+}
+
+@container siteframe (max-width: 60rem) {
+  .bay {
+    height: 11rem;
+    background-position: 50% 44%;
+  }
+}

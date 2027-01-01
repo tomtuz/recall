@@ -1,0 +1,224 @@
+/* the same paper as a studied card (PaperCard) */
+.desk {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 25rem;
+  padding: 1.9rem 2rem;
+  border-radius: var(--rc-radius-card);
+  background: linear-gradient(172deg, #fffef9, var(--t-paper) 60%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--t-paper-edge) 65%, transparent),
+    0 1.4rem 2.6rem -1.2rem rgb(var(--rc-c-card-shade) / 45%);
+  color: rgb(var(--rc-c-card-ink));
+  color-scheme: light;
+}
+
+/* the card's own tools: its top corner, on the line of the question's label */
+.tools {
+  position: absolute;
+  top: 1.5rem;
+  right: 2rem;
+  z-index: 1;
+}
+
+/* under the turned corners */
+.desk[data-frame="engraved"] {
+  padding-block: 2.7rem 2.5rem;
+}
+
+.desk[data-frame="engraved"] .tools {
+  top: 2.3rem;
+}
+
+/* one column: label, text, notes; the tools go under the question or above the answer's label */
+.desk .question,
+.desk .answer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.question > div:first-child,
+.answer > div:first-child {
+  padding-inline: var(--rc-space-3);
+}
+
+.question > div:first-child span,
+.answer > div:first-child span {
+  color: var(--t-label);
+  font-size: var(--rc-text-xs);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* no box in a box: the card is the field */
+.desk .question.question > :has(> [role="toolbar"]),
+.desk .answer.answer > :has(> [role="toolbar"]) {
+  display: contents;
+}
+
+.question [role="separator"],
+.answer [role="separator"] {
+  display: none;
+}
+
+/* the tools stand between the two: over the answer while it is written, else under the question */
+.desk [role="toolbar"][role] {
+  top: 0.6rem; /* below the faded edge of the page's scroller */
+  border-block: 1px solid var(--rc-line);
+  border-radius: 0;
+  background: var(--bar);
+
+  --bar: color-mix(in srgb, #fffef9, var(--t-paper) 55%);
+}
+
+/* text going under the tools is gone before the page's edge, not cut above them */
+.desk .answer [role="toolbar"]::before {
+  position: absolute;
+  inset: auto 0 100%;
+  height: 0.6rem;
+  background: linear-gradient(to top, var(--bar) 40%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.desk .question [role="toolbar"] {
+  order: 1;
+  margin-top: auto;
+  margin-bottom: var(--rc-space-3); /* as over the answer: entering it moves nothing */
+}
+
+.desk .answer [role="toolbar"] {
+  order: -1;
+  margin-bottom: var(--rc-space-3);
+}
+
+/* the count says something only once the text is too long */
+.desk [id$="-count"]:not([data-over]) {
+  display: none;
+}
+
+[data-design="night"] .desk [role="toolbar"] {
+  border-radius: var(--rc-radius-key);
+  --bar: #191511;
+}
+
+[data-design="night"] .desk [role="toolbar"] button {
+  color: #cbb99a;
+}
+
+@media (hover: hover) {
+  [data-design="night"] .desk [role="toolbar"] button:hover:not(:disabled) {
+    background: rgb(var(--rc-c-brass) / 14%);
+    color: #f7efe0;
+  }
+}
+
+[data-design="night"] .desk [role="toolbar"] button[aria-pressed="true"] {
+  background: rgb(var(--rc-c-brass) / 24%);
+  color: #fbf3e3;
+}
+
+.answer:not(:focus-within) [role="toolbar"],
+.question:has(+ .answer:focus-within) [role="toolbar"] {
+  display: none;
+}
+
+.question [role="textbox"] {
+  min-height: 6.5rem;
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-row-lg);
+  line-height: 1.35;
+}
+
+.answer [role="textbox"] {
+  min-height: 9rem;
+  font-size: var(--rc-text-card-sm);
+}
+
+/* night mode wears a tactile obsidian-parchment desk with antique-gold hairlines */
+[data-design="night"] .desk {
+  --rc-ink: #f3ead8;
+  --rc-ink-soft: #a8987f;
+  --rc-line: rgb(var(--rc-c-brass) / 22%);
+  --rc-hover: rgb(var(--rc-c-brass) / 12%);
+  --rc-sunk: #2a231c;
+  --rc-sunk-strong: rgb(var(--rc-c-brass) / 22%);
+  --rc-surface: #1b1612;
+  --rc-focus: #e9c277;
+  --t-frame: rgb(206 172 104 / 52%);
+  --t-label: #d8b878;
+
+  background: linear-gradient(172deg, #241e19, #1e1915 58%, #181410);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--t-frame) 72%, transparent),
+    inset 0 1px 0 rgb(255 240 206 / 10%),
+    0 1.6rem 3rem -1rem rgb(var(--rc-c-black) / 72%);
+  color: #f3ead8;
+  color-scheme: dark;
+  caret-color: #e9c277;
+}
+
+/* the room to write in grows with the window: 6rem in a low one, 20rem in a tall one */
+@container siteframe (min-width: 48rem) {
+  .answer [role="textbox"] {
+    min-height: clamp(6rem, 100svh - 45rem, 20rem);
+  }
+}
+
+@container siteframe (max-width: 40rem) {
+  .desk [role="textbox"]:focus {
+    outline: 1px solid var(--t-frame);
+    border-radius: var(--rc-radius-sm);
+  }
+
+  .desk {
+    min-height: 21rem;
+    padding: 1.4rem 1.1rem;
+  }
+
+  .question [role="textbox"] {
+    min-height: 3.75rem;
+  }
+
+  /* Save stays on the screen; the box grows with its text */
+  .answer [role="textbox"] {
+    min-height: 5.75rem;
+  }
+
+  .tools {
+    top: 1rem;
+    right: 1.1rem;
+  }
+
+  .desk[data-frame="tiles"] {
+    padding: 1.8rem 1.6rem;
+  }
+
+  .desk[data-frame="tiles"] .tools {
+    top: 1.4rem;
+    right: 1.6rem;
+  }
+
+  .desk[data-frame="engraved"] {
+    padding: 2.5rem 1.7rem 1.85rem;
+  }
+
+  .desk[data-frame="engraved"] .question [role="textbox"] {
+    min-height: 3rem;
+  }
+
+  .desk[data-frame="engraved"] .tools {
+    top: 2.1rem;
+    right: 1.7rem;
+  }
+}
+
+/* On a small sheet, the preview button would cover the end of the Question label. */
+@container siteframe (max-width: 22rem) {
+  .desk .tools {
+    position: static;
+    justify-self: end;
+  }
+}

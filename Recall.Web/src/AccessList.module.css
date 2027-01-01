@@ -1,0 +1,66 @@
+.people {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  container: people / inline-size;
+}
+
+.people > section > header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: var(--rc-space-1);
+}
+
+.people > section > header > div {
+  display: contents;
+}
+
+.people > section > header p {
+  grid-column: 1 / -1;
+  max-width: none;
+  text-wrap: wrap;
+}
+
+.people > section > header > span {
+  grid-area: 1 / 2;
+}
+
+.filter {
+  max-width: 28rem;
+}
+
+.badge {
+  display: none;
+}
+
+@container people (max-width: 40rem) {
+  .people > section > header {
+    grid-template-columns: 1fr;
+  }
+
+  .people > section > header > span {
+    grid-area: auto;
+  }
+}
+
+@container sessions (max-width: 47.99rem) {
+  .table .role {
+    display: none;
+  }
+
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: var(--rc-space-2);
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-flex;
+  }
+
+  .table .since {
+    flex-basis: auto;
+    font-size: var(--rc-text-xs);
+  }
+}

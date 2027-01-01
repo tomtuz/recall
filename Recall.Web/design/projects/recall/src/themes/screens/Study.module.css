@@ -1,0 +1,60 @@
+/* the card and its ratings fit the window: the card scrolls inside, never the page. Centered
+   when there is room, and rises toward the header for taller cards. */
+.room {
+  --edge-top: clamp(1rem, 3cqh, 2rem);
+  --edge-bottom: clamp(1.5rem, 6cqh, 4.5rem);
+  --below: 6.5rem; /* the gap and the ratings */
+  /* a tall card may use most of the air under the ratings too */
+  --card-room: calc(100cqh - var(--edge-top) - 1.25rem - var(--below));
+  --card-limit: var(--card-room);
+
+  position: relative;
+  z-index: 0;
+  container-type: size;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* the header and the card say it to the eye */
+.heading {
+  composes: srOnly from "../../a11y.module.css";
+}
+
+.stand {
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  gap: var(--rc-space-6);
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--edge-top) var(--rc-gutter) var(--edge-bottom);
+}
+
+.end {
+  display: grid;
+  grid-template-columns: min(100%, 42rem);
+  align-content: center;
+  justify-content: center;
+  padding: var(--rc-space-5) var(--rc-gutter);
+}
+
+/* on a PC the question stands a little lower and has air under it */
+@container siteframe (min-width: 60.01rem) {
+  :is([data-design="night"], [data-design="day"]) .room {
+    --prompt-gap: 1rem;
+    --prompt-end: 0.5rem;
+  }
+}
+
+@container siteframe (max-width: 60rem) {
+  .room {
+    --edge-top: 1.25rem;
+    --edge-bottom: 1.5rem;
+  }
+
+  .stand {
+    gap: var(--rc-space-5);
+    padding-inline: var(--rc-space-5);
+  }
+}

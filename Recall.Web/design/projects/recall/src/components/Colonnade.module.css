@@ -1,0 +1,98 @@
+.colonnade {
+  --arch-hi: rgb(var(--rc-c-stone-light));
+  --arch-mid: rgb(var(--rc-c-stone));
+  --arch-lo: rgb(var(--rc-c-stone-mid));
+  --arch-deep: rgb(var(--rc-c-stone-deep));
+  --arch-line: rgb(var(--rc-c-stone-line));
+  --floor-a: #d8c2a4;
+  --floor-b: #ccb290;
+  --floor-line: rgb(var(--rc-c-stone-line) / 26%);
+
+  /* an end pillar is the half that a neighbour would bring: 58 of a bay's 506 */
+  --end: 0.115;
+  --bay: min(
+    26rem,
+    (100cqw - 2 * var(--rc-gutter)) /
+    (var(--courses) + 2 * var(--end)),
+    (100dvh - 17rem) *
+    0.486
+  );
+
+  display: grid;
+  justify-items: center;
+}
+
+[data-design="wine"] .colonnade {
+  --arch-hi: rgb(var(--rc-c-rose-light));
+  --arch-mid: rgb(var(--rc-c-rose));
+  --arch-lo: rgb(var(--rc-c-rose-mid));
+  --arch-deep: rgb(var(--rc-c-rose-deep));
+  --arch-line: rgb(var(--rc-c-rose-line));
+  --floor-a: #d4b6a8;
+  --floor-b: #c29c8d;
+  --floor-line: rgb(var(--rc-c-rose-line) / 28%);
+}
+
+.bays {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    calc(var(--bay) * var(--end))
+    repeat(var(--courses), var(--bay))
+    calc(var(--bay) * var(--end));
+}
+
+.endPillar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.endPillar[data-side="right"] {
+  transform: scaleX(-1);
+}
+
+/* crisp vector-styled terracotta/limestone floor strip running out under the colonnade */
+.colonnade::after {
+  width: 100%;
+  height: 3.75rem;
+  background:
+    linear-gradient(180deg, rgb(64 42 26 / 24%) 0%, transparent 24%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(var(--bay) * 0.5 - 1px),
+      var(--floor-line) calc(var(--bay) * 0.5 - 1px),
+      var(--floor-line) calc(var(--bay) * 0.5)
+    ),
+    repeating-linear-gradient(
+      180deg,
+      var(--floor-a) 0,
+      var(--floor-a) 1.2rem,
+      var(--floor-line) 1.2rem,
+      var(--floor-line) calc(1.2rem + 1px),
+      var(--floor-b) calc(1.2rem + 1px),
+      var(--floor-b) 2.5rem
+    );
+  mask-image:
+    linear-gradient(90deg, transparent, rgb(var(--rc-c-black)) 14% 86%, transparent),
+    linear-gradient(rgb(var(--rc-c-black)) 45%, transparent);
+  mask-composite: intersect;
+  content: "";
+}
+
+@container siteframe (max-width: 48rem) {
+  .bays {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--rc-space-4) 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline: var(--rc-gutter);
+  }
+
+  .endPillar,
+  .colonnade::after {
+    display: none;
+  }
+}

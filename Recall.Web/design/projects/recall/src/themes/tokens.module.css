@@ -1,0 +1,84 @@
+/* The three themes as values for Recall's own token names, so every existing part (dialogs,
+   fields, menus) wears them too. Each colour is a pair: on paper, by night. A paper card on a
+   dark page sets color-scheme: light and everything in it takes the paper half. */
+.look[data-palette][data-theme][data-dark] {
+  --t-gold-leaf: linear-gradient(
+    135deg,
+    #7e5f25 0%,
+    #f1da97 22%,
+    #c49b4a 45%,
+    #fff0be 63%,
+    #785920 84%,
+    #e2c474 100%
+  );
+  --t-terracotta: #b9472a;
+  --t-gold: #dcae58;
+
+  background-image: none;
+
+  --rc-bg: light-dark(#f5efe3, #15110e);
+  --rc-surface: light-dark(#fffcf5, #1f1a16);
+  --rc-sunk: light-dark(#f4ecdc, #2a231d);
+  --rc-sunk-strong: light-dark(#e9dcc6, #3a3027);
+  --rc-ink: light-dark(#2a1a14, #f5ead6);
+  --rc-ink-soft: light-dark(#6d5a4d, #bdab91);
+  --rc-line: light-dark(#e2d5c0, #3d3227);
+  --rc-control-line: light-dark(#937d6b, #8f7a60);
+  --rc-hover: light-dark(#f1e7d6, #2b231c);
+  --rc-focus: light-dark(#9b3a21, #e9c277);
+  --rc-strong: light-dark(var(--t-terracotta), var(--t-gold));
+  --rc-strong-hover: light-dark(#a13b20, #e8c077);
+  --rc-on-strong: light-dark(#fffaf1, #251706);
+  --rc-leaf: light-dark(#f1e5d3, #30271f);
+  --rc-leaf-hover: light-dark(#ead9c1, #3b3026);
+  --rc-leaf-ink: light-dark(#5b2f1f, #f0dcb9);
+  --rc-shadow-ink: light-dark(#4a2a18, #000000);
+
+  /* the paper of cards and decks: warm ivory in every theme */
+  --t-paper: light-dark(#faf2e1, #f6efdf);
+  --t-paper-edge: light-dark(#d8cab0, #cfc4ae);
+  --t-frame: light-dark(#c2694f, #c9a865);
+  --t-label: light-dark(#8a5a44, #d3b078);
+  --t-head: light-dark(#3a1a15, #f5ead6);
+  --t-figure: light-dark(#6d1a22, #e9c983);
+  --t-bar: light-dark(#fffcf5, #15110e);
+  --t-scene: light-dark(#f3efe6, #1c110d);
+  --t-cloth: light-dark(#f4eddf, #2b241c);
+  --t-owl: light-dark(#b9562f, #dcae58);
+  --t-split: clamp(20rem, 36cqi, 34rem);
+  /* as wide as the arch painting (1008 x 1530) at the window's height: all of it is seen */
+  --t-bay: clamp(20rem, 65.9dvh, 42cqi);
+  --t-panel: #15110e;
+  --t-panel-line: #7a5f36;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="night"] {
+  --t-paper: #f7f0e0;
+  --t-frame: #c4a566;
+  --t-label: light-dark(#755b2a, #d3b078);
+  --rc-line: light-dark(#e2d5c0, #4d3d29);
+}
+
+.look[data-palette][data-theme][data-dark][data-design="night"] ::selection {
+  background: rgba(220, 174, 88, 0.34);
+  color: #fff8ea;
+}
+
+.look[data-palette][data-theme][data-dark][data-design="wine"] {
+  --t-terracotta: #74202d;
+
+  --rc-bg: light-dark(#f7f1e4, #3b1319);
+  --rc-sunk: light-dark(#f2e7d8, #481d25);
+  --rc-strong-hover: light-dark(#5e1723, #e8c077);
+  --rc-focus: light-dark(#74202d, #e9c277);
+  --rc-leaf-ink: light-dark(#6a1e2a, #f0dcb9);
+  --rc-hover: light-dark(#f1e7d6, #532029);
+  --rc-line: light-dark(#dec9b9, #6b343c);
+  --rc-ink-soft: light-dark(#6f584e, #d6bfae);
+  --t-frame: light-dark(#a85563, #c9a865);
+  --t-label: light-dark(#7d4a43, #d9b36c);
+  --t-head: light-dark(#3a1218, #fbf1de);
+  --t-panel: #3b1319;
+  --t-panel-line: #6b343c;
+  --t-bar: light-dark(#f7f1e4, #3b1319);
+}

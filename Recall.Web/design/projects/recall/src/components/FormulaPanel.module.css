@@ -1,0 +1,158 @@
+.panel {
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--rc-space-3);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  box-shadow: var(--rc-shadow-sm);
+}
+
+.panelContent {
+  display: grid;
+  gap: var(--rc-space-2);
+  min-inline-size: 0;
+}
+
+.label {
+  padding: 0;
+}
+
+.label {
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+.soft {
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+  font-weight: 400;
+}
+
+.input {
+  text-overflow: ellipsis;
+  min-width: 0; /* an input's own width (about 20 characters) must not widen a narrow panel */
+  min-height: var(--rc-target);
+  padding: 0 var(--rc-space-3);
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-bg);
+  color: var(--rc-ink);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-sm);
+}
+
+.input:focus-visible,
+.snippet:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 1px;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--rc-danger-strong);
+}
+
+/* Halves of six made of threes, each kept whole while it fits: twelve keys in one row, else two
+   rows of six, else four of three; never a key left alone on a row. */
+.snippets,
+.half,
+.three {
+  display: flex;
+  gap: var(--rc-space-1);
+}
+
+.snippets {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.snippets,
+.half {
+  flex-wrap: wrap;
+}
+
+.half,
+.three {
+  flex: 1 1 auto;
+}
+
+/* one width for every key, so both halves wrap at the same point; they grow to fill a row */
+.snippet {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--rc-target-sm);
+  min-height: var(--rc-target-sm);
+  padding: 0;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-bg);
+  color: var(--rc-ink);
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-md);
+  cursor: pointer;
+}
+
+.glyph {
+  display: inline-block;
+}
+
+@media (hover: hover) {
+  .snippet:hover {
+    background: var(--rc-hover);
+  }
+}
+
+.preview {
+  overflow-x: auto;
+  min-height: 3rem;
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-sunk);
+  font-size: var(--rc-text-lg);
+  text-align: center;
+}
+
+.preview[data-empty] {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.error {
+  color: var(--rc-danger-ink);
+  font-size: var(--rc-text-xs);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rc-space-2);
+}
+
+.actions {
+  display: flex;
+  gap: var(--rc-space-2);
+  margin-left: auto; /* on the right, as in other forms, also when it wraps below the switch */
+}
+
+/* a fingertip needs 40px keys 8px apart; two rows of six then need 17.5rem, so a phone's
+   panel shows four rows of three */
+@media (pointer: coarse) {
+  .snippets,
+  .half,
+  .three {
+    gap: var(--rc-space-2);
+  }
+
+  .snippet {
+    width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}

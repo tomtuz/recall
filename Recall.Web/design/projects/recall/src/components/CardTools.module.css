@@ -1,0 +1,83 @@
+.tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+
+/* the open spelling menu lies over the sticky toolbars of the fields under it */
+.tools:has([aria-expanded="true"]) {
+  z-index: 3;
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  cursor: pointer;
+}
+
+/* The toolbar owns the target size even if the shared CopyButton loads last. */
+.tools > .tool {
+  width: var(--rc-target-sm);
+  height: var(--rc-target-sm);
+}
+
+@media (hover: hover) {
+  .tool:hover {
+    background: var(--rc-hover);
+    color: var(--rc-ink);
+  }
+}
+
+.tool:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -1px;
+}
+
+.code {
+  min-width: 2.4rem; /* room for "EN LT": another choice moves no neighbour */
+  margin-left: 2px;
+  font-family: var(--rc-sans);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-medium);
+  text-align: left;
+}
+
+/* a fingertip needs 40px and 8px between tools; a screen keyboard has no shortcuts to list */
+@media (pointer: coarse) {
+  .tools {
+    gap: var(--rc-space-2);
+  }
+
+  .tools > .tool {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* 44px to touch, 40px to see */
+  .tools > .tool {
+    position: relative;
+  }
+
+  .tools > .tool::before {
+    position: absolute;
+    inset: -2px;
+    content: "";
+  }
+
+  .keyboard {
+    display: none;
+  }
+}
+
+/* the smallest phones: the title next to it needs the room, the menu itself names the language */
+@media (max-width: 22.5rem) and (pointer: coarse) {
+  .code {
+    display: none;
+  }
+}

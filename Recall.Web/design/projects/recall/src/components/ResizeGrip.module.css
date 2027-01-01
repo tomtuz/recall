@@ -1,0 +1,53 @@
+.grip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 0.875rem;
+  border-top: 1px solid var(--rc-line);
+  border-radius: 0 0 var(--rc-radius-sm) var(--rc-radius-sm);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.bar {
+  width: 2.5rem;
+  height: 3px;
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-control-line);
+  transition:
+    background var(--rc-fast) var(--rc-ease),
+    width var(--rc-fast) var(--rc-ease);
+}
+
+.grip:focus-visible .bar {
+  width: 3.5rem;
+  background: var(--rc-ink-soft);
+}
+
+@media (hover: hover) {
+  .grip:hover .bar {
+    width: 3.5rem;
+    background: var(--rc-ink-soft);
+  }
+}
+
+@media (hover: hover) {
+  .grip:hover {
+    background: var(--rc-hover);
+  }
+}
+
+.grip:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -3px;
+}
+
+/* A fingertip needs 40px: an invisible band from the thin strip down, below the box, so it
+   takes none of the text box above it. */
+@media (pointer: coarse) {
+  .grip::before {
+    position: absolute;
+    inset: -1px 0 -1.625rem; /* from the top border: 1 + 13 + 26 = 40px */
+    content: "";
+  }
+}

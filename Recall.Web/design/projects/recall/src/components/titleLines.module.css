@@ -1,0 +1,13 @@
+/* Clamp the name itself so counts and actions stay visible. */
+.few,
+:is([data-design="night"], [data-design="day"]) .deck {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.few {
+  -webkit-line-clamp: 3;
+}

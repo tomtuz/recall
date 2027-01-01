@@ -1,0 +1,269 @@
+/* the page is a column: review strip, bar, then the screen fills what is left */
+.page {
+  position: relative; /* the pages beside it lie over it (PagesBeside) */
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); /* a phone on its side */
+  overflow: hidden;
+}
+
+/* the page is the window: a main takes what the bar leaves and never more */
+.page > [data-swipe-window] {
+  display: contents;
+}
+
+.page > main,
+.page > [data-swipe-window] > main,
+.statsSpace {
+  flex: 1;
+  min-height: 0;
+}
+
+/* A drag scrolls already sized layers. The extra room lets the centre travel a width either way. */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .page > [data-swipe-window]:not([data-swipe-window="fixed"]) {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    will-change: scroll-position;
+  }
+
+  .page > [data-swipe-window][data-swipe-window="tools"] {
+    flex: none;
+  }
+
+  .page
+    :is(
+      [data-swipe-window]:not([data-swipe-window="fixed"]),
+      [data-beside],
+      [data-page],
+      [data-swipe-mark]
+    )::after {
+    position: absolute;
+    top: 0;
+    left: 300%;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    content: "";
+  }
+}
+
+.whole {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.whole > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* calm split-zone Flow plates & corner engravings for Profile and Security. The plate is a layer of
+   its own: on the page itself it is painted anew each time a swipe brings that page in. */
+.page:is([data-design="day"], [data-design="night"])
+  > :where([data-swipe-window])
+  > .whole::before {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  content: "";
+  will-change: transform;
+}
+
+.page[data-design="day"] > :where([data-swipe-window]) > .whole {
+  background: #f5efe3;
+}
+
+.page[data-design="day"] > :where([data-swipe-window]) > .whole::before {
+  background: var(--pic-day-bay-calm) center bottom / cover no-repeat;
+}
+
+.page[data-design="wine"] > :where([data-swipe-window]) > .whole {
+  background: rgb(var(--rc-c-linen)) var(--pic-wine-desk-calm) left center / cover no-repeat;
+}
+
+.page[data-design="wine"] > :where([data-swipe-window]) > .whole::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 4px;
+  background: url("../assets/themes/surface-wine-bookcloth.webp") 0 0 / 16rem repeat;
+  box-shadow: 0 1px 0 rgb(var(--rc-c-wine) / 22%);
+  pointer-events: none;
+  content: "";
+}
+
+.page[data-design="night"] > :where([data-swipe-window]) > .whole {
+  background: rgb(var(--rc-c-night));
+}
+
+.page[data-design="night"] > :where([data-swipe-window]) > .whole::before {
+  background: var(--pic-night-study-calm) center / cover no-repeat;
+}
+
+.page:is([data-design="wine"], [data-design="night"])
+  > :where([data-swipe-window])
+  > .whole::after {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2.75rem);
+  bottom: clamp(0.75rem, 2.5vh, 2rem);
+  z-index: 0;
+  aspect-ratio: 1;
+  background: right bottom / contain no-repeat;
+  pointer-events: none;
+  content: "";
+}
+
+/* Painted Books: the land stands along the window's foot */
+.page[data-design="books"] > :where([data-swipe-window]) > .whole::before {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 0;
+  height: clamp(9rem, 23cqi, 27rem);
+  background: var(--t-land) 78% 0 / cover no-repeat;
+  mask-image: linear-gradient(rgb(var(--rc-c-black)) 58%, transparent);
+  pointer-events: none;
+  content: "";
+}
+
+/* the learner's own backdrop, behind the page and in place of the land */
+.page.backed[data-theme] {
+  --t-land: none;
+
+  position: relative;
+  isolation: isolate;
+}
+
+.backed > [data-recall-backdrop] {
+  z-index: -1;
+}
+
+.page[data-design="wine"] > :where([data-swipe-window]) > .whole::after {
+  width: clamp(10rem, 16vw, 15rem);
+  background-image: url("../assets/themes/ornament-quill-inkwell.webp");
+  mix-blend-mode: multiply;
+  opacity: 0.14;
+}
+
+.page[data-design="night"] > :where([data-swipe-window]) > .whole::after {
+  width: clamp(11rem, 18vw, 16.5rem);
+  background-image: url("../assets/grounds/astrolabe-seal-gold.webp");
+  opacity: 0.13;
+}
+
+.page[data-design="day"] > :where([data-swipe-window]) > .whole section[data-tone] {
+  border-color: rgb(164 138 104 / 30%);
+  background: rgb(var(--rc-c-page) / 95%);
+  box-shadow:
+    0 1px 0 rgb(var(--rc-c-white) / 80%),
+    0 10px 26px -16px rgb(var(--rc-c-bark-shade) / 20%);
+}
+
+.page[data-design="wine"] > :where([data-swipe-window]) > .whole section[data-tone] {
+  border-color: rgb(var(--rc-c-wine) / 22%);
+  background: rgb(255 252 246 / 95%);
+  box-shadow:
+    inset 0 2px 0 rgb(var(--rc-c-wine) / 12%),
+    0 12px 28px -16px rgb(59 19 25 / 22%);
+}
+
+.page[data-design="wine"] > :where([data-swipe-window]) > .whole section[data-tone="sand"] {
+  border-color: rgb(var(--rc-c-wine) / 16%);
+  background: rgb(243 232 218 / 92%);
+}
+
+.page[data-design="night"] > :where([data-swipe-window]) > .whole section[data-tone] {
+  border-color: rgb(var(--rc-c-gold) / 30%);
+  background: rgb(var(--rc-c-panel-night) / 92%);
+  box-shadow:
+    inset 0 1px 0 rgb(233 201 131 / 12%),
+    0 18px 36px -18px rgb(var(--rc-c-black) / 72%);
+}
+
+.page[data-design="night"] > :where([data-swipe-window]) > .whole section[data-tone="sand"] {
+  border-color: rgb(var(--rc-c-gold) / 24%);
+  background: rgb(var(--rc-c-night-raised) / 94%);
+}
+
+/* Harmonize default person seal on Day, Wine, and Night Profile headers;
+   a night sky keeps its own cloth */
+.page[data-design="day"]
+  > :where([data-swipe-window])
+  > .whole
+  [data-scene]:not(:where([data-scene="cosmos"], [data-scene="galaxy"])) {
+  --cloth: #9f462d;
+  --cloth-gilt: #f8e5c4;
+}
+
+.page[data-design="wine"]
+  > :where([data-swipe-window])
+  > .whole
+  [data-scene]:not(:where([data-scene="cosmos"], [data-scene="galaxy"])) {
+  --cloth: #6e1f2c;
+  --cloth-gilt: #f4dfb4;
+}
+
+.page[data-design="night"]
+  > :where([data-swipe-window])
+  > .whole
+  [data-scene]:not(:where([data-scene="cosmos"], [data-scene="galaxy"])) {
+  --cloth: #282018;
+  --cloth-gilt: #e6c478;
+}
+
+/* in a room (components/Room.tsx) the wall is the ground of every page, and so is a painting the
+   learner chose (components/PageGround.tsx) */
+.page[data-room] {
+  position: relative;
+  isolation: isolate;
+}
+
+.page:is([data-room], [data-ground])[data-design] > :where([data-swipe-window]) > .whole {
+  background: none;
+}
+
+.page:is([data-room], [data-ground])[data-design] > :where([data-swipe-window]) > .whole::before,
+.page:is([data-room], [data-ground])[data-design] > :where([data-swipe-window]) > .whole::after {
+  display: none;
+}
+
+.page[data-room] > :where([data-swipe-window]) > .whole section[data-tone] {
+  border-color: rgb(var(--rc-c-gold) / 26%);
+  background: rgb(var(--rc-c-panel-night) / 88%);
+  box-shadow: 0 18px 36px -18px rgb(var(--rc-c-black) / 72%);
+}
+
+.narrow {
+  width: min(100%, 60rem);
+  margin: 0 auto;
+  padding: var(--rc-space-6) var(--rc-gutter) var(--rc-space-8);
+}
+
+@container siteframe (max-width: 48rem) {
+  .page[data-design="wine"] > :where([data-swipe-window]) > .whole {
+    background-image:
+      linear-gradient(rgb(var(--rc-c-linen) / 78%), rgb(var(--rc-c-linen) / 78%)),
+      var(--pic-wine-desk-calm);
+    background-position:
+      center,
+      right center;
+    background-size: auto, cover;
+  }
+
+  .page:is([data-design="wine"], [data-design="night"])
+    > :where([data-swipe-window])
+    > .whole::after {
+    display: none;
+  }
+}
+
+/* Show the new view immediately so route transitions do not flash bare background. */

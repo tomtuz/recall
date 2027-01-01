@@ -1,0 +1,129 @@
+/* Its own container: the table's box, not the page, decides when the rows stack (the sessions
+   sit in a column). Positioned so the visually hidden caption/header stay inside it; clipped so
+   the header fill keeps the rounded corners. */
+.frame {
+  position: relative;
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  container: sessions / inline-size;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--rc-text-sm);
+}
+
+.table th {
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border-bottom: 1px solid var(--rc-line);
+  background: var(--rc-sunk);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-medium);
+  text-align: left;
+}
+
+/* every row as tall as one with its Sign out button (and its 1px rule) */
+.table tbody tr {
+  height: calc(var(--rc-target-sm) + 2 * var(--rc-space-2) + 1px);
+}
+
+.table td {
+  padding: var(--rc-space-2) var(--rc-space-3);
+  border-bottom: 1px solid var(--rc-line);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* with the space after it (so a screen reader doesn't run the name into the id), about 8px */
+.device {
+  margin-right: var(--rc-space-1);
+  font-weight: var(--rc-weight-medium);
+}
+
+.id {
+  margin-right: var(--rc-space-2);
+  color: var(--rc-ink-soft);
+  font-family: var(--rc-mono);
+  font-size: var(--rc-text-xs);
+}
+
+.action {
+  text-align: right;
+}
+
+/* a cell's column name, shown only in the stacked rows */
+.label {
+  display: none;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+  font-weight: var(--rc-weight-medium);
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}
+
+/* Narrower than the columns need (about 46rem with real names): one stacked block per session
+   instead of cramped, wrapping cells, each the same shape: device, signed in, expires (a line
+   each), then state and Sign out. The headers stay for screen readers. */
+@container sessions (max-width: 47.99rem) {
+  .table {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute; /* visually hidden (a11y.module.css srOnly) */
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table tbody {
+    display: block;
+  }
+
+  .table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--rc-space-1) var(--rc-space-3);
+    height: auto;
+    padding: var(--rc-space-3);
+    border-bottom: 1px solid var(--rc-line);
+  }
+
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .table :is(.deviceCell, .when) {
+    flex-basis: 100%;
+  }
+
+  .label {
+    display: inline;
+  }
+
+  .action {
+    margin-left: auto;
+  }
+
+  .action:empty {
+    display: none;
+  }
+}

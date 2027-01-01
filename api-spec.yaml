@@ -3,10 +3,417 @@ info:
   title: Recall API
   version: v1
 paths:
+  /api/v1/admin/access:
+    post:
+      tags:
+        - Account access
+      summary: Administrator only. Search names or emails with paging and 30 days of password link history.
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessSearch'
+            examples:
+              request:
+                summary: A populated request
+                value:
+                  search: Robin
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccessMemberListResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    data:
+                      - id: 2
+                        displayName: Robin
+                        email: robin@example.test
+                        role: Contributor
+                        createdAt: '2026-09-22T12:00:00Z'
+                        history: [ ]
+                    links:
+                      self:
+                        href: /api/v1/admin/access?page=1&pageSize=10
+                        method: POST
+                    meta:
+                      page: 1
+                      pageSize: 10
+                      totalItems: 1
+                      totalPages: 1
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: ACCESS_DENIED
+                        message: Only administrators can manage account access.
+        '400':
+          description: 'Malformed query value or JSON body, or a failed validation rule.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: 'Malformed query value or JSON body, or a failed validation rule.'
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  '/api/v1/admin/access/{id}/password-link':
+    post:
+      tags:
+        - Account access
+      summary: 'Issue a single-use password link to a non-administrator. Requires recent administrator sign-in. Shown once, valid 20 minutes.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuedLink'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    token: '0000000000000000000000000000000000000000000000000000000000000000'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: ACCESS_DENIED
+                        message: Only administrators can manage account access.
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  /api/v1/auth/password-link/check:
+    post:
+      tags:
+        - Account access
+      summary: Check a password link without consuming it.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordLinkCheckRequest'
+            examples:
+              request:
+                summary: A populated request
+                value:
+                  token: '0000000000000000000000000000000000000000000000000000000000000000'
+        required: true
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: INVALID_RESET_LINK
+                        message: This link is no longer available. Ask the administrator for a new one.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+  /api/v1/auth/password-link:
+    post:
+      tags:
+        - Account access
+      summary: 'Set an 8–128 character password, consume the link and end every session. Include the current authenticator code if enabled.'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequest'
+            examples:
+              request:
+                summary: A populated request
+                value:
+                  token: '0000000000000000000000000000000000000000000000000000000000000000'
+                  newPassword: Example password only
+                  confirmPassword: Example password only
+        required: true
+      responses:
+        '204':
+          description: No Content
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: INVALID_RESET_LINK
+                        message: This link is no longer available. Ask the administrator for a new one.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: TOTP_REQUIRED
+                        message: 'This account uses two-factor authentication: send totpCode.'
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+  '/api/v1/media/{file}':
+    get:
+      tags:
+        - Library
+      summary: Read an accessible picture or revalidate its ETag with If-None-Match. Use uploaded=true for the caller's own uploads only.
+      parameters:
+        - name: file
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: uploaded
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: OK
+        '304':
+          description: Not Modified
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Media '3f9a1c04b7e2.webp' was not found.
+        '400':
+          description: 'Malformed query value or JSON body, or a failed validation rule.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: 'Malformed query value or JSON body, or a failed validation rule.'
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - { }
+        - Bearer: [ ]
+        - PictureCookie: [ ]
   /api/v1/courses:
     get:
       tags:
         - Courses
+      summary: 'List courses with search, filters, sorting and paging'
       parameters:
         - name: page
           in: query
@@ -21,14 +428,29 @@ paths:
         - name: search
           in: query
           schema:
+            maxLength: 200
             type: string
         - name: visibility
           in: query
           schema:
+            maxLength: 200
+            enum:
+              - public
+              - private
             type: string
         - name: sort
           in: query
           schema:
+            maxLength: 200
+            enum:
+              - title
+              - '-title'
+              - code
+            type: string
+        - name: scope
+          in: query
+          schema:
+            maxLength: 200
             type: string
       responses:
         '200':
@@ -37,18 +459,84 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CourseDtoListResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    data:
+                      - id: 1
+                        code: K7M2QX9P
+                        title: Web application design
+                        description: REST APIs and browser clients
+                        visibility: Public
+                        ownerId: 1
+                        ownerName: Example Learner
+                        createdAt: '2026-09-22T12:00:00Z'
+                        updatedAt: '2026-09-22T12:00:00Z'
+                        copiedFromId: 
+                        icon: globe
+                        promoted: false
+                        links:
+                          self:
+                            href: /api/v1/courses/1
+                            method: GET
+                          update:
+                            href: /api/v1/courses/1
+                            method: PATCH
+                          delete:
+                            href: /api/v1/courses/1
+                            method: DELETE
+                          topics:
+                            href: /api/v1/courses/1/topics
+                            method: GET
+                          createTopic:
+                            href: /api/v1/courses/1/topics
+                            method: POST
+                          overview:
+                            href: /api/v1/courses/1/overview
+                            method: GET
+                    links:
+                      self:
+                        href: /api/v1/courses?page=1&pageSize=10
+                        method: GET
+                    meta:
+                      page: 1
+                      pageSize: 10
+                      totalItems: 1
+                      totalPages: 1
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'sort: Use ''title'', ''-title'' or ''code''.'
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
     post:
       tags:
         - Courses
+      summary: Create a course
       requestBody:
         content:
           application/json:
@@ -58,10 +546,10 @@ paths:
               request:
                 summary: A populated request
                 value:
-                  code: WEB101
                   title: Web application design
                   description: REST APIs and browser clients
                   visibility: Public
+                  icon: 
         required: true
       responses:
         '201':
@@ -75,7 +563,7 @@ paths:
                   summary: A newly created course
                   value:
                     id: 1
-                    code: WEB101
+                    code: K7M2QX9P
                     title: Web application design
                     description: REST APIs and browser clients
                     visibility: Public
@@ -83,6 +571,9 @@ paths:
                     ownerName: Example Learner
                     createdAt: '2026-09-22T12:00:00Z'
                     updatedAt: '2026-09-22T12:00:00Z'
+                    copiedFromId: 
+                    icon: globe
+                    promoted: false
                     links:
                       self:
                         href: /api/v1/courses/1
@@ -121,18 +612,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          description: Conflict
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '413':
+          description: The request exceeds its byte limit.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/courses/{id}':
     get:
       tags:
         - Courses
+      summary: Read a course
       parameters:
         - name: id
           in: path
@@ -147,18 +679,74 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CourseDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    code: K7M2QX9P
+                    title: Web application design
+                    description: REST APIs and browser clients
+                    visibility: Public
+                    ownerId: 1
+                    ownerName: Example Learner
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    copiedFromId: 
+                    icon: globe
+                    promoted: false
+                    links:
+                      self:
+                        href: /api/v1/courses/1
+                        method: GET
+                      update:
+                        href: /api/v1/courses/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/courses/1
+                        method: DELETE
+                      topics:
+                        href: /api/v1/courses/1/topics
+                        method: GET
+                      createTopic:
+                        href: /api/v1/courses/1/topics
+                        method: POST
+                      overview:
+                        href: /api/v1/courses/1/overview
+                        method: GET
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
     patch:
       tags:
         - Courses
+      summary: Change some fields of a course
       parameters:
         - name: id
           in: path
@@ -175,10 +763,11 @@ paths:
               request:
                 summary: A populated request
                 value:
-                  code: WEB101
                   title: Web application design
                   description: Updated course description
                   visibility: Private
+                  icon: 
+                  promoted: 
         required: true
       responses:
         '200':
@@ -187,41 +776,151 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CourseDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    code: K7M2QX9P
+                    title: Web application design
+                    description: Updated course description
+                    visibility: Private
+                    ownerId: 1
+                    ownerName: Example Learner
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T13:00:00Z'
+                    copiedFromId: 
+                    icon: globe
+                    promoted: false
+                    links:
+                      self:
+                        href: /api/v1/courses/1
+                        method: GET
+                      update:
+                        href: /api/v1/courses/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/courses/1
+                        method: DELETE
+                      topics:
+                        href: /api/v1/courses/1/topics
+                        method: GET
+                      createTopic:
+                        href: /api/v1/courses/1/topics
+                        method: POST
+                      overview:
+                        href: /api/v1/courses/1/overview
+                        method: GET
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'Body: Title cannot be empty.'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: The resource changed or was deleted. Reload and try again.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
     delete:
       tags:
         - Courses
+      summary: Delete an empty course
       parameters:
         - name: id
           in: path
@@ -238,30 +937,181 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: Course has topics and cannot be deleted. Delete the topics first.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  '/api/v1/courses/{id}/copy':
+    post:
+      tags:
+        - Courses
+      summary: Copy a public course with its topics and cards
+      description: '409 PICTURE_QUOTA: Your picture storage is full. Remove unused pictures from your cards or use smaller pictures. Each distinct picture counts once per account by stored size, including copies and imports. Unattached uploads reserve space for 24 hours. Removing the last card reference frees space immediately. Limits are configurable.'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 2
+                    code: R4T8WZ3C
+                    title: Web application design
+                    description: REST APIs and browser clients
+                    visibility: Private
+                    ownerId: 2
+                    ownerName: Second Learner
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    copiedFromId: 1
+                    icon: globe
+                    promoted: false
+                    links:
+                      self:
+                        href: /api/v1/courses/2
+                        method: GET
+                      update:
+                        href: /api/v1/courses/2
+                        method: PATCH
+                      delete:
+                        href: /api/v1/courses/2
+                        method: DELETE
+                      topics:
+                        href: /api/v1/courses/2/topics
+                        method: GET
+                      createTopic:
+                        href: /api/v1/courses/2/topics
+                        method: POST
+                      overview:
+                        href: /api/v1/courses/2/overview
+                        method: GET
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: You already have a copy of this course.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/courses/{courseId}/topics':
     get:
       tags:
         - Topics
+      summary: List the topics of a course
       parameters:
         - name: courseId
           in: path
@@ -286,18 +1136,93 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TopicDtoListResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    data:
+                      - id: 1
+                        courseId: 1
+                        courseTitle: Web application design
+                        title: HTTP basics
+                        position: 1
+                        summary: Methods and status codes
+                        createdAt: '2026-09-22T12:00:00Z'
+                        updatedAt: '2026-09-22T12:00:00Z'
+                        links:
+                          self:
+                            href: /api/v1/topics/1
+                            method: GET
+                          update:
+                            href: /api/v1/topics/1
+                            method: PATCH
+                          delete:
+                            href: /api/v1/topics/1
+                            method: DELETE
+                          course:
+                            href: /api/v1/courses/1
+                            method: GET
+                          cards:
+                            href: /api/v1/topics/1/cards
+                            method: GET
+                          createCard:
+                            href: /api/v1/topics/1/cards
+                            method: POST
+                    links:
+                      self:
+                        href: /api/v1/courses/1/topics?page=1&pageSize=10
+                        method: GET
+                    meta:
+                      page: 1
+                      pageSize: 10
+                      totalItems: 1
+                      totalPages: 1
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
+        '400':
+          description: 'Malformed query value or JSON body, or a failed validation rule.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: 'Malformed query value or JSON body, or a failed validation rule.'
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
     post:
       tags:
         - Topics
+      summary: Create a topic in a course
       parameters:
         - name: courseId
           in: path
@@ -325,42 +1250,148 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TopicDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    courseId: 1
+                    courseTitle: Web application design
+                    title: HTTP basics
+                    position: 1
+                    summary: Methods and status codes
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/topics/1
+                        method: GET
+                      update:
+                        href: /api/v1/topics/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/topics/1
+                        method: DELETE
+                      course:
+                        href: /api/v1/courses/1
+                        method: GET
+                      cards:
+                        href: /api/v1/topics/1/cards
+                        method: GET
+                      createCard:
+                        href: /api/v1/topics/1/cards
+                        method: POST
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'Body: Title is required.'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: The resource changed or was deleted. Reload and try again.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/topics/{id}':
     get:
       tags:
         - Topics
+      summary: Read a topic
       parameters:
         - name: id
           in: path
@@ -375,18 +1406,70 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TopicDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    courseId: 1
+                    courseTitle: Web application design
+                    title: HTTP basics
+                    position: 1
+                    summary: Methods and status codes
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/topics/1
+                        method: GET
+                      update:
+                        href: /api/v1/topics/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/topics/1
+                        method: DELETE
+                      course:
+                        href: /api/v1/courses/1
+                        method: GET
+                      cards:
+                        href: /api/v1/topics/1/cards
+                        method: GET
+                      createCard:
+                        href: /api/v1/topics/1/cards
+                        method: POST
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
     patch:
       tags:
         - Topics
+      summary: Change some fields of a topic
       parameters:
         - name: id
           in: path
@@ -414,35 +1497,147 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TopicDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    courseId: 1
+                    courseTitle: Web application design
+                    title: HTTP basics
+                    position: 2
+                    summary: Requests and responses
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T13:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/topics/1
+                        method: GET
+                      update:
+                        href: /api/v1/topics/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/topics/1
+                        method: DELETE
+                      course:
+                        href: /api/v1/courses/1
+                        method: GET
+                      cards:
+                        href: /api/v1/topics/1/cards
+                        method: GET
+                      createCard:
+                        href: /api/v1/topics/1/cards
+                        method: POST
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'Body: Title cannot be empty.'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: The resource changed or was deleted. Reload and try again.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
     delete:
       tags:
         - Topics
+      summary: Delete an empty topic
       parameters:
         - name: id
           in: path
@@ -459,30 +1654,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: Topic has cards and cannot be deleted. Delete the cards first.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/courses/{courseId}/topics/{id}':
     get:
       tags:
         - Topics
+      summary: Read a topic through its course
       parameters:
         - name: courseId
           in: path
@@ -503,12 +1740,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TopicDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    courseId: 1
+                    courseTitle: Web application design
+                    title: HTTP basics
+                    position: 1
+                    summary: Methods and status codes
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/topics/1
+                        method: GET
+                      update:
+                        href: /api/v1/topics/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/topics/1
+                        method: DELETE
+                      course:
+                        href: /api/v1/courses/1
+                        method: GET
+                      cards:
+                        href: /api/v1/topics/1/cards
+                        method: GET
+                      createCard:
+                        href: /api/v1/topics/1/cards
+                        method: POST
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
@@ -516,6 +1804,7 @@ paths:
     get:
       tags:
         - Cards
+      summary: List the cards of a topic
       parameters:
         - name: topicId
           in: path
@@ -536,10 +1825,17 @@ paths:
         - name: state
           in: query
           schema:
+            maxLength: 200
+            enum:
+              - New
+              - Learning
+              - Review
+              - Relearning
             type: string
         - name: tag
           in: query
           schema:
+            maxLength: 200
             type: string
         - name: due
           in: query
@@ -552,24 +1848,100 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDtoListResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    data:
+                      - id: 1
+                        topicId: 1
+                        topicTitle: HTTP basics
+                        question: Which status indicates a created resource?
+                        answer: 201 Created
+                        hint: A successful POST
+                        difficulty: 2
+                        tags: 'http,rest'
+                        state: Review
+                        ease: 2.5
+                        intervalDays: 3
+                        reps: 2
+                        lapses: 0
+                        dueAt: '2026-09-25T12:00:00Z'
+                        lastReviewedAt: '2026-09-22T12:00:00Z'
+                        createdAt: '2026-09-22T12:00:00Z'
+                        updatedAt: '2026-09-22T12:00:00Z'
+                        links:
+                          self:
+                            href: /api/v1/cards/1
+                            method: GET
+                          update:
+                            href: /api/v1/cards/1
+                            method: PATCH
+                          delete:
+                            href: /api/v1/cards/1
+                            method: DELETE
+                          topic:
+                            href: /api/v1/topics/1
+                            method: GET
+                          review:
+                            href: /api/v1/cards/1/review
+                            method: POST
+                    links:
+                      self:
+                        href: /api/v1/topics/1/cards?page=1&pageSize=10
+                        method: GET
+                    meta:
+                      page: 1
+                      pageSize: 10
+                      totalItems: 1
+                      totalPages: 1
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'state: Use one of: New, Learning, Review, Relearning.'
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
     post:
       tags:
         - Cards
+      summary: Create a card in a topic
+      description: '409 PICTURE_QUOTA: Your picture storage is full. Remove unused pictures from your cards or use smaller pictures. Each distinct picture counts once per account by stored size, including copies and imports. Unattached uploads reserve space for 24 hours. Removing the last card reference frees space immediately. Limits are configurable.'
       parameters:
         - name: topicId
           in: path
@@ -599,42 +1971,154 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    topicId: 1
+                    topicTitle: HTTP basics
+                    question: Which status indicates a created resource?
+                    answer: 201 Created
+                    hint: A successful POST
+                    difficulty: 2
+                    tags: 'http,rest'
+                    state: New
+                    ease: 2.5
+                    intervalDays: 0
+                    reps: 0
+                    lapses: 0
+                    dueAt: 
+                    lastReviewedAt: 
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/cards/1
+                        method: GET
+                      update:
+                        href: /api/v1/cards/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/cards/1
+                        method: DELETE
+                      topic:
+                        href: /api/v1/topics/1
+                        method: GET
+                      review:
+                        href: /api/v1/cards/1/review
+                        method: POST
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'Body: Question is required.'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: The resource changed or was deleted. Reload and try again.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/cards/{id}':
     get:
       tags:
         - Cards
+      summary: Read a card
       parameters:
         - name: id
           in: path
@@ -649,18 +2133,77 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    topicId: 1
+                    topicTitle: HTTP basics
+                    question: Which status indicates a created resource?
+                    answer: 201 Created
+                    hint: A successful POST
+                    difficulty: 2
+                    tags: 'http,rest'
+                    state: Review
+                    ease: 2.5
+                    intervalDays: 3
+                    reps: 2
+                    lapses: 0
+                    dueAt: '2026-09-25T12:00:00Z'
+                    lastReviewedAt: '2026-09-22T12:00:00Z'
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/cards/1
+                        method: GET
+                      update:
+                        href: /api/v1/cards/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/cards/1
+                        method: DELETE
+                      topic:
+                        href: /api/v1/topics/1
+                        method: GET
+                      review:
+                        href: /api/v1/cards/1/review
+                        method: POST
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Card '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
     patch:
       tags:
         - Cards
+      summary: Edit a card or move it within the course
+      description: 'To move a card, send its current fromTopicId and destination topicId together. Only the owner or an administrator can edit it. A missing destination or one outside the course returns 404. A stale source returns 409. Edits and the move apply together, preserving the card ID, progress and creation order. 409 PICTURE_QUOTA: Your picture storage is full. Remove unused pictures from your cards or use smaller pictures. Each distinct picture counts once per account by stored size, including copies and imports. Unattached uploads reserve space for 24 hours. Removing the last card reference frees space immediately. Limits are configurable.'
       parameters:
         - name: id
           in: path
@@ -682,6 +2225,8 @@ paths:
                   hint: A successful POST
                   difficulty: 2
                   tags: 'http,rest'
+                  topicId: 2
+                  fromTopicId: 1
         required: true
       responses:
         '200':
@@ -690,41 +2235,153 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    topicId: 2
+                    topicTitle: HTTP responses
+                    question: Which HTTP status means Created?
+                    answer: '201'
+                    hint: A successful POST
+                    difficulty: 2
+                    tags: 'http,rest'
+                    state: Review
+                    ease: 2.5
+                    intervalDays: 3
+                    reps: 2
+                    lapses: 0
+                    dueAt: '2026-09-25T12:00:00Z'
+                    lastReviewedAt: '2026-09-22T12:00:00Z'
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T13:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/cards/1
+                        method: GET
+                      update:
+                        href: /api/v1/cards/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/cards/1
+                        method: DELETE
+                      topic:
+                        href: /api/v1/topics/1
+                        method: GET
+                      review:
+                        href: /api/v1/cards/1/review
+                        method: POST
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'Difficulty: Difficulty must be between 1 and 5.'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Card '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: This card has already moved. Open it again in its new topic.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
     delete:
       tags:
         - Cards
+      summary: Delete a card
       parameters:
         - name: id
           in: path
@@ -741,30 +2398,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Card '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: The resource changed or was deleted. Reload and try again.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/courses/{courseId}/topics/{topicId}/cards':
     get:
       tags:
         - Cards
+      summary: List cards through the full course / topic path
       parameters:
         - name: courseId
           in: path
@@ -795,12 +2494,92 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDtoListResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    data:
+                      - id: 1
+                        topicId: 1
+                        topicTitle: HTTP basics
+                        question: Which status indicates a created resource?
+                        answer: 201 Created
+                        hint: A successful POST
+                        difficulty: 2
+                        tags: 'http,rest'
+                        state: Review
+                        ease: 2.5
+                        intervalDays: 3
+                        reps: 2
+                        lapses: 0
+                        dueAt: '2026-09-25T12:00:00Z'
+                        lastReviewedAt: '2026-09-22T12:00:00Z'
+                        createdAt: '2026-09-22T12:00:00Z'
+                        updatedAt: '2026-09-22T12:00:00Z'
+                        links:
+                          self:
+                            href: /api/v1/cards/1
+                            method: GET
+                          update:
+                            href: /api/v1/cards/1
+                            method: PATCH
+                          delete:
+                            href: /api/v1/cards/1
+                            method: DELETE
+                          topic:
+                            href: /api/v1/topics/1
+                            method: GET
+                          review:
+                            href: /api/v1/cards/1/review
+                            method: POST
+                    links:
+                      self:
+                        href: /api/v1/topics/1/cards?page=1&pageSize=10
+                        method: GET
+                    meta:
+                      page: 1
+                      pageSize: 10
+                      totalItems: 1
+                      totalPages: 1
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
+        '400':
+          description: 'Malformed query value or JSON body, or a failed validation rule.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: 'Malformed query value or JSON body, or a failed validation rule.'
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'state: Use one of: New, Learning, Review, Relearning.'
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
@@ -808,6 +2587,7 @@ paths:
     get:
       tags:
         - Cards
+      summary: Read a card through the full course / topic path
       parameters:
         - name: courseId
           in: path
@@ -834,12 +2614,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    topicId: 1
+                    topicTitle: HTTP basics
+                    question: Which status indicates a created resource?
+                    answer: 201 Created
+                    hint: A successful POST
+                    difficulty: 2
+                    tags: 'http,rest'
+                    state: Review
+                    ease: 2.5
+                    intervalDays: 3
+                    reps: 2
+                    lapses: 0
+                    dueAt: '2026-09-25T12:00:00Z'
+                    lastReviewedAt: '2026-09-22T12:00:00Z'
+                    createdAt: '2026-09-22T12:00:00Z'
+                    updatedAt: '2026-09-22T12:00:00Z'
+                    links:
+                      self:
+                        href: /api/v1/cards/1
+                        method: GET
+                      update:
+                        href: /api/v1/cards/1
+                        method: PATCH
+                      delete:
+                        href: /api/v1/cards/1
+                        method: DELETE
+                      topic:
+                        href: /api/v1/topics/1
+                        method: GET
+                      review:
+                        href: /api/v1/cards/1/review
+                        method: POST
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
@@ -847,6 +2684,8 @@ paths:
     post:
       tags:
         - Cards
+      summary: Create many cards at once (all or nothing)
+      description: '409 PICTURE_QUOTA: Your picture storage is full. Remove unused pictures from your cards or use smaller pictures. Each distinct picture counts once per account by stored size, including copies and imports. Unattached uploads reserve space for 24 hours. Removing the last card reference frees space immediately. Limits are configurable.'
       parameters:
         - name: id
           in: path
@@ -877,42 +2716,156 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardImportDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    imported: 1
+                    cards:
+                      - id: 1
+                        topicId: 1
+                        topicTitle: HTTP basics
+                        question: What does HTTP stand for?
+                        answer: Hypertext Transfer Protocol
+                        hint: A web protocol
+                        difficulty: 1
+                        tags: http
+                        state: New
+                        ease: 2.5
+                        intervalDays: 0
+                        reps: 0
+                        lapses: 0
+                        dueAt: 
+                        lastReviewedAt: 
+                        createdAt: '2026-09-22T12:00:00Z'
+                        updatedAt: '2026-09-22T12:00:00Z'
+                        links:
+                          self:
+                            href: /api/v1/cards/1
+                            method: GET
+                          update:
+                            href: /api/v1/cards/1
+                            method: PATCH
+                          delete:
+                            href: /api/v1/cards/1
+                            method: DELETE
+                          topic:
+                            href: /api/v1/topics/1
+                            method: GET
+                          review:
+                            href: /api/v1/cards/1/review
+                            method: POST
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: ROW_INVALID
+                        message: 'Row 2: Question is required.'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Topic '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: The resource changed or was deleted. Reload and try again.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/courses/{id}/overview':
     get:
       tags:
-        - Study
+        - Courses
+      summary: Course totals and per-topic counts
       parameters:
         - name: id
           in: path
@@ -927,12 +2880,85 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CourseOverviewDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    course:
+                      id: 1
+                      code: K7M2QX9P
+                      title: Web application design
+                      description: REST APIs and browser clients
+                      visibility: Public
+                      ownerId: 1
+                      ownerName: Example Learner
+                      createdAt: '2026-09-22T12:00:00Z'
+                      updatedAt: '2026-09-22T12:00:00Z'
+                      copiedFromId: 
+                      icon: globe
+                      promoted: false
+                      links:
+                        self:
+                          href: /api/v1/courses/1
+                          method: GET
+                        update:
+                          href: /api/v1/courses/1
+                          method: PATCH
+                        delete:
+                          href: /api/v1/courses/1
+                          method: DELETE
+                        topics:
+                          href: /api/v1/courses/1/topics
+                          method: GET
+                        createTopic:
+                          href: /api/v1/courses/1/topics
+                          method: POST
+                        overview:
+                          href: /api/v1/courses/1/overview
+                          method: GET
+                    topicCount: 1
+                    cardCount: 12
+                    dueCount: 3
+                    stateBreakdown:
+                      New: 4
+                      Learning: 2
+                      Review: 6
+                      Relearning: 0
+                    difficultyMix:
+                      average: 2.4
+                      hardest: 4
+                    topics:
+                      - id: 1
+                        title: HTTP basics
+                        position: 1
+                        cardCount: 12
+                        dueCount: 3
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - { }
         - Bearer: [ ]
@@ -940,6 +2966,7 @@ paths:
     get:
       tags:
         - Study
+      summary: Study summary over the caller's courses
       responses:
         '200':
           description: OK
@@ -947,20 +2974,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DashboardDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    dueToday: 3
+                    newCount: 4
+                    learningCount: 2
+                    reviewCount: 6
+                    courseCount: 1
+                    stateBreakdown:
+                      New: 4
+                      Learning: 2
+                      Review: 6
+                      Relearning: 0
+                    courses:
+                      - id: 1
+                        code: K7M2QX9P
+                        title: Web application design
+                        visibility: Public
+                        copiedFromId: 
+                        topicCount: 1
+                        cardCount: 12
+                        dueCount: 3
+                        newCount: 4
+                        learningCount: 2
+                        reviewCount: 6
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   /api/v1/review/queue:
     get:
       tags:
         - Study
+      summary: Cards that are due for review
       parameters:
         - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+        - name: courseId
           in: query
           schema:
             type: integer
@@ -972,18 +3051,122 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReviewQueueDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    data:
+                      - card:
+                          id: 1
+                          topicId: 1
+                          topicTitle: HTTP basics
+                          question: Which status indicates a created resource?
+                          answer: 201 Created
+                          hint: A successful POST
+                          difficulty: 2
+                          tags: 'http,rest'
+                          state: Review
+                          ease: 2.5
+                          intervalDays: 3
+                          reps: 2
+                          lapses: 0
+                          dueAt: '2026-09-25T12:00:00Z'
+                          lastReviewedAt: '2026-09-22T12:00:00Z'
+                          createdAt: '2026-09-22T12:00:00Z'
+                          updatedAt: '2026-09-22T12:00:00Z'
+                          links:
+                            self:
+                              href: /api/v1/cards/1
+                              method: GET
+                            update:
+                              href: /api/v1/cards/1
+                              method: PATCH
+                            delete:
+                              href: /api/v1/cards/1
+                              method: DELETE
+                            topic:
+                              href: /api/v1/topics/1
+                              method: GET
+                            review:
+                              href: /api/v1/cards/1/review
+                              method: POST
+                        links:
+                          review:
+                            href: /api/v1/cards/1/review
+                            method: POST
+                    count: 1
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Course '42' was not found.
+        '400':
+          description: 'Malformed query value or JSON body, or a failed validation rule.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: 'Malformed query value or JSON body, or a failed validation rule.'
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   '/api/v1/cards/{id}/review':
     post:
       tags:
         - Study
+      summary: Rate a card and schedule its next review
       parameters:
         - name: id
           in: path
@@ -991,6 +3174,12 @@ paths:
           schema:
             type: integer
             format: int32
+        - name: Idempotency-Key
+          in: header
+          description: 'One UUID per press. Retries return the original rating, review time, due date and interval with the current card. The account keeps it until card or account deletion. Omitting it counts every request.'
+          schema:
+            type: string
+            format: uuid
       requestBody:
         content:
           application/json:
@@ -1009,42 +3198,594 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardReviewDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    card:
+                      id: 1
+                      topicId: 1
+                      topicTitle: HTTP basics
+                      question: Which status indicates a created resource?
+                      answer: 201 Created
+                      hint: A successful POST
+                      difficulty: 2
+                      tags: 'http,rest'
+                      state: Review
+                      ease: 2.5
+                      intervalDays: 3
+                      reps: 2
+                      lapses: 0
+                      dueAt: '2026-09-25T12:00:00Z'
+                      lastReviewedAt: '2026-09-22T12:00:00Z'
+                      createdAt: '2026-09-22T12:00:00Z'
+                      updatedAt: '2026-09-22T12:00:00Z'
+                      links:
+                        self:
+                          href: /api/v1/cards/1
+                          method: GET
+                        update:
+                          href: /api/v1/cards/1
+                          method: PATCH
+                        delete:
+                          href: /api/v1/cards/1
+                          method: DELETE
+                        topic:
+                          href: /api/v1/topics/1
+                          method: GET
+                        review:
+                          href: /api/v1/cards/1/review
+                          method: POST
+                    appliedRating: good
+                    nextDueAt: '2026-09-25T12:00:00Z'
+                    intervalDays: 3
+                    reviewedAt: '2026-09-22T12:00:00Z'
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'Rating: Rating must be one of: again, hard, good, easy.'
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
         '403':
           description: Forbidden
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: FORBIDDEN
+                        message: You do not own this resource.
         '404':
           description: Not Found
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Card '42' was not found.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: This operation ID was already used for a different rating or card.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  /api/v1/me:
+    get:
+      tags:
+        - Profile
+      summary: Read the caller's profile
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    email: learner@example.com
+                    displayName: Example Learner
+                    role: Contributor
+                    createdAt: '2026-09-22T12:00:00Z'
+                    courseCount: 1
+                    twoFactorEnabled: false
+                    icon: book
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+    patch:
+      tags:
+        - Profile
+      summary: Change the caller's display name or icon
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdateRequest'
+            examples:
+              request:
+                summary: A populated request
+                value:
+                  displayName: Example Learner
+                  icon: 
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    id: 1
+                    email: learner@example.com
+                    displayName: Example Learner
+                    role: Contributor
+                    createdAt: '2026-09-22T12:00:00Z'
+                    courseCount: 1
+                    twoFactorEnabled: false
+                    icon: book
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  /api/v1/me/diagnostics:
+    put:
+      tags:
+        - Profile
+      summary: 'Let a fault report carry device details, or stop it at once'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiagnosticsChoiceDto'
+            examples:
+              request:
+                summary: A populated request
+                value:
+                  share: true
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiagnosticsChoiceDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    share: true
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  /api/v1/library:
+    get:
+      tags:
+        - Library
+      summary: Everything the caller may read in one snapshot (used by the web client)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    me:
+                      id: 1
+                      name: Example Learner
+                      email: learner@example.com
+                      role: Contributor
+                      icon: book
+                      twoFactor: false
+                      shareDiagnostics: false
+                    users:
+                      - id: 1
+                        name: Example Learner
+                        icon: book
+                        isAdmin: false
+                    courses:
+                      - id: 1
+                        code: K7M2QX9P
+                        title: Web application design
+                        description: REST APIs and browser clients
+                        visibility: Public
+                        ownerId: 1
+                        copiedFromId: 
+                        icon: globe
+                        updatedAt: 1790078400000
+                        adminChangedAt: 1790078400000
+                        promoted: false
+                    topics:
+                      - id: 1
+                        courseId: 1
+                        title: HTTP basics
+                        summary: Methods and status codes
+                        position: 1
+                    cards:
+                      - id: 1
+                        topicId: 1
+                        question: Which status indicates a created resource?
+                        answer: 201 Created
+                        hint: A successful POST
+                        difficulty: 2
+                        tags: 'http,rest'
+                        state: Review
+                        dueInDays: 3
+                        intervalDays: 3
+                        reps: 2
+                        nextIntervals:
+                          again: 0
+                          hard: 4
+                          good: 8
+                          easy: 10
+                    signUpOpen: true
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - { }
+        - Bearer: [ ]
+  /api/v1/media:
+    post:
+      tags:
+        - Library
+      summary: 'Clean a still WebP picture (4 MiB, 4096 per side, 4194304 pixels, RGB profile up to 64 KiB)'
+      description: '409 PICTURE_QUOTA: Your picture storage is full. Remove unused pictures from your cards or use smaller pictures. Each distinct picture counts once per account by stored size, including copies and imports. Unattached uploads reserve space for 24 hours. Removing the last card reference frees space immediately. Limits are configurable.'
+      requestBody:
+        content:
+          image/webp:
+            schema:
+              type: string
+              format: byte
+        required: true
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    src: media/3f9a1c04b7e2.webp
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: VALIDATION_ERROR
+                        message: 'Body: Send one valid still WebP picture.'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: A different picture already uses this identifier.
+        '413':
+          description: Content Too Large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Content Too Large
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: 'Use at most 4 MiB, 4096 per side, 4194304 pixels and a 64 KiB RGB profile.'
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unsupported Media Type
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Pictures are sent as image/webp.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
       security:
         - Bearer: [ ]
   /api/v1/auth/register:
     post:
       tags:
         - Auth
+      summary: Create an account and sign in
       requestBody:
         content:
           application/json:
@@ -1059,34 +3800,107 @@ paths:
                   displayName: Example Learner
         required: true
       responses:
-        '429':
-          description: Too Many Requests
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
         '201':
           description: Created
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    accessToken: EXAMPLE_ACCESS_TOKEN
+                    refreshToken: EXAMPLE_REFRESH_TOKEN
+                    user:
+                      id: 1
+                      email: learner@example.com
+                      displayName: Example Learner
+                      role: Contributor
+                    csrfToken: EXAMPLE_CSRF_TOKEN
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: SIGN_UP_CLOSED
+                        message: New accounts are closed for now. You can still sign in with an existing one.
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
         '409':
           description: Conflict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: CONFLICT
+                        message: A user with email 'learner@example.com' already exists.
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too Many Requests
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
   /api/v1/auth/login:
     post:
       tags:
         - Auth
+      summary: Sign in with email and password (and a TOTP code when enabled)
       requestBody:
         content:
           application/json:
@@ -1098,36 +3912,97 @@ paths:
                 value:
                   email: learner@example.com
                   password: Example-only-123!
+                  totpCode: 
         required: true
       responses:
-        '429':
-          description: Too Many Requests
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
         '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    accessToken: EXAMPLE_ACCESS_TOKEN
+                    refreshToken: EXAMPLE_REFRESH_TOKEN
+                    user:
+                      id: 1
+                      email: learner@example.com
+                      displayName: Example Learner
+                      role: Contributor
+                    csrfToken: EXAMPLE_CSRF_TOKEN
         '400':
           description: Bad Request
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: INVALID_CREDENTIALS
+                        message: Email or password is incorrect.
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too Many Requests
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
   /api/v1/auth/refresh:
     post:
       tags:
         - Auth
+      summary: Exchange a refresh token for a new token pair (rotation)
       requestBody:
         content:
           application/json:
@@ -1139,31 +4014,111 @@ paths:
                 value:
                   refreshToken: REPLACE_WITH_REFRESH_TOKEN_FROM_LOGIN
       responses:
-        '429':
-          description: Too Many Requests
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
         '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    accessToken: EXAMPLE_ACCESS_TOKEN
+                    refreshToken: EXAMPLE_REFRESH_TOKEN
+                    user:
+                      id: 1
+                      email: learner@example.com
+                      displayName: Example Learner
+                      role: Contributor
+                    csrfToken: EXAMPLE_CSRF_TOKEN
         '401':
           description: Unauthorized
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: INVALID_REFRESH_TOKEN
+                        message: Refresh token is not valid.
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: CSRF_TOKEN_INVALID
+                        message: Cookie-authenticated requests need the X-CSRF-Token header matching the recall_csrf cookie.
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too Many Requests
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+        '400':
+          description: 'Malformed query value or JSON body, or a failed validation rule.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: 'Malformed query value or JSON body, or a failed validation rule.'
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
       security:
-        - RefreshCookie: [ ]
         - { }
+        - RefreshCookie: [ ]
+          CsrfHeader: [ ]
   /api/v1/auth/logout:
     post:
       tags:
         - Auth
+      summary: End the session and revoke its refresh tokens
       requestBody:
         content:
           application/json:
@@ -1175,12 +4130,6 @@ paths:
                 value:
                   refreshToken: REPLACE_WITH_REFRESH_TOKEN_FROM_LOGIN
       responses:
-        '429':
-          description: Too Many Requests
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
         '204':
           description: No Content
         '401':
@@ -1189,39 +4138,601 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: INVALID_REFRESH_TOKEN
+                        message: Refresh token is not valid.
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Forbidden
+                  value:
+                    errors:
+                      - code: CSRF_TOKEN_INVALID
+                        message: Cookie-authenticated requests need the X-CSRF-Token header matching the recall_csrf cookie.
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too Many Requests
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+        '400':
+          description: 'Malformed query value or JSON body, or a failed validation rule.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: 'Malformed query value or JSON body, or a failed validation rule.'
+                  value:
+                    errors:
+                      - code: BAD_REQUEST
+                        message: The request is invalid.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+      security:
+        - Bearer: [ ]
+        - RefreshCookie: [ ]
+          CsrfHeader: [ ]
+        - { }
+  /api/v1/auth/sessions:
+    get:
+      tags:
+        - Auth
+      summary: List the caller's sessions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SessionDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    - id: 7c9e6679-7425-40de-944b-e07fc1f90ae7
+                      startedAt: '2026-09-22T12:00:00Z'
+                      lastRotatedAt: '2026-09-22T12:00:00Z'
+                      expiresAt: '2026-09-29T12:00:00Z'
+                      rotations: 2
+                      active: true
+                      current: true
+                      device: Firefox on Windows
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  '/api/v1/auth/sessions/{id}':
+    delete:
+      tags:
+        - Auth
+      summary: Revoke one of the caller's sessions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Not Found
+                  value:
+                    errors:
+                      - code: NOT_FOUND
+                        message: Session '7c9e6679-7425-40de-944b-e07fc1f90ae7' was not found.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  /api/v1/auth/totp:
+    get:
+      tags:
+        - Auth
+      summary: Two-factor status
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TotpStatusDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    enabled: true
+                    pending: false
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '429':
+          description: Too many requests. See Retry-After.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too many requests. See Retry-After.
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  /api/v1/auth/totp/setup:
+    post:
+      tags:
+        - Auth
+      summary: 'Start two-factor setup: secret and QR code'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TotpSetupDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    secret: EXAMPLEBASE32SECRET
+                    otpAuthUri: otpauth://totp/Recall:learner@example.com?secret=EXAMPLEBASE32SECRET&issuer=Recall
+                    qrCodeDataUri: 'data:image/png;base64,EXAMPLE'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: TOTP_ALREADY_ENABLED
+                        message: Two-factor authentication is already enabled. Disable it first.
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too Many Requests
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+      security:
+        - Bearer: [ ]
+  /api/v1/auth/totp/enable:
+    post:
+      tags:
+        - Auth
+      summary: Turn two-factor sign-in on with a current code
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+            examples:
+              request:
+                summary: The current 6-digit code from the authenticator app.
+                value:
+                  code: '123456'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TotpStatusDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    enabled: true
+                    pending: false
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: TOTP_INVALID
+                        message: The 6-digit code is not valid.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: TOTP_NOT_PENDING
+                        message: Call /auth/totp/setup first (and 2FA must not be enabled yet).
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too Many Requests
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
+      security:
+        - Bearer: [ ]
+  /api/v1/auth/totp/disable:
+    post:
+      tags:
+        - Auth
+      summary: Turn two-factor sign-in off with a current code
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TotpCodeRequest'
+            examples:
+              request:
+                summary: The current 6-digit code from the authenticator app.
+                value:
+                  code: '123456'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TotpStatusDto'
+              examples:
+                success:
+                  summary: A successful response
+                  value:
+                    enabled: true
+                    pending: false
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Bad Request
+                  value:
+                    errors:
+                      - code: TOTP_INVALID
+                        message: The 6-digit code is not valid.
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Unauthorized
+                  value:
+                    errors:
+                      - code: UNAUTHORIZED
+                        message: Authentication is required.
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Conflict
+                  value:
+                    errors:
+                      - code: TOTP_NOT_ENABLED
+                        message: Two-factor authentication is not enabled.
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: Too Many Requests
+                  value:
+                    errors:
+                      - code: RATE_LIMITED
+                        message: Too many requests. Try again later.
+        '413':
+          description: The request exceeds its byte limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The request exceeds its byte limit.
+                  value:
+                    errors:
+                      - code: PAYLOAD_TOO_LARGE
+                        message: The request body is too large.
+        '415':
+          description: The body is not sent as application/json.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                error:
+                  summary: The body is not sent as application/json.
+                  value:
+                    errors:
+                      - code: UNSUPPORTED_MEDIA_TYPE
+                        message: Content-Type must be application/json.
       security:
         - Bearer: [ ]
 components:
   schemas:
+    AccessMember:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        displayName:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkHistory'
+      additionalProperties: false
+    AccessMemberListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccessMember'
+        links:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Link'
+        meta:
+          $ref: '#/components/schemas/PagedMeta'
+      additionalProperties: false
+    AccessSearch:
+      type: object
+      properties:
+        search:
+          maxLength: 200
+          type: string
+          nullable: true
+      additionalProperties: false
+      example:
+        search: Robin
     AuthResponse:
       type: object
       properties:
         accessToken:
           type: string
-          nullable: true
         refreshToken:
           type: string
-          nullable: true
         user:
           $ref: '#/components/schemas/UserDto'
+        csrfToken:
+          type: string
       additionalProperties: false
     CardCreateRequest:
+      required:
+        - answer
+        - question
       type: object
       properties:
         question:
+          maxLength: 500
+          minLength: 1
           type: string
-          nullable: true
         answer:
+          maxLength: 1000
+          minLength: 1
           type: string
-          nullable: true
         hint:
+          maxLength: 500
           type: string
           nullable: true
         difficulty:
+          maximum: 5
+          minimum: 1
           type: integer
           format: int32
           nullable: true
         tags:
+          maxLength: 200
           type: string
           nullable: true
       additionalProperties: false
@@ -1242,13 +4753,10 @@ components:
           format: int32
         topicTitle:
           type: string
-          nullable: true
         question:
           type: string
-          nullable: true
         answer:
           type: string
-          nullable: true
         hint:
           type: string
           nullable: true
@@ -1257,22 +4765,25 @@ components:
           format: int32
         tags:
           type: string
-          nullable: true
         state:
           type: string
           nullable: true
         ease:
           type: number
           format: double
+          nullable: true
         intervalDays:
           type: integer
           format: int32
+          nullable: true
         reps:
           type: integer
           format: int32
+          nullable: true
         lapses:
           type: integer
           format: int32
+          nullable: true
         dueAt:
           type: string
           format: date-time
@@ -1291,7 +4802,6 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Link'
-          nullable: true
       additionalProperties: false
     CardDtoListResponse:
       type: object
@@ -1300,12 +4810,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CardDto'
-          nullable: true
         links:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Link'
-          nullable: true
         meta:
           $ref: '#/components/schemas/PagedMeta'
       additionalProperties: false
@@ -1319,25 +4827,33 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CardDto'
-          nullable: true
       additionalProperties: false
     CardImportItem:
+      required:
+        - answer
+        - question
       type: object
       properties:
         question:
+          maxLength: 500
+          minLength: 1
           type: string
-          nullable: true
         answer:
+          maxLength: 1000
+          minLength: 1
           type: string
-          nullable: true
         hint:
+          maxLength: 500
           type: string
           nullable: true
         difficulty:
+          maximum: 5
+          minimum: 1
           type: integer
           format: int32
           nullable: true
         tags:
+          maxLength: 200
           type: string
           nullable: true
       additionalProperties: false
@@ -1348,13 +4864,16 @@ components:
         difficulty: 1
         tags: http
     CardImportRequest:
+      required:
+        - cards
       type: object
       properties:
         cards:
+          maxItems: 500
+          minItems: 1
           type: array
           items:
             $ref: '#/components/schemas/CardImportItem'
-          nullable: true
       additionalProperties: false
       example:
         cards:
@@ -1370,32 +4889,52 @@ components:
           $ref: '#/components/schemas/CardDto'
         appliedRating:
           type: string
-          nullable: true
         nextDueAt:
           type: string
           format: date-time
         intervalDays:
           type: integer
           format: int32
+        reviewedAt:
+          type: string
+          format: date-time
       additionalProperties: false
     CardUpdateRequest:
       type: object
       properties:
         question:
+          maxLength: 500
+          minLength: 1
           type: string
           nullable: true
         answer:
+          maxLength: 1000
+          minLength: 1
           type: string
           nullable: true
         hint:
+          maxLength: 500
           type: string
           nullable: true
         difficulty:
+          maximum: 5
+          minimum: 1
           type: integer
           format: int32
           nullable: true
         tags:
+          maxLength: 200
           type: string
+          nullable: true
+        topicId:
+          minimum: 1
+          type: integer
+          format: int32
+          nullable: true
+        fromTopicId:
+          minimum: 1
+          type: integer
+          format: int32
           nullable: true
       additionalProperties: false
       example:
@@ -1404,27 +4943,37 @@ components:
         hint: A successful POST
         difficulty: 2
         tags: 'http,rest'
+        topicId: 2
+        fromTopicId: 1
     CourseCreateRequest:
+      required:
+        - title
       type: object
       properties:
-        code:
-          type: string
-          nullable: true
         title:
+          maxLength: 200
+          minLength: 1
           type: string
-          nullable: true
         description:
+          maxLength: 2000
           type: string
           nullable: true
         visibility:
+          enum:
+            - Public
+            - Private
+          type: string
+          nullable: true
+        icon:
+          maxLength: 40
           type: string
           nullable: true
       additionalProperties: false
       example:
-        code: WEB101
         title: Web application design
         description: REST APIs and browser clients
         visibility: Public
+        icon: 
     CourseDto:
       type: object
       properties:
@@ -1433,33 +4982,36 @@ components:
           format: int32
         code:
           type: string
-          nullable: true
         title:
           type: string
-          nullable: true
         description:
           type: string
-          nullable: true
         visibility:
           type: string
-          nullable: true
         ownerId:
           type: integer
           format: int32
         ownerName:
           type: string
-          nullable: true
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
+        copiedFromId:
+          type: integer
+          format: int32
+          nullable: true
+        icon:
+          type: string
+          nullable: true
+        promoted:
+          type: boolean
         links:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Link'
-          nullable: true
       additionalProperties: false
     CourseDtoListResponse:
       type: object
@@ -1468,12 +5020,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CourseDto'
-          nullable: true
         links:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Link'
-          nullable: true
         meta:
           $ref: '#/components/schemas/PagedMeta'
       additionalProperties: false
@@ -1491,11 +5041,13 @@ components:
         dueCount:
           type: integer
           format: int32
+          nullable: true
         stateBreakdown:
           type: object
           additionalProperties:
             type: integer
             format: int32
+            nullable: true
           nullable: true
         difficultyMix:
           $ref: '#/components/schemas/DifficultyMixDto'
@@ -1503,29 +5055,74 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TopicOverviewDto'
-          nullable: true
       additionalProperties: false
     CourseUpdateRequest:
       type: object
       properties:
-        code:
-          type: string
-          nullable: true
         title:
+          maxLength: 200
+          minLength: 1
           type: string
           nullable: true
         description:
+          maxLength: 2000
           type: string
           nullable: true
         visibility:
+          enum:
+            - Public
+            - Private
           type: string
+          nullable: true
+        icon:
+          maxLength: 40
+          type: string
+          nullable: true
+        promoted:
+          type: boolean
           nullable: true
       additionalProperties: false
       example:
-        code: WEB101
         title: Web application design
         description: Updated course description
         visibility: Private
+        icon: 
+        promoted: 
+    DashboardCourseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        code:
+          type: string
+        title:
+          type: string
+        visibility:
+          type: string
+        copiedFromId:
+          type: integer
+          format: int32
+          nullable: true
+        topicCount:
+          type: integer
+          format: int32
+        cardCount:
+          type: integer
+          format: int32
+        dueCount:
+          type: integer
+          format: int32
+        newCount:
+          type: integer
+          format: int32
+        learningCount:
+          type: integer
+          format: int32
+        reviewCount:
+          type: integer
+          format: int32
+      additionalProperties: false
     DashboardDto:
       type: object
       properties:
@@ -1549,8 +5146,21 @@ components:
           additionalProperties:
             type: integer
             format: int32
-          nullable: true
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardCourseDto'
       additionalProperties: false
+    DiagnosticsChoiceDto:
+      required:
+        - share
+      type: object
+      properties:
+        share:
+          type: boolean
+      additionalProperties: false
+      example:
+        share: true
     DifficultyMixDto:
       type: object
       properties:
@@ -1566,10 +5176,8 @@ components:
       properties:
         code:
           type: string
-          nullable: true
         message:
           type: string
-          nullable: true
       additionalProperties: false
     ErrorResponse:
       type: object
@@ -1578,31 +5186,212 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ErrorDetail'
+      additionalProperties: false
+    IssuedLink:
+      required:
+        - token
+      type: object
+      properties:
+        token:
+          type: string
+      additionalProperties: false
+    LibraryCardDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        topicId:
+          type: integer
+          format: int32
+        question:
+          type: string
+        answer:
+          type: string
+        hint:
+          type: string
+        difficulty:
+          type: integer
+          format: int32
+        tags:
+          type: string
+        state:
+          type: string
           nullable: true
+        dueInDays:
+          type: integer
+          format: int32
+          nullable: true
+        intervalDays:
+          type: integer
+          format: int32
+          nullable: true
+        reps:
+          type: integer
+          format: int32
+          nullable: true
+        nextIntervals:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+            nullable: true
+          nullable: true
+      additionalProperties: false
+    LibraryCourseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        code:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        visibility:
+          type: string
+        ownerId:
+          type: integer
+          format: int32
+        copiedFromId:
+          type: integer
+          format: int32
+          nullable: true
+        icon:
+          type: string
+          nullable: true
+        updatedAt:
+          type: integer
+          format: int64
+        adminChangedAt:
+          type: integer
+          format: int64
+          nullable: true
+        promoted:
+          type: boolean
+      additionalProperties: false
+    LibraryDto:
+      type: object
+      properties:
+        me:
+          $ref: '#/components/schemas/LibraryMeDto'
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryUserDto'
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCourseDto'
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryTopicDto'
+        cards:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryCardDto'
+        signUpOpen:
+          type: boolean
+      additionalProperties: false
+    LibraryMeDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        icon:
+          type: string
+          nullable: true
+        twoFactor:
+          type: boolean
+        shareDiagnostics:
+          type: boolean
+      additionalProperties: false
+    LibraryTopicDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        courseId:
+          type: integer
+          format: int32
+        title:
+          type: string
+        summary:
+          type: string
+        position:
+          type: integer
+          format: int32
+      additionalProperties: false
+    LibraryUserDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        name:
+          type: string
+        icon:
+          type: string
+          nullable: true
+        isAdmin:
+          type: boolean
       additionalProperties: false
     Link:
       type: object
       properties:
         href:
           type: string
-          nullable: true
         method:
           type: string
+      additionalProperties: false
+    LinkHistory:
+      type: object
+      properties:
+        issuer:
+          type: string
+        issuedAt:
+          type: string
+          format: date-time
+        usedAt:
+          type: string
+          format: date-time
           nullable: true
       additionalProperties: false
     LoginRequest:
+      required:
+        - email
+        - password
       type: object
       properties:
         email:
           type: string
-          nullable: true
         password:
+          type: string
+        totpCode:
           type: string
           nullable: true
       additionalProperties: false
       example:
         email: learner@example.com
         password: Example-only-123!
+        totpCode: 
+    MediaDto:
+      type: object
+      properties:
+        src:
+          type: string
+      additionalProperties: false
     PagedMeta:
       type: object
       properties:
@@ -1619,27 +5408,116 @@ components:
           type: integer
           format: int32
       additionalProperties: false
+    PasswordLinkCheckRequest:
+      required:
+        - token
+      type: object
+      properties:
+        token:
+          maxLength: 64
+          minLength: 64
+          type: string
+          nullable: true
+      additionalProperties: false
+      example:
+        token: '0000000000000000000000000000000000000000000000000000000000000000'
+    PasswordResetRequest:
+      required:
+        - confirmPassword
+        - newPassword
+        - token
+      type: object
+      properties:
+        token:
+          maxLength: 64
+          minLength: 64
+          type: string
+          nullable: true
+        newPassword:
+          maxLength: 128
+          minLength: 8
+          type: string
+          nullable: true
+        confirmPassword:
+          maxLength: 128
+          minLength: 8
+          type: string
+          nullable: true
+        totpCode:
+          type: string
+          nullable: true
+      additionalProperties: false
+      example:
+        token: '0000000000000000000000000000000000000000000000000000000000000000'
+        newPassword: Example password only
+        confirmPassword: Example password only
+    ProfileDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        courseCount:
+          type: integer
+          format: int32
+        twoFactorEnabled:
+          type: boolean
+        icon:
+          type: string
+          nullable: true
+      additionalProperties: false
+    ProfileUpdateRequest:
+      type: object
+      properties:
+        displayName:
+          maxLength: 100
+          minLength: 1
+          type: string
+          nullable: true
+        icon:
+          maxLength: 40
+          type: string
+          nullable: true
+      additionalProperties: false
+      example:
+        displayName: Example Learner
+        icon: 
     RefreshRequest:
       type: object
       properties:
         refreshToken:
           type: string
-          nullable: true
       additionalProperties: false
       example:
         refreshToken: REPLACE_WITH_REFRESH_TOKEN_FROM_LOGIN
     RegisterRequest:
+      required:
+        - displayName
+        - email
+        - password
       type: object
       properties:
         email:
+          maxLength: 200
+          minLength: 1
           type: string
-          nullable: true
         password:
+          maxLength: 128
+          minLength: 8
           type: string
-          nullable: true
         displayName:
+          maxLength: 100
+          minLength: 1
           type: string
-          nullable: true
       additionalProperties: false
       example:
         email: learner@example.com
@@ -1652,7 +5530,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ReviewQueueItemDto'
-          nullable: true
         count:
           type: integer
           format: int32
@@ -1666,27 +5543,63 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Link'
-          nullable: true
       additionalProperties: false
     ReviewRequest:
+      required:
+        - rating
       type: object
       properties:
         rating:
+          enum:
+            - again
+            - hard
+            - good
+            - easy
           type: string
-          nullable: true
       additionalProperties: false
       example:
         rating: good
+    SessionDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        startedAt:
+          type: string
+          format: date-time
+        lastRotatedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        rotations:
+          type: integer
+          format: int32
+        active:
+          type: boolean
+        current:
+          type: boolean
+        device:
+          type: string
+          nullable: true
+      additionalProperties: false
     TopicCreateRequest:
+      required:
+        - title
       type: object
       properties:
         title:
+          maxLength: 200
+          minLength: 1
           type: string
-          nullable: true
         summary:
+          maxLength: 2000
           type: string
           nullable: true
         position:
+          minimum: 1
           type: integer
           format: int32
           nullable: true
@@ -1706,16 +5619,13 @@ components:
           format: int32
         courseTitle:
           type: string
-          nullable: true
         title:
           type: string
-          nullable: true
         position:
           type: integer
           format: int32
         summary:
           type: string
-          nullable: true
         createdAt:
           type: string
           format: date-time
@@ -1726,7 +5636,6 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Link'
-          nullable: true
       additionalProperties: false
     TopicDtoListResponse:
       type: object
@@ -1735,12 +5644,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TopicDto'
-          nullable: true
         links:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/Link'
-          nullable: true
         meta:
           $ref: '#/components/schemas/PagedMeta'
       additionalProperties: false
@@ -1752,7 +5659,6 @@ components:
           format: int32
         title:
           type: string
-          nullable: true
         position:
           type: integer
           format: int32
@@ -1762,17 +5668,22 @@ components:
         dueCount:
           type: integer
           format: int32
+          nullable: true
       additionalProperties: false
     TopicUpdateRequest:
       type: object
       properties:
         title:
+          maxLength: 200
+          minLength: 1
           type: string
           nullable: true
         summary:
+          maxLength: 2000
           type: string
           nullable: true
         position:
+          minimum: 1
           type: integer
           format: int32
           nullable: true
@@ -1781,6 +5692,34 @@ components:
         title: HTTP basics
         summary: Requests and responses
         position: 2
+    TotpCodeRequest:
+      required:
+        - code
+      type: object
+      properties:
+        code:
+          type: string
+      additionalProperties: false
+      example:
+        code: '123456'
+    TotpSetupDto:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpAuthUri:
+          type: string
+        qrCodeDataUri:
+          type: string
+      additionalProperties: false
+    TotpStatusDto:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        pending:
+          type: boolean
+      additionalProperties: false
     UserDto:
       type: object
       properties:
@@ -1789,13 +5728,10 @@ components:
           format: int32
         email:
           type: string
-          nullable: true
         displayName:
           type: string
-          nullable: true
         role:
           type: string
-          nullable: true
       additionalProperties: false
   securitySchemes:
     Bearer:
@@ -1805,6 +5741,16 @@ components:
       bearerFormat: JWT
     RefreshCookie:
       type: apiKey
-      description: HttpOnly refresh-token cookie set by login/register/refresh (path /api/v1/auth).
+      description: 'HttpOnly refresh token cookie (path /api/v1/auth), set by login/register/refresh.'
       name: recall_refresh
       in: cookie
+    PictureCookie:
+      type: apiKey
+      description: HttpOnly image-read ticket for a live session. Does not authorize other operations.
+      name: recall_picture
+      in: cookie
+    CsrfHeader:
+      type: apiKey
+      description: 'Signed double-submit token: must equal the recall_csrf cookie and match the session.'
+      name: X-CSRF-Token
+      in: header

@@ -1,0 +1,83 @@
+/* Paints of the parts that stand in more than one place, as channels: rgb(var(--rc-c-gold) / 40%).
+   A colour one drawing alone uses stays in that drawing's own stylesheet. */
+.paints {
+  --rc-c-black: 0 0 0;
+  --rc-c-white: 255 255 255;
+  --rc-c-gold: 220 174 88;
+  --rc-c-umber-shade: 20 10 4;
+  --rc-c-night-shade: 8 12 22;
+  --rc-c-card-shade: 30 14 6;
+  --rc-c-brass: 212 180 120;
+  --rc-c-brass-line: 180 150 96;
+  --rc-c-soot: 18 14 11;
+  --rc-c-sepia-shade: 60 30 10;
+  --rc-c-gilt-glint: 255 243 204;
+  --rc-c-seal-shade: 30 16 6;
+  --rc-c-coal: 16 12 9;
+  --rc-c-wine: 116 32 45;
+  --rc-c-stone-line: 122 98 70;
+  --rc-c-rose-line: 104 59 58;
+  --rc-c-frame: 196 165 102;
+  --rc-c-page: 255 252 245;
+  --rc-c-rust: 154 63 28;
+  --rc-c-amber: 236 196 124;
+  --rc-c-milk: 255 250 240;
+  --rc-c-bar: 249 245 235;
+  --rc-c-bar-night: 18 19 21;
+  --rc-c-viewer-ink: 244 240 230;
+  --rc-c-parchment: 245 234 214;
+  --rc-c-wine-black: 24 6 10;
+  --rc-c-bar-ink: 251 250 245;
+  --rc-c-panel-night: 24 19 15;
+  --rc-c-linen: 247 241 228;
+  --rc-c-stone-light: 251 244 228;
+  --rc-c-stone: 235 224 200;
+  --rc-c-stone-mid: 212 194 161;
+  --rc-c-stone-deep: 180 154 116;
+  --rc-c-rose-light: 248 237 228;
+  --rc-c-rose: 230 209 196;
+  --rc-c-rose-mid: 202 167 151;
+  --rc-c-rose-deep: 158 115 102;
+  --rc-c-old-gold: 175 139 73;
+  --rc-c-card-ink: 36 26 21;
+  --rc-c-card-face: 248 244 232;
+  --rc-c-card-edge: 212 195 156;
+  --rc-c-card-white: 255 254 250;
+  --rc-c-card-ink-warm: 38 26 18;
+  --rc-c-card-label: 117 91 42;
+  --rc-c-mentor-line: 107 81 56;
+  --rc-c-mentor-line-night: 217 197 163;
+  --rc-c-mentor-ink: 43 29 18;
+  --rc-c-ember: 217 99 47;
+  --rc-c-night: 21 17 14;
+  --rc-c-bark-shade: 74 42 24;
+  --rc-c-night-raised: 35 28 22;
+  --rc-c-code-plum: 100 60 94;
+  --rc-c-code-rust: 127 54 30;
+  --rc-c-code-red: 143 50 30;
+  --rc-c-code-teal: 34 87 80;
+  --rc-c-code-blue: 35 83 120;
+  --rc-c-code-green: 42 93 52;
+  --rc-c-code-note: 99 90 72;
+  --rc-c-code-label: 91 81 65;
+  --rc-c-code-paper: 230 220 199;
+  --rc-c-wood: 67 54 39;
+  --rc-c-wood-deep: 49 39 28;
+  --rc-c-double-line: 166 133 66;
+  --rc-c-warning: 140 36 25;
+  --rc-c-olive-brass: 142 108 43;
+  --rc-c-olive-gilt: 198 157 75;
+  --rc-c-olive-glint: 255 243 199;
+  --rc-c-olive-ink-shade: 58 47 34;
+  --rc-c-olive-shade: 24 18 12;
+  --rc-c-olive-line: 154 130 82;
+  --rc-c-olive-line-warm: 165 138 86;
+  --rc-c-olive-light: 255 248 232;
+}
+
+/* The opening stands before any theme is there: Day's and Night's own values, also in index.html. */
+.opening {
+  --ground: light-dark(#f5efe3, #15110e);
+  --gilt: light-dark(#b9472a, #dcae58);
+  --track: light-dark(rgb(42 26 20 / 14%), rgb(245 234 214 / 14%));
+}

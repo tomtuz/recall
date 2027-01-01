@@ -1,0 +1,55 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-sm);
+  background: transparent;
+  color: var(--rc-ink-soft);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--rc-hover);
+    color: var(--rc-ink);
+  }
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -1px;
+}
+
+.button[data-state="done"] {
+  color: var(--rc-leaf-ink);
+}
+
+.button[data-state="failed"] {
+  color: var(--rc-danger-ink);
+}
+
+@media (pointer: coarse) {
+  .button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  /* 44px to touch, 40px to see */
+  .button {
+    position: relative;
+  }
+
+  .button::before {
+    position: absolute;
+    inset: -2px;
+    content: "";
+  }
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}

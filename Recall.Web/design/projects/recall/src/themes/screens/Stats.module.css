@@ -1,0 +1,77 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--rc-space-4);
+  width: min(100%, 78rem + 2 * var(--rc-gutter));
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 1.1rem var(--rc-gutter) 1.1rem;
+}
+
+:is([data-design="night"], [data-design="day"]) .page:has(> [data-tone="calm"]:only-child) {
+  align-content: center;
+}
+
+.page section[data-tone] {
+  align-content: start;
+  gap: var(--rc-space-3);
+  padding-block: 1.05rem;
+}
+
+.head {
+  display: grid;
+  gap: var(--rc-space-4);
+}
+
+/* where the ground is a picture or sunlit cloth, the words stand on a paper of their own */
+:is([data-design="olive"], [data-design="wine"], [data-room], [data-ground]) .head {
+  padding: 0.8rem var(--rc-space-5);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-lg);
+  background: var(--rc-surface);
+}
+
+.title {
+  margin: 0;
+  color: var(--t-head);
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-title);
+  font-weight: 400;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--rc-space-4);
+}
+
+/* The cotton sheet and bookcloth column supply their own gutters. */
+.page.narrow {
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.narrow .days {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container siteframe (max-width: 60rem) {
+  .days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page {
+    padding-bottom: var(--rc-space-7);
+  }
+}
+
+/* the page's painting goes on behind it, so its words stand on a plate of their own */
+.foot {
+  padding: 0 var(--rc-space-4);
+  border-radius: var(--rc-radius-md);
+  background: color-mix(in srgb, var(--rc-surface) 90%, transparent);
+}
+
+.foot > footer[data-compact] {
+  border-top: 0;
+}

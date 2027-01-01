@@ -1,0 +1,208 @@
+.waiting {
+  --shape: color-mix(in srgb, var(--rc-ink) 9%, transparent);
+  --edge: color-mix(in srgb, var(--rc-ink) 12%, transparent);
+
+  display: grid;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+  animation: come 160ms 300ms both;
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Home's own measures, so nothing moves when its data comes */
+.halves {
+  composes: halves from "../themes/screens/Home.module.css";
+  min-height: 0;
+}
+
+.side {
+  composes: side from "../themes/screens/Home.module.css";
+  box-sizing: border-box;
+}
+
+.head {
+  composes: head from "../themes/screens/Home.module.css";
+  display: grid;
+  align-items: center;
+  min-height: var(--rc-target);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-3);
+  padding: var(--rc-space-3) var(--rc-gutter) var(--rc-space-4);
+}
+
+.choice,
+.search {
+  box-sizing: border-box;
+  width: 11rem;
+  height: var(--rc-target);
+  border-radius: var(--rc-radius-pill);
+  background: color-mix(in srgb, var(--rc-ink) 9%, transparent);
+}
+
+.search {
+  flex: 0 1 16rem;
+  margin-inline-start: auto;
+}
+
+.courses {
+  composes: rows from "../themes/screens/Home.module.css";
+}
+
+.panel {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: var(--rc-space-4);
+  padding: var(--rc-space-4) var(--rc-gutter) clamp(2.5rem, 6vh, 4rem);
+  border-right: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--rc-ink) 4%, transparent);
+}
+
+.rows {
+  display: grid;
+  align-content: start;
+  gap: var(--rc-space-3);
+  box-sizing: border-box;
+  width: min(100%, 52rem);
+  margin: 0 auto;
+  padding: var(--rc-space-6) var(--rc-gutter);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--rc-space-4);
+  min-height: var(--row-h, 5.25rem);
+  padding: var(--rc-space-2);
+  box-sizing: border-box;
+  border: 1px solid var(--edge);
+  border-radius: var(--rc-radius-sm);
+}
+
+.picture {
+  width: var(--row-picture-w, 6.25rem);
+  height: var(--row-picture-h, 4.1rem);
+  border-radius: var(--rc-radius-key);
+  background: var(--shape);
+}
+
+.words {
+  display: grid;
+  gap: var(--rc-space-3);
+}
+
+.line {
+  width: min(100%, 14rem);
+  height: 0.8rem;
+  border-radius: var(--rc-radius-cover);
+  background: var(--shape);
+}
+
+.line[data-size="title"] {
+  width: min(70%, 12rem);
+  height: 1.5rem;
+  margin-block: 0.25rem;
+}
+
+.line[data-size="short"] {
+  width: min(60%, 8rem);
+}
+
+.button {
+  width: 11rem;
+  height: var(--rc-target);
+  border-radius: var(--rc-radius-sm);
+  background: var(--shape);
+}
+
+.waiting[data-shape="card"] {
+  place-items: center;
+  padding: var(--rc-space-6) var(--rc-gutter);
+}
+
+.card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--rc-space-4);
+  box-sizing: border-box;
+  width: min(100%, 44rem);
+  height: min(100%, 32rem);
+  border: 1px solid var(--edge);
+  border-radius: var(--rc-radius-lg);
+  background: color-mix(in srgb, var(--rc-ink) 4%, transparent);
+}
+
+.card .line {
+  width: 14rem;
+}
+
+/* Charcoal's rows are higher, and its panel is a picture that stands on the cloth */
+[data-design="charcoal"] .row {
+  min-height: calc(var(--row-h, 5.25rem) + 1rem);
+}
+
+@container siteframe (max-width: 60rem) {
+  .panel {
+    min-height: 19.9rem;
+    box-sizing: border-box;
+  }
+
+  .courses.courses {
+    padding-top: calc(var(--rc-space-3) + 2px);
+  }
+
+  .panel {
+    padding-bottom: var(--rc-space-6);
+    border-right: 0;
+    border-bottom: 1px solid var(--edge);
+  }
+
+  .row {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+
+  .rows {
+    padding-block: var(--rc-space-5);
+  }
+}
+
+/* the switch's and the search field's size in the row over the thumb */
+@container siteframe (max-width: 40rem) {
+  .choice {
+    width: 9.4rem;
+    height: 3.25rem;
+  }
+
+  .search.search {
+    flex: 1;
+    margin: 0;
+  }
+
+  .picture {
+    width: 100%;
+  }
+}
+
+@container siteframe (max-width: 60rem) {
+  [data-design="charcoal"] .panel {
+    min-height: 12rem;
+    margin-inline: var(--rc-gutter);
+  }
+
+  [data-design="charcoal"] .row {
+    min-height: 5.25rem;
+  }
+}

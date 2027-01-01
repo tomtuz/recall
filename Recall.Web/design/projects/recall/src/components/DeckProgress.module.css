@@ -1,0 +1,117 @@
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1.7fr) minmax(0, 0.7fr) minmax(0, 1.2fr) minmax(0, 0.6fr) 5rem;
+  align-items: center;
+  gap: var(--rc-space-4);
+  min-height: 3.3rem;
+  padding: 0.2rem 0;
+  border-top: 1px solid var(--rc-line);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  font-variant-numeric: tabular-nums;
+  /* a row out of sight is not drawn */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 3.3rem;
+}
+
+/* Prepare the first screen with the calendar, before a swipe uncovers it. */
+[data-page] .row:nth-of-type(-n + 8) {
+  content-visibility: visible;
+  contain: layout style paint;
+}
+
+.book {
+  --mini-w: 1.85rem;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-card-lg);
+  font-weight: 430;
+  line-height: 1.25;
+}
+
+.name a {
+  color: var(--t-head, var(--rc-ink));
+  text-decoration: none;
+}
+
+/* the row's one big target; Study stands above it */
+.name a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name a:focus-visible {
+  outline: none;
+}
+
+.row:has(.name a:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: color-mix(in srgb, var(--rc-hover) 60%, transparent);
+  }
+}
+
+.learned {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.study {
+  position: relative;
+  z-index: 1;
+}
+
+.study,
+.done {
+  justify-self: end;
+}
+
+.done {
+  padding-right: var(--rc-space-3);
+}
+
+@container siteframe (max-width: 48rem) {
+  .row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+    gap: 0.2rem var(--rc-space-3);
+    padding-block: var(--rc-space-3);
+  }
+
+  .book {
+    grid-row: 1 / span 2;
+  }
+
+  .name {
+    grid-column: 2 / span 2;
+  }
+
+  .cards {
+    display: none;
+  }
+
+  .learned {
+    grid-row: 2;
+    grid-column: 2;
+  }
+
+  .due {
+    grid-row: 2;
+    grid-column: 3;
+    align-self: start;
+  }
+
+  .study,
+  .done {
+    grid-row: 1 / span 2;
+    grid-column: 4;
+  }
+}

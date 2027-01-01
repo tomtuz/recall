@@ -1,0 +1,377 @@
+.row {
+  --justify: center;
+  --height: 12rem;
+  position: relative;
+  margin: 0;
+  border-radius: var(--rc-radius-md);
+}
+
+.row[data-align="left"] {
+  --justify: flex-start;
+}
+
+.row[data-align="right"] {
+  --justify: flex-end;
+}
+
+.row[data-size="s"] {
+  --height: 7rem;
+}
+
+.row[data-size="l"] {
+  --height: 20rem;
+}
+
+.images {
+  display: flex;
+  justify-content: var(--justify);
+}
+
+/* The frame hugs the pictures, so the corner button sits on the image, not in empty space. */
+.frame {
+  position: relative;
+  display: inline-flex;
+  gap: var(--rc-space-2);
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--rc-radius-md);
+}
+
+/* The one selection mark: a ring that follows the pictures' corners, shown while the editor
+   has focus (as a text selection is) or the row's settings are open. */
+.row[data-open] .frame,
+:global(.ProseMirror-focused) .row[data-selected] .frame {
+  outline: 2px solid var(--rc-focus);
+  outline-offset: 3px;
+}
+
+.row[data-selected] .images {
+  cursor: grab;
+}
+
+/* what pictures of the usual shape take on a wide card, where they stand for a measure */
+.space {
+  display: block;
+  aspect-ratio: calc(1.6 * var(--beside, 1));
+}
+
+.row[data-size="s"] .space {
+  height: var(--height);
+  max-width: 100%;
+}
+
+.space[data-moving] {
+  margin: var(--rc-space-3) 0 calc(2.75rem + var(--rc-space-2));
+  aspect-ratio: 480 / 280;
+}
+
+/* the question's own is not shown when the answer's moves (MovingPicture.module.css) */
+[data-whole]:has([data-answer] [data-moving]) [data-measure-prompt] .row {
+  display: none;
+}
+
+/* Side by side always: on a narrow card each picture shrinks instead of wrapping. */
+.cell {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.img,
+.missing {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--rc-radius-md);
+}
+
+/* Height sets the size; a narrow row scales each picture down with its aspect ratio. */
+.img {
+  width: auto;
+  height: auto;
+  max-height: var(--height);
+}
+
+/* Read-only: the picture is a button that opens it full size. The image takes no pointer
+   events, so the target is the button and ProseMirror leaves the click alone. */
+.zoom {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rc-radius-md);
+  background: none;
+  cursor: zoom-in;
+}
+
+.zoom .img {
+  /* what the card's words leave it (useCardFit.ts) */
+  max-height: var(--picture-high, min(var(--height), var(--study-image-limit, var(--height))));
+  pointer-events: none;
+}
+
+.zoom:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+/* A small corner mark says the picture opens full size: with a mouse on hover or focus, on a
+   touch screen (no hover) always. Not a target of its own: the whole picture is the button. */
+.enlarge {
+  position: absolute;
+  right: var(--rc-space-1);
+  bottom: var(--rc-space-1);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+  background: color-mix(in srgb, var(--rc-surface) 92%, transparent);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--rc-fast) var(--rc-ease);
+}
+
+.zoom:focus-visible .enlarge {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .zoom:hover .enlarge {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .enlarge {
+    opacity: 1;
+  }
+}
+
+.missing {
+  display: grid;
+  place-items: center;
+  width: calc(var(--height) * 1.3);
+  height: var(--height);
+  border: 1px dashed var(--rc-line);
+  background: var(--rc-sunk);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.toggle {
+  position: absolute;
+  top: var(--rc-space-1);
+  right: var(--rc-space-1);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+  background: color-mix(in srgb, var(--rc-surface) 92%, transparent);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-shadow-sm);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--rc-fast) var(--rc-ease);
+}
+
+/* the enlarge button, left of the options */
+.toggle[data-first] {
+  right: calc(var(--rc-space-1) + 2.125rem);
+}
+
+/* The button appears with the row (hover, focus, selection, open) and is always there on
+   touch screens, which have no hover. It stays in the Tab order while faded out. */
+.toggle:focus-visible,
+.row:focus-within .toggle,
+.row[data-open] .toggle,
+:global(.ProseMirror-focused) .row[data-selected] .toggle {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .row:hover .toggle {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .toggle {
+    opacity: 1;
+  }
+}
+
+.toggle[aria-expanded="true"] {
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+}
+
+/* Hangs from the corner button: its right edge under the button's (--toggle-inset from the
+   row's end, measured as it opens), never past the row's start; wide enough for both groups. */
+.panel {
+  position: absolute;
+  top: calc(var(--rc-space-1) + 2rem);
+  right: min(var(--toggle-inset, 0px), 100% - min(21rem, 100%));
+  z-index: 3;
+  display: grid;
+  min-inline-size: 0;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rc-space-2);
+  width: min(21rem, 100%);
+  user-select: none; /* a selected image row must not paint its inputs as selected text */
+  padding: var(--rc-space-2);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  box-shadow: var(--rc-shadow-md);
+  font-size: var(--rc-text-xs);
+  scroll-margin-block: var(
+    --rc-space-2
+  ); /* scrolled into view off the screen's edge (usePopupPlace) */
+}
+
+/* no room below the button (usePopupPlace): above it, over the line before the pictures */
+.panel[data-side="above"] {
+  top: auto;
+  bottom: calc(100% - var(--rc-space-1) + 0.25rem);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rc-space-2);
+}
+
+/* tools 8px apart: a focus ring (2px off the tool) stays clear of the next one, also of its
+   pressed fill, which in dark is the ring's own colour */
+.group {
+  display: inline-flex;
+  gap: var(--rc-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+}
+
+/* .panel outweighs the card text's list rules (RichProse), which reach into this node view */
+.panel .list {
+  display: grid;
+  gap: var(--rc-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel .item {
+  display: flex;
+  gap: var(--rc-space-2);
+  margin: 0;
+}
+
+.alt {
+  flex: 1;
+  width: 0; /* no intrinsic input width: the description shrinks with the panel */
+  min-width: 0;
+  min-height: var(--rc-target-sm);
+  padding: 0 var(--rc-space-2);
+  border: 1px solid var(--rc-control-line);
+  border-radius: var(--rc-radius-sm);
+  background: var(--rc-bg);
+  color: var(--rc-ink);
+  font: inherit;
+}
+
+.tool,
+.add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rc-space-1);
+  min-width: var(--rc-target-sm);
+  min-height: var(--rc-target-sm);
+  padding: 0 var(--rc-space-2);
+  border: 0;
+  border-radius: var(--rc-radius-pill);
+  background: transparent;
+  color: var(--rc-ink);
+  font: inherit;
+  font-weight: var(--rc-weight-medium);
+  cursor: pointer;
+}
+
+.add {
+  justify-content: flex-start;
+  border-radius: var(--rc-radius-sm);
+}
+
+.tool[aria-pressed="true"] {
+  background: var(--rc-strong);
+  color: var(--rc-on-strong);
+}
+
+@media (hover: hover) {
+  .tool:hover,
+  .add:hover,
+  .toggle:hover {
+    background: var(--rc-hover);
+  }
+}
+
+@media (hover: hover) {
+  .tool[aria-pressed="true"]:hover,
+  .toggle[aria-expanded="true"]:hover {
+    background: var(--rc-strong-hover);
+  }
+}
+
+:is(.tool, .add, .toggle, .alt):focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+/* A fingertip needs 40px: the corner button keeps its small look over the picture and gets an
+   invisible hit area (7px around its inside), the options grow. */
+@media (pointer: coarse) {
+  .toggle::before {
+    position: absolute;
+    inset: -0.4375rem;
+    content: "";
+  }
+
+  .tool,
+  .add,
+  .alt {
+    min-height: 2.5rem;
+  }
+
+  .tool {
+    min-width: 2.5rem;
+  }
+
+  .toggle[data-first] {
+    right: calc(var(--rc-space-1) + 3.125rem);
+  }
+
+  /* the 40px rows keep 8px between them, as every touch neighbour does */
+  .panel .list {
+    gap: var(--rc-space-2);
+  }
+}
+
+.srOnly {
+  composes: srOnly from "../a11y.module.css";
+}

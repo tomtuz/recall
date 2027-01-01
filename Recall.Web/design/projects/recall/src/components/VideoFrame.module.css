@@ -1,0 +1,85 @@
+/* One box for the panel and the player, so pressing play moves nothing. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-sunk);
+}
+
+.player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.play {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--rc-space-1);
+  width: 100%;
+  height: 100%;
+  padding: var(--rc-space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--rc-ink);
+  font: inherit;
+  font-size: var(--rc-text-sm);
+  text-align: center;
+  cursor: pointer;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--rc-space-1);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-surface);
+  color: var(--rc-ink);
+  box-shadow: var(--rc-shadow-sm);
+  transition: background var(--rc-fast) var(--rc-ease);
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 24rem;
+  font-weight: var(--rc-weight-medium);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.site,
+.missing {
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-xs);
+}
+
+.missing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+@media (hover: hover) {
+  .play:hover .disc {
+    background: var(--rc-strong);
+    color: var(--rc-on-strong);
+  }
+}
+
+.play:focus-visible {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: -4px;
+}

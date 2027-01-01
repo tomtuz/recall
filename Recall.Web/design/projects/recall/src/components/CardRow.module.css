@@ -1,0 +1,202 @@
+.row {
+  position: relative;
+  display: grid;
+  gap: var(--rc-space-2);
+  padding: var(--rc-space-4);
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-md);
+  background: var(--rc-surface);
+  transition:
+    border-color var(--rc-fast) var(--rc-ease),
+    box-shadow var(--rc-fast) var(--rc-ease);
+}
+
+/* a hover tint only where a pointer hovers: after a tap it would stay until the next tap */
+@media (hover: hover) {
+  .row:hover {
+    border-color: var(--rc-control-line);
+    box-shadow: var(--rc-shadow-sm);
+  }
+}
+
+.row:has(.open:focus-visible) {
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.row[data-fresh="true"] {
+  animation: arrive 1.6s var(--rc-ease);
+}
+
+.text {
+  display: grid;
+  gap: var(--rc-space-1);
+  min-width: 0;
+}
+
+.question {
+  font-size: var(--rc-text-lg);
+  line-height: 1.3;
+}
+
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+/* Stretch the open button over the whole card; raised controls sit above it. */
+.open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.answer {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-md);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* row previews: code reads as code, a run of pictures as one marker (a formula is plain text) */
+.code {
+  font-family: var(--rc-mono);
+  font-size: 0.88em;
+}
+
+.media {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 0.5em;
+  border-radius: var(--rc-radius-pill);
+  background: var(--rc-sunk);
+  font-size: 0.85em;
+  line-height: 1.6;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-2);
+  min-width: 0;
+}
+
+/* stars and actions travel together at the row's end, after the state and tags */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rc-space-2);
+  margin-left: auto;
+}
+
+.raised {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rc-space-1);
+}
+
+/* row actions stay together and keep to the row's end when they wrap under the stars */
+.actions {
+  margin-left: auto;
+}
+
+/* Narrow frame: state and tags first, then stars and actions on a line of their own so every row
+   keeps the same shape. Mid-size phones fit five touch stars and three actions on one line; narrower
+   viewports wrap the actions onto the next line under the stars, aligned to the same edge. */
+@container siteframe (max-width: 47.99rem) {
+  .controls {
+    flex-basis: 100%;
+  }
+
+  .actions {
+    margin-left: 0;
+  }
+}
+
+@container siteframe (max-width: 33.99rem) {
+  .row {
+    padding-inline: var(--rc-space-3);
+  }
+}
+
+/* the very wide page column (RecallPage) would run an answer past 140 characters a line */
+@container siteframe (min-width: 150rem) {
+  .text {
+    max-width: var(--rc-measure);
+  }
+}
+
+/* touch: the actions' 44px hit areas meet instead of overlapping */
+@media (pointer: coarse) {
+  .actions {
+    gap: var(--rc-space-2);
+  }
+
+  /* a phone's line has room for three; the opened card has Copy too */
+  .copy {
+    display: none;
+  }
+}
+
+/* a phone held upright (the words of useTabs.ts): each card's question and when it is due, so
+   many fit; a tap opens the card, which has all the rest */
+@media (max-width: 40rem) and (min-height: 26rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--rc-space-3);
+    min-height: 3.25rem;
+    padding: var(--rc-space-2) var(--rc-space-3);
+  }
+
+  .question {
+    font-size: var(--rc-text-md);
+  }
+
+  .open {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .meta {
+    display: grid;
+    justify-items: end;
+    gap: var(--rc-space-1);
+  }
+
+  .answer,
+  .controls,
+  .tag,
+  .stateToo {
+    display: none;
+  }
+}
+
+@keyframes arrive {
+  from {
+    border-color: var(--rc-strong);
+    background: var(--rc-honey);
+  }
+}

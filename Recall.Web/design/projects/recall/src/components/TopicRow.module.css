@@ -1,0 +1,159 @@
+/* A line in the book's contents: title, a dotted leader, the counts at the end. */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--rc-space-3);
+  padding: var(--rc-space-3) 0;
+  border-bottom: 1px solid var(--rc-line);
+  /* a line out of sight is not drawn */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 4.25rem;
+}
+
+/* an open menu lies over the lines below it */
+.row:has([aria-expanded="true"]) {
+  z-index: 2;
+  content-visibility: visible;
+}
+
+/* a line stands between two rows, never under the last one */
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row:has(.link:focus-visible) {
+  border-radius: var(--rc-radius-sm);
+  outline: 3px solid var(--rc-focus);
+  outline-offset: 2px;
+}
+
+.number {
+  align-self: start;
+  min-width: 1.75rem;
+  padding-top: 0.15rem;
+  color: var(--rc-brass-ink, var(--rc-ink-soft));
+  font-family: var(--rc-serif);
+  font-size: var(--rc-text-lg);
+  font-variant-numeric: lining-nums;
+}
+
+.text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--rc-text-lg);
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline transparent;
+  transition: text-decoration-color var(--rc-fast) var(--rc-ease);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+/* a tint only where a pointer hovers: after a tap it would stay until the next tap */
+@media (hover: hover) {
+  .row:hover .link {
+    text-decoration-color: var(--rc-brass, currentcolor);
+  }
+
+  .row:hover .chevron {
+    translate: 0.2rem 0;
+  }
+}
+
+.summary {
+  overflow-wrap: anywhere;
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--rc-space-2);
+  color: var(--rc-ink-soft);
+  font-size: var(--rc-text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.due {
+  color: var(--rc-ink);
+  font-weight: var(--rc-weight-medium);
+}
+
+.due::before {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--rc-dot, var(--rc-strong));
+  content: "";
+  vertical-align: 0.1em;
+}
+
+/* one slot as wide as the menu button for the menu or the chevron, so counts line up */
+.end {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--rc-target);
+}
+
+/* the menu sits above the row's covering link; the chevron stays part of the link */
+.end:has(button) {
+  position: relative;
+  z-index: 1;
+}
+
+/* its open list lies over the next rows' buttons */
+.end:has([aria-expanded="true"]) {
+  z-index: 2;
+}
+
+.chevron {
+  color: var(--rc-control-line);
+  transition: translate var(--rc-fast) var(--rc-ease);
+}
+
+@container siteframe (max-width: 33.99rem) {
+  /* a phone: the counts go under the text, the menu stays at the row's end */
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) var(--rc-target);
+  }
+
+  .meta {
+    grid-column: 2;
+    justify-content: flex-start;
+    margin-top: var(--rc-space-1);
+  }
+
+  .end {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+  }
+
+  .end:has(button) {
+    position: absolute;
+  }
+}

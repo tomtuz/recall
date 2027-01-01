@@ -1,0 +1,57 @@
+.size {
+  display: grid;
+  gap: var(--rc-space-2);
+}
+
+.size[data-compact] {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.size[data-compact] [role="radiogroup"] {
+  width: 100%;
+  gap: 0;
+  padding: 2px;
+}
+
+.size[data-compact] [role="radio"] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0;
+}
+
+.legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rc-space-3);
+  color: var(--rc-ink);
+  font-size: var(--rc-text-sm);
+  font-weight: var(--rc-weight-medium);
+}
+
+.now {
+  color: var(--rc-ink-soft);
+  font-weight: 400;
+}
+
+/* the same four steps whatever size is worn */
+.letters {
+  font-family: var(--rc-serif);
+  font-size: 1.05rem;
+  font-weight: var(--rc-weight-serif);
+  line-height: 1.5rem;
+}
+
+.letters[data-step="small"] {
+  font-size: 0.85rem;
+}
+
+.letters[data-step="large"] {
+  font-size: 1.3rem;
+}
+
+.letters[data-step="largest"] {
+  font-size: 1.55rem;
+}
