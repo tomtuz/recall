@@ -70,9 +70,9 @@ public class LibraryAuthorTests(PostgresCluster postgres) : IClassFixture<Postgr
                 .ExecuteUpdateAsync(user => user.SetProperty(u => u.Role, "Administrator"));
 
             var sent = await twin.GetStringAsync("library");
-            var marks = JsonDocument
+            var marks = JsonElement
                 .Parse(sent)
-                .RootElement.GetProperty("users")
+                .GetProperty("users")
                 .EnumerateArray()
                 .ToDictionary(
                     u => u.GetProperty("id").GetInt32(),

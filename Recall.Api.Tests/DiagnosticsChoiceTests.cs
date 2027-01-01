@@ -31,9 +31,9 @@ public class DiagnosticsChoiceTests(PostgresCluster postgres) : IClassFixture<Po
     }
 
     private static async Task<bool> Chosen(HttpClient client) =>
-        JsonDocument
+        JsonElement
             .Parse(await client.GetStringAsync("library"))
-            .RootElement.GetProperty("me")
+            .GetProperty("me")
             .GetProperty("shareDiagnostics")
             .GetBoolean();
 

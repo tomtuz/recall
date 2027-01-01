@@ -238,6 +238,6 @@ public class CourseCodeTests(PostgresCluster postgres) : IClassFixture<PostgresC
             response.IsSuccessStatusCode,
             $"{method} {path}: {(int)response.StatusCode} {text}"
         );
-        return JsonDocument.Parse(text).RootElement;
+        return JsonElement.Parse(text);
     }
 }
