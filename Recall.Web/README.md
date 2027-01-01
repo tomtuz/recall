@@ -4,7 +4,7 @@ The React app of Recall: TypeScript (strict in `src/`; the design in `design/` i
 
 ## Run
 
-Needs Node.js 22 or newer and the API on port 25080 (see the main README, also for other ports).
+Needs Node.js 22 or newer and the API on port 25080 ([how to start it](https://github.com/tomtuz/recall/wiki/Running), also on other ports).
 
 ```sh
 npm ci --ignore-scripts

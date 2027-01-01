@@ -23,7 +23,7 @@ npm run show-report   # HTML report: tests/api/playwright-report/index.html
 ## Server lifecycle
 
 - Prerequisites: Node.js/npm, the .NET 10 SDK and PostgreSQL on port 25432
-  (see the main README).
+  ([how to start it](https://github.com/tomtuz/recall/wiki/Running)).
 - An API already running on port 25080 is reused. Otherwise Playwright starts one
   (`dotnet run --project ../../Recall.Api --urls http://localhost:25080`), waits
   for a database-backed response and stops it afterwards. In CI (`CI` set) it always
@@ -59,7 +59,7 @@ npm --prefix tests/api ci --ignore-scripts
 node tests/api/node_modules/@playwright/test/cli.js install --only-shell chromium
 ```
 
-Then all server tests with these three (`RECALL_PG_BIN` as in the main README):
+Then all server tests with these three (`RECALL_PG_BIN` names the folder with PostgreSQL's `initdb`):
 
 ```sh
 npm --prefix tests/api run test:registration -- --all
