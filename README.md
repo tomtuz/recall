@@ -7,17 +7,18 @@
   Make a course, study the cards that are due, see what comes next.
 </p>
 <p align="center">
-  <a href="#start">Start</a> ·
   <a href="https://github.com/tomtuz/recall/wiki">Project task</a> ·
   <a href="https://github.com/tomtuz/recall/wiki/Running">Running</a> ·
   <a href="https://github.com/tomtuz/recall/wiki/Hosting">Hosting</a> ·
   <a href="https://github.com/tomtuz/recall/wiki/API">API</a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/window-night.webp">
-  <img src="assets/window-day.webp" alt="The home page with its courses and 23 cards ready, and a phone with a card that has a formula, a moving picture of two waves and a table">
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/window-night.webp">
+    <img src="assets/window-day.webp" alt="The home page with its courses and 23 cards ready, and a phone with a card that has a formula, a moving picture of two waves and a table">
+  </picture>
+</p>
 
 - **Courses, topics, cards** · write your own, import them, or copy a public course
 - **Spaced repetition** · rate each answer, and the next date follows from it
